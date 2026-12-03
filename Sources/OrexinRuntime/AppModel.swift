@@ -189,7 +189,10 @@ extension WorkMode {
     package var serviceConnectionFailed: Bool { serviceReconnect.failed }
     var launchTaskService: (URL, String) async throws -> ControlReply = { executable, socket in
         let core = TaskServiceLauncher.bundledCore(near: executable) ?? executable
-        return try await Task.detached { try TaskServiceLauncher.start(executable: core, socket: socket) }.value
+        return try await Task.detached {
+            CoreLaunchAgent.registerIfNeeded()
+            return try TaskServiceLauncher.start(executable: core, socket: socket)
+        }.value
     }
     var serviceWorkRecoveryPending: Bool {
         serviceSocket != nil && !unlockedWorkEnabled && legacyWorkMode != nil &&

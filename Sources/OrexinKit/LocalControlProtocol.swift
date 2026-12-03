@@ -37,6 +37,16 @@ public struct StatusRevisions: Codable, Equatable, Sendable {
         self.service = service; self.timeline = timeline; self.notices = notices; self.settledTasks = settledTasks
     }
 }
+/// Access the core holds itself; location and Bluetooth carry the authorization state name.
+public struct CorePermissions: Codable, Equatable, Sendable {
+    public var inputMonitoring: Bool
+    public var accessibility: Bool
+    public var location: String
+    public var bluetooth: String
+    public init(inputMonitoring: Bool, accessibility: Bool, location: String, bluetooth: String) {
+        self.inputMonitoring = inputMonitoring; self.accessibility = accessibility; self.location = location; self.bluetooth = bluetooth
+    }
+}
 public struct ControlTaskStatus: Codable, Equatable, Sendable {
     public let request: WorkRequestRecord
     public let satisfied: Bool
@@ -73,6 +83,7 @@ public struct ControlReply: Codable, Sendable {
     public var dimExitNeedsInputAccess: Bool?
     public var revisions: StatusRevisions?
     public var tasksArePartial: Bool?
+    public var corePermissions: CorePermissions?
     public init(ok: Bool = true, error: String? = nil, handle: WorkRequestHandle? = nil, tasks: [ControlTaskStatus] = [], mode: WorkMode? = nil, verified: Bool = false, sleepAt: Date? = nil) {
         self.ok = ok; self.error = error; self.handle = handle; self.tasks = tasks; self.mode = mode; self.verified = verified; self.sleepAt = sleepAt
     }

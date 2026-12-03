@@ -68,7 +68,26 @@ public enum TaskServiceLauncher {
         }
         return result
     }
-    /// Does not install a LaunchAgent, mutate login items, or replace another server.
+    /// The interface registers this launch agent so launchd restarts a crashed core.
+    public static let agentLabel = "com.orxooo.Orexin.Core"
+    /// Only the default instance runs under launchd; alternate sockets and state directories never do.
+    public static func usesLaunchAgent(socket: String, stateDirectory: URL, environment: [String: String] = ProcessInfo.processInfo.environment) -> Bool {
+        environment["OREXIN_SOCKET"] == nil && environment["OREXIN_STATE_DIR"] == nil
+            && socket == LocalControlSocket.defaultPath
+            && stateDirectory.standardizedFileURL == defaultStateDirectory.standardizedFileURL
+    }
+    /// Asks launchd to start the registered agent; false when no such agent is loaded.
+    static func kickstartAgent() -> Bool {
+        let process = Process()
+        process.executableURL = URL(fileURLWithPath: "/bin/launchctl")
+        process.arguments = ["kickstart", "gui/\(getuid())/\(agentLabel)"]
+        process.standardInput = FileHandle.nullDevice; process.standardOutput = FileHandle.nullDevice; process.standardError = FileHandle.nullDevice
+        do { try process.run() } catch { return false }
+        process.waitUntilExit()
+        return process.terminationStatus == 0
+    }
+    /// Starts the registered launch agent when there is one, otherwise the given executable.
+    /// Never mutates login items or replaces another server.
     public static func start(executable: URL, socket: String = socketPath, stateDirectory: URL = stateDirectory) throws -> ControlReply {
         let deadline = Date().addingTimeInterval(10)
         if let current = try? LocalControlSocket.call(.init("service-status"), path: socket) {
@@ -77,6 +96,10 @@ public enum TaskServiceLauncher {
             return try waitForReady(socket: socket, deadline: deadline)
         }
         try FileManager.default.createDirectory(at: stateDirectory, withIntermediateDirectories: true, attributes: [.posixPermissions: 0o700])
+        if usesLaunchAgent(socket: socket, stateDirectory: stateDirectory), kickstartAgent(),
+           let reply = try? waitForReady(socket: socket, deadline: min(deadline, Date().addingTimeInterval(5))) {
+            return reply
+        }
         let process = Process()
         process.executableURL = executable
         process.arguments = ["--task-service"]

@@ -38,6 +38,14 @@ extension AppModel {
         guard reply.service?.protocolVersion == 1 else { throw ModeError("Quit the older Orexin application and start the current task service") }
         return reply
     }
+    /// The access the connected core holds, or nil without a core that reports it. With a
+    /// permission name, the core asks for that access first.
+    package func corePermissions(requesting permission: String? = nil) async -> CorePermissions? {
+        guard serviceSocket != nil else { return nil }
+        var request = ControlMessage(permission == nil ? "core-permissions" : "core-permission-request")
+        request.strategy = permission
+        return try? await serviceCall(request).corePermissions
+    }
     /// A partial list carries only live requests. Settled requests keep their place in the
     /// held list; a live request not held yet was registered last and goes at the end.
     func mergedTaskStatuses(_ reply: ControlReply) -> [ControlTaskStatus] {

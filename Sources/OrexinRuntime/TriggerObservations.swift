@@ -144,7 +144,7 @@ package struct TriggerCPUSampler {
     }
 }
 
-package enum TriggerPermissionState { case notDetermined, authorized, denied, restricted }
+package enum TriggerPermissionState: String { case notDetermined, authorized, denied, restricted }
 
 @MainActor package protocol TriggerObservationSource {
     func read(kinds: Set<TriggerKind>, now: Date) async -> TriggerSnapshot
@@ -226,7 +226,8 @@ extension TriggerObservationSource {
         switch manager.authorizationStatus {
         case .notDetermined:
             guard CLLocationManager.locationServicesEnabled() else { openPermissionSettings(for: kind); return }
-            if NSApp.isActive { manager.requestWhenInUseAuthorization() }
+            // The background core has no NSApplication; it asks directly.
+            if NSApp == nil || NSApp.isActive { manager.requestWhenInUseAuthorization() }
             else {
                 if let activationObserver { NotificationCenter.default.removeObserver(activationObserver) }
                 activationObserver = NotificationCenter.default.addObserver(forName: NSApplication.didBecomeActiveNotification, object: NSApp, queue: .main) { [weak self] _ in

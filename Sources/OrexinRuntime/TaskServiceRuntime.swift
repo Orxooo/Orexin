@@ -36,6 +36,11 @@ import OrexinKit
         do {
             hadGraphicalSession = CGSessionCopyCurrentDictionary() != nil
             try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true, attributes: [.posixPermissions: 0o700])
+            // Another core may already own the endpoint after a start race. Leave it running and
+            // exit successfully, so launchd does not restart this copy.
+            if (try? LocalControlSocket.call(.init("service-status"), path: TaskServiceLauncher.socketPath))?.service != nil {
+                log("Another task service owns the endpoint; exiting"); exit(0)
+            }
             // Tests and explicit alternate instances use separate preferences as well as files.
             // UserDefaults is thread-safe.
             nonisolated(unsafe) let defaults = TaskServiceLauncher.isolatedPreferences ?? .standard
@@ -206,6 +211,23 @@ extension AppModel {
                                      mode: request.spec?.mode ?? .desk, screen: request.spec?.screen ?? .idle, teardown: request.spec?.teardown ?? .restore)
             let run = try await startPlan(plan, id: request.id ?? UUID(), requestSpec: request.spec)
             var reply = taskControlReply(); reply.document = try ControlCoding.encode(run); return reply
+        case "core-permissions", "core-permission-request":
+            guard isTaskService else { throw ModeError("This is a legacy GUI endpoint; quit it and start the background service") }
+            // The core is its own responsible process under launchd, so it asks for the access it uses.
+            if request.operation == "core-permission-request" {
+                switch request.strategy {
+                case "input-monitoring": _ = CGRequestListenEventAccess()
+                case "accessibility": NativeSessionEffects.requestAccessibility()
+                case "location": triggers.requestPermission(for: .wifiSSID)
+                case "bluetooth": triggers.requestPermission(for: .bluetoothDevice)
+                default: throw ModeError("Unknown permission")
+                }
+            }
+            var reply = ControlReply(); reply.service = serviceInfo
+            reply.corePermissions = CorePermissions(inputMonitoring: CGPreflightListenEventAccess(), accessibility: AXIsProcessTrusted(),
+                                                    location: triggers.permissionState(for: .wifiSSID).rawValue,
+                                                    bluetooth: triggers.permissionState(for: .bluetoothDevice).rawValue)
+            return reply
         case "cancel-battery-sleep":
             automaticSleepRevision += 1; automation.cancelBatterySleep()
             return taskControlReply()

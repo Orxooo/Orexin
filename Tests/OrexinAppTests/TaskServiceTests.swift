@@ -137,6 +137,29 @@ private actor InterceptServiceReply {
         XCTAssertFalse(value.serviceStopping)
     }
 
+    func testOnlyTheDefaultInstanceUsesTheLaunchAgent() {
+        let state = TaskServiceLauncher.defaultStateDirectory, socket = LocalControlSocket.defaultPath
+        XCTAssertTrue(TaskServiceLauncher.usesLaunchAgent(socket: socket, stateDirectory: state, environment: [:]))
+        XCTAssertFalse(TaskServiceLauncher.usesLaunchAgent(socket: "/tmp/orexin-test.sock", stateDirectory: state, environment: [:]))
+        XCTAssertFalse(TaskServiceLauncher.usesLaunchAgent(socket: socket, stateDirectory: URL(fileURLWithPath: "/tmp/orexin-state"), environment: [:]))
+        XCTAssertFalse(TaskServiceLauncher.usesLaunchAgent(socket: socket, stateDirectory: state, environment: ["OREXIN_SOCKET": socket]))
+        XCTAssertFalse(TaskServiceLauncher.usesLaunchAgent(socket: socket, stateDirectory: state, environment: ["OREXIN_STATE_DIR": state.path]))
+    }
+    func testCoreReportsItsPermissionsAndRejectsUnknownRequests() async {
+        let value = await model()
+        let reply = await value.handleTaskControl(.init("core-permissions"))
+        XCTAssertTrue(reply.ok, reply.error ?? "")
+        let permissions = reply.corePermissions
+        XCTAssertNotNil(permissions)
+        XCTAssertNotNil(permissions.flatMap { TriggerPermissionState(rawValue: $0.location) })
+        XCTAssertNotNil(permissions.flatMap { TriggerPermissionState(rawValue: $0.bluetooth) })
+        var unknown = ControlMessage("core-permission-request"); unknown.strategy = "camera"
+        let rejected = await value.handleTaskControl(unknown)
+        XCTAssertFalse(rejected.ok)
+        value.isTaskService = false
+        let legacy = await value.handleTaskControl(.init("core-permissions"))
+        XCTAssertFalse(legacy.ok)
+    }
     func testServiceRefusesShutdownWithActiveWork() async throws {
         let value = await model()
         let handle = WorkRequestHandle()

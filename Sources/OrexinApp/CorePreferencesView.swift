@@ -3,6 +3,7 @@
 import SwiftUI
 import AppKit
 import ApplicationServices
+import OrexinKit
 import OrexinRuntime
 
 extension Notification.Name {
@@ -75,19 +76,19 @@ struct CorePermissionPreferencesView: View {
         PreferencesConsoleRack(number: "04", title: "系统权限", code: "PERMISSION ACCESS") {
             permission("输入监控", detail: "用于 Esc 和亮度按键恢复屏幕亮度。", granted: input) {
                 if input { openPrivacy("Privacy_ListenEvent") }
-                else { _ = CGRequestListenEventAccess() }
+                else { request("input-monitoring") { _ = CGRequestListenEventAccess() } }
             }
             permission("辅助功能", detail: "用于工作期间的自动移动指针。", granted: accessibility) {
                 if accessibility { openPrivacy("Privacy_Accessibility") }
-                else { model.sessions.requestCursorAccess() }
+                else { request("accessibility") { model.sessions.requestCursorAccess() } }
             }
             permission("定位服务", detail: "用于 Wi-Fi 网络名称触发条件。", granted: location) {
                 if location { model.triggers.openPermissionSettings(for: .wifiSSID) }
-                else { model.triggers.requestPermission(for: .wifiSSID) }
+                else { request("location") { model.triggers.requestPermission(for: .wifiSSID) } }
             }
             permission("蓝牙", detail: "用于已连接蓝牙设备触发条件。", granted: bluetooth) {
                 if bluetooth { model.triggers.openPermissionSettings(for: .bluetoothDevice) }
-                else { model.triggers.requestPermission(for: .bluetoothDevice) }
+                else { request("bluetooth") { model.triggers.requestPermission(for: .bluetoothDevice) } }
             }
         }.onAppear(perform: refresh)
             .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in refresh() }
@@ -112,6 +113,19 @@ struct CorePermissionPreferencesView: View {
         location = model.triggers.permissionState(for: .wifiSSID) == .authorized
         bluetooth = model.triggers.permissionState(for: .bluetoothDevice) == .authorized
         model.refreshHelperStatus()
+        // The core uses these permissions; under launchd it holds them separately from the interface.
+        Task { if let core = await model.corePermissions() { show(core) } }
+    }
+    private func show(_ core: CorePermissions) {
+        input = core.inputMonitoring; accessibility = core.accessibility
+        location = core.location == TriggerPermissionState.authorized.rawValue
+        bluetooth = core.bluetooth == TriggerPermissionState.authorized.rawValue
+    }
+    /// Asks through the core when one is connected, otherwise in the interface.
+    private func request(_ permission: String, locally: @escaping () -> Void) {
+        Task {
+            if let core = await model.corePermissions(requesting: permission) { show(core) } else { locally() }
+        }
     }
     private func openPrivacy(_ anchor: String) {
         guard let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?" + anchor) else { return }

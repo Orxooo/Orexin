@@ -13,11 +13,12 @@ esac
 cd "$PROJECT_DIR"
 swift build -c release --arch arm64 --scratch-path "$BUILD_DIR"
 APP="$OUTPUT_DIR/Orexin.app"
-mkdir -p "$APP/Contents/Helpers" "$APP/Contents/MacOS" "$APP/Contents/Resources" "$APP/Contents/Library/LaunchDaemons"
+mkdir -p "$APP/Contents/Helpers" "$APP/Contents/MacOS" "$APP/Contents/Resources" "$APP/Contents/Library/LaunchDaemons" "$APP/Contents/Library/LaunchAgents"
 cp "$BUILD_DIR/release/orexin" "$APP/Contents/Helpers/orexin"
 cp "$BUILD_DIR/release/OrexinApp" "$APP/Contents/MacOS/Orexin"
 cp "$BUILD_DIR/release/OrexinPowerHelper" "$APP/Contents/MacOS/OrexinPowerHelper"
 cp "$PROJECT_DIR/Resources/com.orxooo.Orexin.PowerHelper.plist" "$APP/Contents/Library/LaunchDaemons/"
+cp "$PROJECT_DIR/Resources/com.orxooo.Orexin.Core.plist" "$APP/Contents/Library/LaunchAgents/"
 cp "$PROJECT_DIR/Info.plist" "$APP/Contents/Info.plist"
 if [[ -n "${OREXIN_VERSION:-}" ]]; then
   /usr/libexec/PlistBuddy -c "Set :CFBundleShortVersionString ${OREXIN_VERSION#v}" "$APP/Contents/Info.plist"
