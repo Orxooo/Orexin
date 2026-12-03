@@ -12,7 +12,7 @@
 
 ## 构建渠道
 
-本地构建默认使用 Dev 渠道，当前源码版本为 `V1.1.3 Dev#11`；Dev 渠道仍采用 Release 编译优化。
+本地构建默认使用 Dev 渠道，当前源码版本为 `V1.1.3 Dev#12`；Dev 渠道仍采用 Release 编译优化。
 
 GitHub 公开稳定版显式使用 `OREXIN_BUILD_CHANNEL=stable`，并通过 `OREXIN_VERSION` 指定独立的公开版本号。渠道设置仅修改输出应用的 Info.plist，源码保持本地 Dev 默认值。
 
