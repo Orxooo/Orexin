@@ -4,7 +4,6 @@
 set -euo pipefail
 PROJECT_DIR="${0:A:h:h}"
 BUILD_DIR="${OREXIN_BUILD_DIR:-/tmp/orexin-build}"
-CORE_BUILD_DIR="${OREXIN_CORE_BUILD_DIR:-${BUILD_DIR}-core}"
 OUTPUT_DIR="${OREXIN_OUTPUT_DIR:-/tmp/orexin-dist}"
 BUILD_CHANNEL="${OREXIN_BUILD_CHANNEL:-dev}"
 case "$BUILD_CHANNEL" in
@@ -29,15 +28,16 @@ if [[ "$BUILD_CHANNEL" == dev ]]; then
 else
   /usr/libexec/PlistBuddy -c 'Delete :OrexinReleaseChannel' "$APP/Contents/Info.plist" 2>/dev/null || true
 fi
-mkdir -p "$CORE_BUILD_DIR"
-CORE_INFO="$CORE_BUILD_DIR/OrexinCore-Info.plist"
+CORE_INFO="$BUILD_DIR/OrexinCore-Info.plist"
 cp "$APP/Contents/Info.plist" "$CORE_INFO"
 /usr/libexec/PlistBuddy -c 'Set :CFBundleExecutable OrexinCore' "$CORE_INFO"
 /usr/libexec/PlistBuddy -c 'Delete :LSUIElement' "$CORE_INFO"
 /usr/libexec/PlistBuddy -c 'Add :LSBackgroundOnly bool true' "$CORE_INFO"
-swift build -c release --arch arm64 --scratch-path "$CORE_BUILD_DIR" --product OrexinApp \
+# Same scratch path: the compiled modules are reused and only the link step reruns
+# with the core's embedded Info.plist. The interface binary was copied above.
+swift build -c release --arch arm64 --scratch-path "$BUILD_DIR" --product OrexinApp \
   -Xlinker -sectcreate -Xlinker __TEXT -Xlinker __info_plist -Xlinker "$CORE_INFO"
-cp "$CORE_BUILD_DIR/release/OrexinApp" "$APP/Contents/Helpers/OrexinCore"
+cp "$BUILD_DIR/release/OrexinApp" "$APP/Contents/Helpers/OrexinCore"
 cp "$PROJECT_DIR/Assets/AppIcon.icns" "$APP/Contents/Resources/AppIcon.icns"
 cp "$PROJECT_DIR/Resources/Orexin.sdef" "$APP/Contents/Resources/Orexin.sdef"
 mkdir -p "$APP/Contents/Resources/Fonts" "$APP/Contents/Resources/Licenses"
