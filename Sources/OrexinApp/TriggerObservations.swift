@@ -80,11 +80,12 @@ struct TriggerSnapshot {
         case .appRunning: result = runningApps.map { $0.contains(value) }; detail = runningApps?.sorted().joined(separator: "、") ?? ""
         case .appFrontmost: result = frontmostApp.map { $0 == value }; detail = frontmostApp ?? ""
         case .processRunning:
-            if let processes {
-                if processes.contains(where: { Self.normalizedProcessPath($0.id) == Self.normalizedProcessPath(value) }) { result = true }
-                else { result = processListComplete == true ? false : nil }
-            } else { result = nil }
-            detail = processes?.filter { Self.normalizedProcessPath($0.id) == Self.normalizedProcessPath(value) }.map(\.name).joined(separator: "、") ?? ""
+            // Discovery already reports normalized paths; normalize the rule's path once.
+            let target = Self.normalizedProcessPath(value)
+            let matching = processes?.filter { $0.id == target || $0.id == value }
+            if let matching { result = !matching.isEmpty ? true : processListComplete == true ? false : nil }
+            else { result = nil }
+            detail = matching?.map(\.name).joined(separator: "、") ?? ""
         case .weeklySchedule:
             if let date = now ?? observedAt { result = condition.schedule?.matches(at: date, calendar: calendar) }
             else { result = nil }

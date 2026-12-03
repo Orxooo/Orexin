@@ -3,6 +3,7 @@
 
 import Foundation
 import Darwin
+import Synchronization
 
 /// PID alone is not an identity: the kernel may reuse it immediately after exit.
 struct NativeProcessIdentity: Hashable, Sendable, Codable {
@@ -26,7 +27,27 @@ struct ProcessDiscoverySnapshot: Sendable {
 
 /// Read-only libproc metadata. Never reads argv/environment or launches a command.
 enum ProcessDiscovery {
-    static func snapshot() -> ProcessDiscoverySnapshot {
+    private struct Inventory: Sendable {
+        var processes: [NativeProcessIdentity: DiscoveredProcess] = [:]
+        var readAt = Date.distantPast
+    }
+    /// The previous inventory, so repeated reads resolve only new processes' paths.
+    private static let previous = Mutex(Inventory())
+
+    static func snapshot(now: Date = Date()) -> ProcessDiscoverySnapshot {
+        // A full read each minute bounds staleness after an exec that keeps the process name.
+        let reusable = previous.withLock { now.timeIntervalSince($0.readAt) < 60 ? $0.processes : [:] }
+        let result = inventory(reusing: reusable)
+        if result.isAvailable {
+            previous.withLock { inventory in
+                if reusable.isEmpty { inventory.readAt = now }
+                inventory.processes = Dictionary(result.processes.map { ($0.identity, $0) }, uniquingKeysWith: { first, _ in first })
+            }
+        }
+        return result
+    }
+
+    private static func inventory(reusing known: [NativeProcessIdentity: DiscoveredProcess]) -> ProcessDiscoverySnapshot {
         let uid = getuid()
         let estimated = proc_listpids(UInt32(PROC_UID_ONLY), uid, nil, 0)
         guard estimated > 0 else { return .init(processes: [], unavailableCount: 0, isAvailable: false) }
@@ -41,7 +62,7 @@ enum ProcessDiscovery {
             let count = min(pids.count, Int(bytes) / MemoryLayout<pid_t>.stride)
             var found: [DiscoveredProcess] = [], unknown = 0
             for pid in Set(pids.prefix(count)) where pid > 0 {
-                switch read(pid: pid) {
+                switch read(pid: pid, known: known) {
                 case .found(let process): found.append(process)
                 case .gone: break
                 case .unavailable: unknown += 1
@@ -82,7 +103,7 @@ enum ProcessDiscovery {
         guard bytes == size else { return errno == ESRCH || errno == ENOENT ? .gone : .unavailable }
         return .found(info)
     }
-    private static func read(pid: Int32) -> ProcessReading {
+    private static func read(pid: Int32, known: [NativeProcessIdentity: DiscoveredProcess] = [:]) -> ProcessReading {
         let initial: proc_bsdinfo
         switch bsd(pid: pid) {
         case .found(let info): initial = info
@@ -91,6 +112,12 @@ enum ProcessDiscovery {
         }
         guard initial.pbi_uid == getuid(), initial.pbi_status != UInt32(SZOMB) else { return .gone }
         let identity = NativeProcessIdentity(pid: pid, startedSeconds: initial.pbi_start_tvsec, startedMicroseconds: initial.pbi_start_tvusec)
+        var nameTuple = initial.pbi_name
+        var commandTuple = initial.pbi_comm
+        let name = withUnsafeBytes(of: &nameTuple) { String(decoding: $0.prefix { $0 != 0 }, as: UTF8.self) }
+        let command = withUnsafeBytes(of: &commandTuple) { String(decoding: $0.prefix { $0 != 0 }, as: UTF8.self) }
+        // exec keeps the PID and start time but changes the command name.
+        if let cached = known[identity], cached.name == (name.isEmpty ? command : name), !cached.name.isEmpty { return .found(cached) }
         var path = [CChar](repeating: 0, count: Int(MAXPATHLEN) * 4)
         errno = 0
         let bytes = path.withUnsafeMutableBytes { proc_pidpath(pid, $0.baseAddress, UInt32($0.count)) }
@@ -104,10 +131,6 @@ enum ProcessDiscovery {
         case .gone: return .gone
         case .unavailable: return .unavailable
         }
-        var nameTuple = initial.pbi_name
-        var commandTuple = initial.pbi_comm
-        let name = withUnsafeBytes(of: &nameTuple) { String(decoding: $0.prefix { $0 != 0 }, as: UTF8.self) }
-        let command = withUnsafeBytes(of: &commandTuple) { String(decoding: $0.prefix { $0 != 0 }, as: UTF8.self) }
         return .found(.init(identity: identity, name: name.isEmpty ? (command.isEmpty ? URL(fileURLWithPath: executable).lastPathComponent : command) : name,
                             executablePath: URL(fileURLWithPath: executable).standardizedFileURL.resolvingSymlinksInPath().path))
     }

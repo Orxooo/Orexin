@@ -143,7 +143,7 @@ struct SessionBehaviorOverride: Equatable, Codable {
     var applicationProbe: (URL) -> SessionApplicationReading = SessionController.readApplication
     var screenSaverExceptionProbe: (String) -> SessionApplicationReading = SessionController.readRunningBundleIdentifier
     var processProbe: (NativeProcessIdentity) -> NativeProcessReading = ProcessDiscovery.presence
-    var processDiscovery: () -> ProcessDiscoverySnapshot = ProcessDiscovery.snapshot
+    var processDiscovery: () -> ProcessDiscoverySnapshot = { ProcessDiscovery.snapshot() }
     var downloadProbe: (URL) -> SessionDownloadReading = SessionController.readDownload
     private let preferences: UserDefaults
     private let effects: SessionEffectManaging

@@ -2,6 +2,7 @@
 // Copyright (c) 2026 Orxooo
 
 import XCTest
+import AppKit
 @testable import OrexinApp
 import OrexinKit
 
@@ -360,5 +361,18 @@ import OrexinKit
         }
         XCTAssertNotNil(second.cpuPercent)
         if let percent = second.cpuPercent { XCTAssertTrue((0...100).contains(percent)) }
+    }
+    func testSystemEventMonitorSignalsWorkspaceChangesUntilStopped() async {
+        let signaled = expectation(description: "signaled")
+        signaled.assertForOverFulfill = false
+        var count = 0
+        let monitor = TriggerEventMonitor { count += 1; signaled.fulfill() }
+        NSWorkspace.shared.notificationCenter.post(name: NSWorkspace.didMountNotification, object: NSWorkspace.shared)
+        await fulfillment(of: [signaled], timeout: 2)
+        monitor.stop()
+        let afterStop = count
+        NSWorkspace.shared.notificationCenter.post(name: NSWorkspace.didUnmountNotification, object: NSWorkspace.shared)
+        try? await Task.sleep(for: .milliseconds(200))
+        XCTAssertEqual(count, afterStop)
     }
 }

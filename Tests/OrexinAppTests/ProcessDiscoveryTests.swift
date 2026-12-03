@@ -26,6 +26,23 @@ final class ProcessDiscoveryTests: XCTestCase {
         child.waitUntilExit()
         XCTAssertEqual(ProcessDiscovery.presence(of: running.identity), .exited)
     }
+    func testRepeatedSnapshotsFollowExecInTheSameProcess() throws {
+        let shell = Process(); shell.executableURL = URL(fileURLWithPath: "/bin/sh")
+        shell.arguments = ["-c", "/bin/sleep 0.6; exec /bin/sleep 5"]
+        try shell.run()
+        defer { shell.terminate() }
+        let pid = shell.processIdentifier
+        let before = try XCTUnwrap(ProcessDiscovery.snapshot().processes.first { $0.identity.pid == pid })
+        XCTAssertNotEqual(before.executablePath, "/bin/sleep")
+        let deadline = Date().addingTimeInterval(5)
+        var after: DiscoveredProcess?
+        repeat {
+            Thread.sleep(forTimeInterval: 0.1)
+            after = ProcessDiscovery.snapshot().processes.first { $0.identity.pid == pid }
+        } while after?.executablePath != "/bin/sleep" && Date() < deadline
+        XCTAssertEqual(after?.identity, before.identity)
+        XCTAssertEqual(after?.executablePath, "/bin/sleep")
+    }
     func testIncompleteSnapshotCannotEstablishAbsence() {
         XCTAssertFalse(ProcessDiscoverySnapshot(processes: [], unavailableCount: 1, isAvailable: true).isComplete)
         XCTAssertFalse(ProcessDiscoverySnapshot(processes: [], unavailableCount: 0, isAvailable: false).isComplete)

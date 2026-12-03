@@ -15,6 +15,7 @@ import OrexinKit
     private var lastRefresh = Date.distantPast
     private var lastLogPrune = Date.distantPast
     private var preferenceRelay: PreferenceChangeRelay?
+    private var triggerEvents: TriggerEventMonitor?
     private var preferencesChanged = false
     private var lastPreferenceReload = Date.distantPast
     private var hadGraphicalSession = false
@@ -31,6 +32,8 @@ import OrexinKit
                              historyURL: root.appendingPathComponent("history.json"), jobLogDirectory: root.appendingPathComponent("Task Logs"))
             model.isTaskService = true
             preferenceRelay = PreferenceChangeRelay { [weak self] in self?.preferencesChanged = true }
+            // A system change makes the next tick evaluate rules instead of waiting for the sampling interval.
+            triggerEvents = TriggerEventMonitor { [weak self] in self?.model.lastFeatureSample = .distantPast }
             model.workScreen.startObservingUserReturn()
             let center = NSWorkspace.shared.notificationCenter
             for name in [NSWorkspace.willSleepNotification, NSWorkspace.didWakeNotification] {
@@ -123,7 +126,7 @@ import OrexinKit
             try? file.write(contentsOf: Data((Date().ISO8601Format() + " " + message + "\n").utf8))
         }
     }
-    private func shutdown() { timer?.invalidate(); preferenceRelay?.stop(); server?.stop(); exit(0) }
+    private func shutdown() { timer?.invalidate(); preferenceRelay?.stop(); triggerEvents?.stop(); server?.stop(); exit(0) }
 
     func stopAfterSessionEnds(sessionAvailable: Bool) async -> Bool {
         if sessionAvailable { hadGraphicalSession = true; return false }
