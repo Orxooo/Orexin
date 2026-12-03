@@ -385,4 +385,5 @@ package struct TriggerConditionResult: Codable, Equatable {
     package func openPermissionSettings(for kind: TriggerKind) { source.openPermissionSettings(for: kind) }
     package func requestPermission(for kind: TriggerKind) { source.requestPermission(for: kind) }
     package func permissionState(for kind: TriggerKind) -> TriggerPermissionState { source.permissionState(for: kind) }
+    package func loadedPermissionState(for kind: TriggerKind) async -> TriggerPermissionState { await source.loadedPermissionState(for: kind) }
 }

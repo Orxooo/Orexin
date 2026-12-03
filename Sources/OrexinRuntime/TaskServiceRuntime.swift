@@ -218,14 +218,15 @@ extension AppModel {
                 switch request.strategy {
                 case "input-monitoring": _ = CGRequestListenEventAccess()
                 case "accessibility": NativeSessionEffects.requestAccessibility()
-                case "location": triggers.requestPermission(for: .wifiSSID)
+                case "location": _ = await triggers.loadedPermissionState(for: .wifiSSID); triggers.requestPermission(for: .wifiSSID)
                 case "bluetooth": triggers.requestPermission(for: .bluetoothDevice)
                 default: throw ModeError("Unknown permission")
                 }
             }
+            let location = await triggers.loadedPermissionState(for: .wifiSSID)
             var reply = ControlReply(); reply.service = serviceInfo
             reply.corePermissions = CorePermissions(inputMonitoring: CGPreflightListenEventAccess(), accessibility: AXIsProcessTrusted(),
-                                                    location: triggers.permissionState(for: .wifiSSID).rawValue,
+                                                    location: location.rawValue,
                                                     bluetooth: triggers.permissionState(for: .bluetoothDevice).rawValue)
             return reply
         case "cancel-battery-sleep":

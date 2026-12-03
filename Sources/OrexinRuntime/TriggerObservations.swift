@@ -151,11 +151,13 @@ package enum TriggerPermissionState: String { case notDetermined, authorized, de
     func openPermissionSettings(for kind: TriggerKind)
     func requestPermission(for kind: TriggerKind)
     func permissionState(for kind: TriggerKind) -> TriggerPermissionState
+    func loadedPermissionState(for kind: TriggerKind) async -> TriggerPermissionState
 }
 extension TriggerObservationSource {
     func openPermissionSettings(for kind: TriggerKind) {}
     func requestPermission(for kind: TriggerKind) {}
     func permissionState(for kind: TriggerKind) -> TriggerPermissionState { .notDetermined }
+    func loadedPermissionState(for kind: TriggerKind) async -> TriggerPermissionState { permissionState(for: kind) }
 }
 
 @MainActor package class NativeTriggerObservations: NSObject, TriggerObservationSource, CLLocationManagerDelegate, CBCentralManagerDelegate {
@@ -164,8 +166,21 @@ extension TriggerObservationSource {
     private var locationManager: CLLocationManager?
     private var bluetoothManager: CBCentralManager?
     private var activationObserver: NSObjectProtocol?
+    private var locationStatusLoaded = false
     package nonisolated func locationManagerDidChangeAuthorization(_ manager: CLLocationManager) {
-        Task { @MainActor in NotificationCenter.default.post(name: Self.permissionChanged, object: nil) }
+        Task { @MainActor in
+            self.locationStatusLoaded = true
+            NotificationCenter.default.post(name: Self.permissionChanged, object: nil)
+        }
+    }
+    /// A new location manager reports its authorization in its first delegate callback;
+    /// read before that, it is not determined. The core creates the manager on demand.
+    package func loadedPermissionState(for kind: TriggerKind) async -> TriggerPermissionState {
+        if kind == .wifiSSID {
+            _ = locationAuthorizationManager()
+            for _ in 0..<10 where !locationStatusLoaded { try? await Task.sleep(for: .milliseconds(100)) }
+        }
+        return permissionState(for: kind)
     }
     package nonisolated func centralManagerDidUpdateState(_ central: CBCentralManager) {
         Task { @MainActor in NotificationCenter.default.post(name: Self.permissionChanged, object: nil) }
