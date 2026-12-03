@@ -2,6 +2,7 @@
 // Copyright (c) 2026 Orxooo
 
 import SwiftUI
+import OrexinRuntime
 
 struct QuickSessionControls: View {
     @ObservedObject var model: AppModel

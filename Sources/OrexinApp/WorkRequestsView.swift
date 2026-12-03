@@ -3,6 +3,7 @@
 import AppKit
 import SwiftUI
 import OrexinKit
+import OrexinRuntime
 
 extension RequestState {
     var displayTitle: String {

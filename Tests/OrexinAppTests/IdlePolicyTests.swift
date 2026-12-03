@@ -3,6 +3,7 @@
 
 import XCTest
 @testable import OrexinApp
+@testable import OrexinRuntime
 
 @MainActor final class IdlePolicyTests: XCTestCase {
     private func controller() -> IdlePolicyController { IdlePolicyController(preferences: UserDefaults(suiteName: "IdleTests." + UUID().uuidString)!) }

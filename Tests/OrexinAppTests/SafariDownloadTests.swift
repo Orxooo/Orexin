@@ -3,6 +3,7 @@
 
 import XCTest
 @testable import OrexinApp
+@testable import OrexinRuntime
 
 @MainActor final class SafariDownloadTests: XCTestCase {
     private func fixture() throws -> (URL, URL, URL, URL) {

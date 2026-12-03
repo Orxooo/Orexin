@@ -4,6 +4,7 @@
 import XCTest
 import OrexinKit
 @testable import OrexinApp
+@testable import OrexinRuntime
 
 @MainActor final class PreferenceRelayTests: XCTestCase {
     func testWritesInOneProcessReachObservers() async {
@@ -37,7 +38,7 @@ import OrexinKit
         defer { defaults.removePersistentDomain(forName: suite) }
         defaults.set(true, forKey: "orexin.session.preventDisplaySleep")
         defaults.set(true, forKey: "orexin.session.driveAlive")
-        var writes = 0
+        nonisolated(unsafe) var writes = 0
         let observer = NotificationCenter.default.addObserver(forName: UserDefaults.didChangeNotification, object: defaults, queue: nil) { _ in writes += 1 }
         defer { NotificationCenter.default.removeObserver(observer) }
         let sessions = SessionController(preferences: defaults)
@@ -54,7 +55,7 @@ import OrexinKit
         sessions.endCondition = .duration; sessions.durationMinutes = 90; sessions.driveAlive = true
         sessions.endDate = Date(timeIntervalSince1970: 2_000_000_000)
         let screen = WorkScreenPolicy(preferences: defaults, runtimeEnabled: false, monitorKeyboard: false)
-        var writes = 0
+        nonisolated(unsafe) var writes = 0
         let observer = NotificationCenter.default.addObserver(forName: UserDefaults.didChangeNotification, object: defaults, queue: nil) { _ in writes += 1 }
         defer { NotificationCenter.default.removeObserver(observer) }
         sessions.reloadConfiguration()

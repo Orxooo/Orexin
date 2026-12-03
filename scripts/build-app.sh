@@ -33,11 +33,11 @@ cp "$APP/Contents/Info.plist" "$CORE_INFO"
 /usr/libexec/PlistBuddy -c 'Set :CFBundleExecutable OrexinCore' "$CORE_INFO"
 /usr/libexec/PlistBuddy -c 'Delete :LSUIElement' "$CORE_INFO"
 /usr/libexec/PlistBuddy -c 'Add :LSBackgroundOnly bool true' "$CORE_INFO"
-# Same scratch path: the compiled modules are reused and only the link step reruns
-# with the core's embedded Info.plist. The interface binary was copied above.
-swift build -c release --arch arm64 --scratch-path "$BUILD_DIR" --product OrexinApp \
+# Same scratch path: the compiled modules are reused and only the core's link step
+# reruns, now with its embedded Info.plist.
+swift build -c release --arch arm64 --scratch-path "$BUILD_DIR" --product OrexinCore \
   -Xlinker -sectcreate -Xlinker __TEXT -Xlinker __info_plist -Xlinker "$CORE_INFO"
-cp "$BUILD_DIR/release/OrexinApp" "$APP/Contents/Helpers/OrexinCore"
+cp "$BUILD_DIR/release/OrexinCore" "$APP/Contents/Helpers/OrexinCore"
 cp "$PROJECT_DIR/Assets/AppIcon.icns" "$APP/Contents/Resources/AppIcon.icns"
 cp "$PROJECT_DIR/Resources/Orexin.sdef" "$APP/Contents/Resources/Orexin.sdef"
 mkdir -p "$APP/Contents/Resources/Fonts" "$APP/Contents/Resources/Licenses"

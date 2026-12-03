@@ -7,6 +7,7 @@ import ServiceManagement
 import OrexinKit
 import OrexinPower
 @testable import OrexinApp
+@testable import OrexinRuntime
 
 private actor LockRecoveryFailureLease: ScreenLockLeaseClient {
     var background = false

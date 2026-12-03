@@ -3,6 +3,7 @@
 
 import XCTest
 @testable import OrexinApp
+@testable import OrexinRuntime
 
 final class NativeAssertionTests: XCTestCase {
     func testNativeIdleAssertionIsReadBackAndReleased() throws {

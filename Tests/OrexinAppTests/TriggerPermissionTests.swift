@@ -2,6 +2,7 @@
 // Copyright (c) 2026 Orxooo
 import XCTest
 @testable import OrexinApp
+@testable import OrexinRuntime
 
 @MainActor private final class PermissionObservations: NativeTriggerObservations {
     var state: TriggerPermissionState = .notDetermined

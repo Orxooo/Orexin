@@ -4,32 +4,8 @@
 import SwiftUI
 import AppKit
 import OrexinKit
+import OrexinRuntime
 
-enum MenuMark {
-    static func image() -> NSImage {
-        let image = NSImage(size: NSSize(width: 20, height: 18), flipped: false) { _ in
-            NSColor.black.setFill()
-            let moon = NSBezierPath()
-            moon.move(to: NSPoint(x: 10.5, y: 17))
-            moon.curve(to: NSPoint(x: 2.3, y: 7.5), controlPoint1: NSPoint(x: 5.7, y: 15.8), controlPoint2: NSPoint(x: 1.8, y: 12.2))
-            moon.curve(to: NSPoint(x: 10.5, y: 1.5), controlPoint1: NSPoint(x: 2.7, y: 3.5), controlPoint2: NSPoint(x: 6.5, y: 1.0))
-            moon.curve(to: NSPoint(x: 18, y: 6.8), controlPoint1: NSPoint(x: 14.2, y: 1.8), controlPoint2: NSPoint(x: 16.7, y: 4.0))
-            moon.curve(to: NSPoint(x: 10.5, y: 17), controlPoint1: NSPoint(x: 10.6, y: 5.7), controlPoint2: NSPoint(x: 7.9, y: 10.0))
-            moon.close(); moon.fill()
-            if let context = NSGraphicsContext.current?.cgContext {
-                context.saveGState(); context.setBlendMode(.clear)
-                context.setLineWidth(0.55)
-                context.move(to: CGPoint(x: 10.0, y: 16.1))
-                context.addCurve(to: CGPoint(x: 13.3, y: 2.2), control1: CGPoint(x: 6.6, y: 10.8), control2: CGPoint(x: 8.1, y: 3.9))
-                context.strokePath(); context.restoreGState()
-            }
-            return true
-        }
-        image.isTemplate = true
-        image.accessibilityDescription = "Orexin"
-        return image
-    }
-}
 
 struct ControlPanel: View {
     @ObservedObject var model: AppModel

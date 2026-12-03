@@ -4,6 +4,7 @@ import SwiftUI
 import AppKit
 import UniformTypeIdentifiers
 import OrexinKit
+import OrexinRuntime
 
 struct WorkProfilePicker: View {
     @ObservedObject var model: AppModel

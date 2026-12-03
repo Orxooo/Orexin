@@ -4,6 +4,7 @@
 import XCTest
 import UserNotifications
 @testable import OrexinApp
+@testable import OrexinRuntime
 
 @MainActor final class NotificationTests: XCTestCase {
     func testDeniedAuthorizationOpensSettingsWithoutRepeatingPermissionPrompt() async {

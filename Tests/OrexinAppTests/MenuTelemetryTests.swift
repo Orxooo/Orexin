@@ -3,6 +3,7 @@
 import XCTest
 import AppKit
 @testable import OrexinApp
+@testable import OrexinRuntime
 
 @MainActor final class MenuTelemetryTests: XCTestCase {
     func testArrowButtonsScrollBothDirectionsAndRespectBounds() throws {

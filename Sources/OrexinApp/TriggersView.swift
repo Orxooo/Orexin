@@ -5,6 +5,7 @@ import SwiftUI
 import AppKit
 import UniformTypeIdentifiers
 import OrexinKit
+import OrexinRuntime
 
 struct TriggersView: View {
     @ObservedObject var controller: TriggerController
@@ -570,11 +571,11 @@ struct TriggerRuleEditor: View {
                         VStack(alignment: .leading, spacing: 5) {
                             ForEach(rule.allConditions) { condition in
                                 if let value = trial.conditions[condition.id] {
-                                    Text(condition.kind.title + ": " + L(value.state.title) + " · " + L(value.detail))
+                                    Text(verbatim: "\(condition.kind.title): \(L(value.state.title)) · \(L(value.detail))")
                                 }
                             }
                             ForEach(trial.rules.filter { $0.id != rule.id }) { other in
-                                Text(other.name + ": " + L(other.state.title) + " · " + L(other.detail))
+                                Text(verbatim: "\(other.name): \(L(other.state.title)) · \(L(other.detail))")
                             }
                         }.font(.system(size: 10)).fixedSize(horizontal: false, vertical: true).padding(.top, 6)
                     }

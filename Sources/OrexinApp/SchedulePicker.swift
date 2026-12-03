@@ -2,6 +2,7 @@
 // Copyright (c) 2026 Orxooo
 
 import SwiftUI
+import OrexinRuntime
 
 enum ScheduleCalendar {
     static func days(in month: Date, calendar: Calendar) -> [Date?] {

@@ -4,6 +4,7 @@ import AppKit
 import SwiftUI
 import XCTest
 @testable import OrexinApp
+@testable import OrexinRuntime
 
 @MainActor final class ConsoleWindowTests: XCTestCase {
     private final class CloseDelegate: NSObject, NSWindowDelegate {

@@ -3,6 +3,7 @@
 
 import XCTest
 @testable import OrexinApp
+@testable import OrexinRuntime
 
 @MainActor final class HistoryStoreTests: XCTestCase {
     func testClearPersistsEmptyHistoryAndPreservesOtherFiles() throws {

@@ -3,6 +3,7 @@
 import AppKit
 import XCTest
 @testable import OrexinApp
+@testable import OrexinRuntime
 import OrexinKit
 
 @MainActor final class WorkScreenPolicyTests: XCTestCase {

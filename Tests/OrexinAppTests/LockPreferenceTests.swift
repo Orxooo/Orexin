@@ -4,6 +4,7 @@
 import XCTest
 import OrexinKit
 @testable import OrexinApp
+@testable import OrexinRuntime
 
 private actor LockPreferenceBackend: ModeBackend {
     var mode = WorkMode.normal

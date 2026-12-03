@@ -3,6 +3,7 @@
 
 import AppKit
 import Carbon
+import OrexinRuntime
 
 struct ShortcutBinding: Codable, Equatable, Identifiable {
     var id: UInt32

@@ -4,6 +4,7 @@
 import AppKit
 import SwiftUI
 import QuartzCore
+import OrexinRuntime
 
 /// A square child window; the background view supplies the control's screen anchor.
 struct TerminalPopup: NSViewRepresentable {

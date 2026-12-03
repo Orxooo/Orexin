@@ -3,6 +3,7 @@ import AppKit
 import CoreText
 import SwiftUI
 @testable import OrexinApp
+@testable import OrexinRuntime
 import OrexinKit
 
 @MainActor final class LocalTaskControlTests: XCTestCase {

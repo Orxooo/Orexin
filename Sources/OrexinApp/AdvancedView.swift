@@ -2,6 +2,7 @@
 // Copyright (c) 2026 Orxooo
 import SwiftUI
 import AppKit
+import OrexinRuntime
 
 struct AdvancedView: View {
     @ObservedObject var appearance: AppearanceController

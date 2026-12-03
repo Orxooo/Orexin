@@ -2,6 +2,7 @@
 import XCTest
 import OrexinKit
 @testable import OrexinApp
+@testable import OrexinRuntime
 
 private actor RestartLockSystem: ScreenLockLeaseClient {
     var immediate = false

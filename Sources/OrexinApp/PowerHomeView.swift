@@ -4,6 +4,7 @@ import AppKit
 import ServiceManagement
 import SwiftUI
 import OrexinKit
+import OrexinRuntime
 
 struct PowerHomeView: View {
     @ObservedObject var model: AppModel

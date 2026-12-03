@@ -2,6 +2,7 @@
 // Copyright (c) 2026 Orxooo
 import AppKit
 import SwiftUI
+import OrexinRuntime
 
 struct TaskIntegrationsView: View {
     @ObservedObject var model: AppModel

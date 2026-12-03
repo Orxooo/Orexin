@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 import SwiftUI
 import AppKit
+import OrexinRuntime
 
 struct ClientNoticesView: View {
     @ObservedObject var notices: ClientNoticeCenter

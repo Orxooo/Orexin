@@ -2,6 +2,7 @@
 // Copyright (c) 2026 Orxooo
 import XCTest
 @testable import OrexinApp
+@testable import OrexinRuntime
 import OrexinKit
 
 @MainActor final class AwakeModeTests: XCTestCase {

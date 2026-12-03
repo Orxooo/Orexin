@@ -5,6 +5,7 @@ import AppKit
 import SwiftUI
 import UniformTypeIdentifiers
 import OrexinKit
+import OrexinRuntime
 
 struct HistoryRecordsView: View {
     @ObservedObject var model: AppModel

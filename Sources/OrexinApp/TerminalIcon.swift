@@ -2,6 +2,7 @@
 // Copyright (c) 2026 Orxooo
 
 import SwiftUI
+import OrexinRuntime
 
 /// One geometric outline family: rounded strokes, no filled silhouettes or pixel grid.
 struct TerminalIcon: View {

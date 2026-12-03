@@ -3,6 +3,7 @@ import XCTest
 import OrexinKit
 import Security
 @testable import OrexinApp
+@testable import OrexinRuntime
 
 private actor MemoryCredentialStore: UnlockedWorkCredentialStore {
     var value: Data?

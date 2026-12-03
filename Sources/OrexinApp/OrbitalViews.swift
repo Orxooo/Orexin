@@ -2,6 +2,7 @@
 // Copyright (c) 2026 Orxooo
 import AppKit
 import SwiftUI
+import OrexinRuntime
 
 struct OrbitalReadout: View {
     let label: String
@@ -122,14 +123,3 @@ struct OrbitalEventFeed: View {
     }
 }
 
-extension AppModel {
-    var thermalSummary: String {
-        switch thermalStateProvider() {
-        case .nominal: return "正常"
-        case .fair: return "轻度压力"
-        case .serious: return "严重压力"
-        case .critical: return "危急压力"
-        @unknown default: return "未知"
-        }
-    }
-}

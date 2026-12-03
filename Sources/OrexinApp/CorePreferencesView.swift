@@ -3,6 +3,7 @@
 import SwiftUI
 import AppKit
 import ApplicationServices
+import OrexinRuntime
 
 extension Notification.Name {
     static let orexinOpenCorePreferences = Notification.Name("Orexin.OpenCorePreferences")

@@ -2,6 +2,7 @@ import XCTest
 import UserNotifications
 import OrexinKit
 @testable import OrexinApp
+@testable import OrexinRuntime
 
 @MainActor final class ClientNoticeTests: XCTestCase {
     private func preferences() -> UserDefaults { UserDefaults(suiteName: "NoticeTests." + UUID().uuidString)! }

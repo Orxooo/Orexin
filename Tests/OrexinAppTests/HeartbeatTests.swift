@@ -3,6 +3,7 @@
 
 import XCTest
 @testable import OrexinApp
+@testable import OrexinRuntime
 import OrexinKit
 
 private actor HeartbeatLease: BackgroundLeaseClient {

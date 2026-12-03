@@ -4,6 +4,7 @@
 import XCTest
 import OrexinKit
 @testable import OrexinApp
+@testable import OrexinRuntime
 
 @MainActor final class LocalPersistenceTests: XCTestCase {
     private var directory: URL!

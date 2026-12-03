@@ -3,6 +3,7 @@
 
 import SwiftUI
 import ServiceManagement
+import OrexinRuntime
 
 /// Both surfaces show the backend's observed state, rather than optimistic switch values.
 struct PowerControls: View {

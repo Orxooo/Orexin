@@ -2,6 +2,7 @@
 // Copyright (c) 2026 Orxooo
 import XCTest
 @testable import OrexinApp
+@testable import OrexinRuntime
 
 final class RuntimeLocalizationTests: XCTestCase {
     private func bundle(_ language: AppLanguage) throws -> Bundle {

@@ -3,6 +3,7 @@
 import AppKit
 import SwiftUI
 import OrexinKit
+import OrexinRuntime
 
 enum TaskManagementSection: String, CaseIterable {
     case tasks = "任务列表", run = "运行命令", configurations = "工作配置", integrations = "外部接入"

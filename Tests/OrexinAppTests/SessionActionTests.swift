@@ -4,6 +4,7 @@
 import XCTest
 import Carbon
 @testable import OrexinApp
+@testable import OrexinRuntime
 import OrexinKit
 
 @MainActor final class SessionActionTests: XCTestCase {

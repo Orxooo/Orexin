@@ -4,6 +4,7 @@ import AppKit
 import SwiftUI
 import UniformTypeIdentifiers
 import OrexinKit
+import OrexinRuntime
 
 private func planStateTitle(_ state: String) -> String {
     L(["pending": "等待执行", "running": "运行中", "cancelling": "正在取消", "succeeded": "已成功",

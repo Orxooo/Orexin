@@ -3,6 +3,7 @@
 
 import XCTest
 @testable import OrexinApp
+@testable import OrexinRuntime
 
 final class SchedulePickerTests: XCTestCase {
     func calendar(_ zone: String = "Asia/Muscat") -> Calendar {

@@ -2,6 +2,7 @@
 // Copyright (c) 2026 Orxooo
 import XCTest
 @testable import OrexinApp
+@testable import OrexinRuntime
 
 final class ReleaseCatalogTests: XCTestCase {
     private func release(_ tag: String, preview: Bool = false, draft: Bool = false,

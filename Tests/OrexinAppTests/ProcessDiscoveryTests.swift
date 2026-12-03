@@ -4,6 +4,7 @@
 import XCTest
 import Darwin
 @testable import OrexinApp
+@testable import OrexinRuntime
 
 final class ProcessDiscoveryTests: XCTestCase {
     func testCurrentUserProcessHasStableNativeIdentityWithoutArguments() throws {

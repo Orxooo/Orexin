@@ -3,6 +3,7 @@
 
 import SwiftUI
 import OrexinKit
+import OrexinRuntime
 
 struct PowerAnalysisView: View {
     @ObservedObject var observer: PowerAnalysisObserver

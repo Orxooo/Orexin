@@ -4,6 +4,7 @@ import XCTest
 import ServiceManagement
 import OrexinPower
 @testable import OrexinApp
+@testable import OrexinRuntime
 
 private final class RecoveryService: NSObject, PowerServiceProtocol, @unchecked Sendable {
     private let lock = NSLock()

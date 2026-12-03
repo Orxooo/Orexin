@@ -1,5 +1,6 @@
 import XCTest
 @testable import OrexinApp
+@testable import OrexinRuntime
 
 @MainActor final class UpdateMonitorTests: XCTestCase {
     private func release(_ tag: String, preview: Bool = false, repository: String = "Orxooo/Orexin") -> GitHubRelease {

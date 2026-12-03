@@ -4,6 +4,7 @@ import AppKit
 import Combine
 import ImageIO
 import SwiftUI
+import OrexinRuntime
 
 enum ConsoleArtworkModule: String, CaseIterable {
     case power, sessions, triggers, automation, command, settings, thermal, advanced, notices, history, about

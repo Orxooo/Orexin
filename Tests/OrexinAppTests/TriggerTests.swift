@@ -4,6 +4,7 @@
 import XCTest
 import AppKit
 @testable import OrexinApp
+@testable import OrexinRuntime
 import OrexinKit
 
 @MainActor private final class TriggerTestSource: TriggerObservationSource {

@@ -1,6 +1,7 @@
 import XCTest
 import OrexinKit
 @testable import OrexinApp
+@testable import OrexinRuntime
 
 private actor AlertReadbackBackend: ModeBackend {
     var unavailable = true

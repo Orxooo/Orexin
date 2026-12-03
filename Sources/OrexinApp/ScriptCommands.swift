@@ -3,6 +3,7 @@
 
 import AppKit
 import OrexinKit
+import OrexinRuntime
 
 @MainActor enum ScriptBridge { static weak var model: AppModel? }
 

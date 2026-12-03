@@ -1,6 +1,7 @@
 import XCTest
 import Combine
 @testable import OrexinApp
+@testable import OrexinRuntime
 import OrexinKit
 
 private actor ReplacingTaskService {

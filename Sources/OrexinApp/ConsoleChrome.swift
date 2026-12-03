@@ -2,6 +2,7 @@
 // Copyright (c) 2026 Orxooo
 import AppKit
 import SwiftUI
+import OrexinRuntime
 
 /// A hosting view outside any window stops processing model updates but keeps
 /// its state, so a hidden console costs nothing and reopens as it was left.

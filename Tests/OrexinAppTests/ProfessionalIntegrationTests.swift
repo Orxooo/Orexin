@@ -3,6 +3,7 @@ import AppKit
 import SwiftUI
 import CoreText
 @testable import OrexinApp
+@testable import OrexinRuntime
 import OrexinKit
 
 @MainActor final class ProfessionalIntegrationTests: XCTestCase {

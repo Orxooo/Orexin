@@ -5,6 +5,7 @@ import SwiftUI
 import AppKit
 import ServiceManagement
 import OrexinKit
+import OrexinRuntime
 
 struct HardwareSecurityStatus: View {
     @ObservedObject var model: AppModel

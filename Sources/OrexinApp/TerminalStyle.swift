@@ -4,6 +4,7 @@
 import AppKit
 import CoreText
 import SwiftUI
+import OrexinRuntime
 
 /// The same instrument hierarchy in dark orbital and light cobalt appearances.
 enum TerminalStyle {
