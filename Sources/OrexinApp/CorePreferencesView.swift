@@ -98,11 +98,11 @@ struct CorePermissionPreferencesView: View {
             }
             permission("定位服务", detail: "用于 Wi-Fi 网络名称触发条件。", granted: location) {
                 if location { model.triggers.openPermissionSettings(for: .wifiSSID) }
-                else { request("location") { model.triggers.requestPermission(for: .wifiSSID) } }
+                else { request("location", settings: "Privacy_LocationServices") { model.triggers.requestPermission(for: .wifiSSID) } }
             }
             permission("蓝牙", detail: "用于已连接蓝牙设备触发条件。", granted: bluetooth) {
                 if bluetooth { model.triggers.openPermissionSettings(for: .bluetoothDevice) }
-                else { request("bluetooth") { model.triggers.requestPermission(for: .bluetoothDevice) } }
+                else { request("bluetooth", settings: "Privacy_Bluetooth") { model.triggers.requestPermission(for: .bluetoothDevice) } }
             }
         }.onAppear(perform: refresh)
             .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in refresh() }
@@ -142,7 +142,15 @@ struct CorePermissionPreferencesView: View {
         Task {
             guard let core = await model.corePermissions(requesting: permission) else { locally(); return }
             show(core)
-            let missing = permission == "input-monitoring" ? !core.inputMonitoring : permission == "accessibility" ? !core.accessibility : false
+            let authorized = TriggerPermissionState.authorized.rawValue
+            let missing: Bool
+            switch permission {
+            case "input-monitoring": missing = !core.inputMonitoring
+            case "accessibility": missing = !core.accessibility
+            case "location": missing = core.location != authorized
+            case "bluetooth": missing = core.bluetooth != authorized
+            default: missing = false
+            }
             if missing, let settings { openPrivacy(settings) }
         }
     }
