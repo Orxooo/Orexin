@@ -380,9 +380,9 @@ struct PreferencesView: View {
             }
             CorePermissionPreferencesView(model: model)
             PreferencesConsoleRack(number: "05", title: "日常使用偏好", code: "CONSOLE INTERACTION", accent: TerminalStyle.muted, metadata: "LOCAL PREFERENCES") {
-                WorkToggle(title: "菜单栏显示模式和倒计时", detail: "在 macOS 状态栏显示当前模式，以及剩余时长或结束时间。", isOn: Binding(get: { model.menuLabelEnabled }, set: model.setMenuLabel))
+                WorkToggle(title: "菜单栏显示模式和倒计时", detail: "在 macOS 状态栏显示当前模式，以及剩余时长或结束时间。", isOn: Binding(get: { model.menuLabelEnabled }, set: { model.setMenuLabel($0) }))
                     .padding(12).background(TerminalStyle.recess)
-                WorkToggle(title: "登录时启动 // Launch at Login", detail: "登录后启动 Orexin 菜单栏应用；是否自动开始会话由下方默认会话设置控制。", isOn: Binding(get: { model.loginEnabled }, set: model.setLogin))
+                WorkToggle(title: "登录时启动 // Launch at Login", detail: "登录后启动 Orexin 菜单栏应用；是否自动开始会话由下方默认会话设置控制。", isOn: Binding(get: { model.loginEnabled }, set: { model.setLogin($0) }))
                     .padding(12).background(TerminalStyle.recess)
                 WorkToggle(title: "低电量保护", detail: LF("电池供电且电量达到 %d%% 时，留出 60 秒取消后请求休眠。", model.automation.batteryThreshold), isOn: Binding(get: { model.automation.batteryEnabled }, set: { model.setBatteryProtection(enabled: $0, threshold: model.automation.batteryThreshold) }))
                     .padding(12).background(TerminalStyle.recess)
