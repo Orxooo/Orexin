@@ -552,7 +552,9 @@ extension WorkMode {
     private var thermalAlertSound: NSSound?
     private var noticeQueue: [ClientNotice] = []
     private var showingNotice = false
+    private var preferenceRelay: PreferenceChangeRelay?
     func applicationDidFinishLaunching(_ notification: Notification) {
+        preferenceRelay = PreferenceChangeRelay(publishing: model.preferences)
         NSApp.setActivationPolicy(.accessory)
         NSApp.appearance = model.appearance.theme.appearance
         item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)

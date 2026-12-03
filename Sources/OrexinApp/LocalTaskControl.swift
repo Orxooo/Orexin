@@ -38,7 +38,9 @@ extension AppModel {
         do {
             guard request.version == 1 else { throw ModeError("Unsupported local API version") }
             try Task.checkCancellation()
-            if isTaskService { reloadServicePreferences() }
+            // Status polls only read state. A command reads the interface's latest
+            // settings first, as a setting written just before it may not be relayed yet.
+            if isTaskService, request.operation != "status", request.operation != "list" { reloadServicePreferences() }
             if let reply = try await handleServiceControl(request) { return reply }
             // Inspection/preview never reaps leases, advances rule timers or changes power.
             if let reply = try await handleConfigurationControl(request) { return reply }

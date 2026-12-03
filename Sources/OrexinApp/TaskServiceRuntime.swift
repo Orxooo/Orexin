@@ -14,6 +14,9 @@ import OrexinKit
     private var notifier: LocalNotifier?
     private var lastRefresh = Date.distantPast
     private var lastLogPrune = Date.distantPast
+    private var preferenceRelay: PreferenceChangeRelay?
+    private var preferencesChanged = false
+    private var lastPreferenceReload = Date.distantPast
     private var hadGraphicalSession = false
     private var workspaceObservers: [NSObjectProtocol] = []
     private let root = TaskServiceLauncher.stateDirectory
@@ -27,6 +30,7 @@ import OrexinKit
             model = AppModel(backend: MacBackend(preferences: defaults, allowsAuthentication: false), preferences: defaults,
                              historyURL: root.appendingPathComponent("history.json"), jobLogDirectory: root.appendingPathComponent("Task Logs"))
             model.isTaskService = true
+            preferenceRelay = PreferenceChangeRelay { [weak self] in self?.preferencesChanged = true }
             model.workScreen.startObservingUserReturn()
             let center = NSWorkspace.shared.notificationCenter
             for name in [NSWorkspace.willSleepNotification, NSWorkspace.didWakeNotification] {
@@ -80,7 +84,12 @@ import OrexinKit
                         guard let self, !self.ticking, !self.model.serviceStopping else { return }
                         self.ticking = true
                         defer { self.ticking = false }
-                        self.model.reloadServicePreferences()
+                        // Writes from the interface arrive through the relay. The periodic
+                        // reload picks up `defaults write` and any post that raced cfprefsd.
+                        if self.preferencesChanged || Date().timeIntervalSince(self.lastPreferenceReload) >= 60 {
+                            self.preferencesChanged = false; self.lastPreferenceReload = Date()
+                            self.model.reloadServicePreferences()
+                        }
                         if Date().timeIntervalSince(self.lastRefresh) >= 10 {
                             self.lastRefresh = Date(); await self.model.refresh()
                         }
@@ -114,7 +123,7 @@ import OrexinKit
             try? file.write(contentsOf: Data((Date().ISO8601Format() + " " + message + "\n").utf8))
         }
     }
-    private func shutdown() { timer?.invalidate(); server?.stop(); exit(0) }
+    private func shutdown() { timer?.invalidate(); preferenceRelay?.stop(); server?.stop(); exit(0) }
 
     func stopAfterSessionEnds(sessionAvailable: Bool) async -> Bool {
         if sessionAvailable { hadGraphicalSession = true; return false }

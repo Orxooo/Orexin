@@ -53,14 +53,20 @@ struct ConfigurationPreview {
     @Published private(set) var profiles: [WorkProfile]
     @Published private(set) var approvals: [String: String]
     private let preferences: UserDefaults
+    private var loadedProfiles: Data?
     init(preferences: UserDefaults) {
         self.preferences = preferences
         profiles = preferences.data(forKey: Self.key).flatMap { try? JSONDecoder().decode([WorkProfile].self, from: $0) } ?? []
         approvals = preferences.dictionary(forKey: Self.trustKey) as? [String: String] ?? [:]
     }
     func reload() {
-        let values = preferences.data(forKey: Self.key).flatMap { try? JSONDecoder().decode([WorkProfile].self, from: $0) } ?? []
-        if values != profiles { profiles = values }
+        let stored = preferences.data(forKey: Self.key)
+        // Interface replies reload this on every poll; decode only changed profiles.
+        if stored != loadedProfiles {
+            loadedProfiles = stored
+            let values = stored.flatMap { try? JSONDecoder().decode([WorkProfile].self, from: $0) } ?? []
+            if values != profiles { profiles = values }
+        }
         let trust = preferences.dictionary(forKey: Self.trustKey) as? [String: String] ?? [:]
         if trust != approvals { approvals = trust }
     }

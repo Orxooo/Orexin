@@ -118,17 +118,21 @@ struct SessionBehaviorOverride: Equatable, Codable {
     }
     func reloadConfiguration() {
         let source = SessionController(preferences: preferences, effects: effects)
-        endCondition = source.endCondition; durationMinutes = source.durationMinutes; endDate = source.endDate
-        applicationURL = source.applicationURL; downloadURL = source.downloadURL
-        defaultMode = source.defaultMode; preventDisplaySleep = source.preventDisplaySleep
-        _preventScreenSaver = Published(initialValue: source.preventScreenSaver)
-        hasScreenSaverPreference = source.hasScreenSaverPreference
-        screenSaverExceptionBundleIDs = source.screenSaverExceptionBundleIDs
-        driveAlive = source.driveAlive; driveDirectories = source.driveDirectories
-        downloadStabilitySeconds = source.downloadStabilitySeconds
-        mouseMovementIntervalSeconds = source.mouseMovementIntervalSeconds
-        mouseOnlyWhenIdle = source.mouseOnlyWhenIdle; mouseIdleThresholdSeconds = source.mouseIdleThresholdSeconds
-        mouseStopAfterIdleSeconds = source.mouseStopAfterIdleSeconds; diskAccessIntervalSeconds = source.diskAccessIntervalSeconds
+        // Most of these properties write themselves back to preferences; assign only real changes.
+        func update<Value: Equatable>(_ field: ReferenceWritableKeyPath<SessionController, Value>) {
+            if self[keyPath: field] != source[keyPath: field] { self[keyPath: field] = source[keyPath: field] }
+        }
+        update(\.endCondition); update(\.durationMinutes); update(\.endDate)
+        update(\.applicationURL); update(\.downloadURL)
+        update(\.defaultMode); update(\.preventDisplaySleep)
+        if preventScreenSaver != source.preventScreenSaver { _preventScreenSaver = Published(initialValue: source.preventScreenSaver) }
+        update(\.hasScreenSaverPreference)
+        update(\.screenSaverExceptionBundleIDs)
+        update(\.driveAlive); update(\.driveDirectories)
+        update(\.downloadStabilitySeconds)
+        update(\.mouseMovementIntervalSeconds)
+        update(\.mouseOnlyWhenIdle); update(\.mouseIdleThresholdSeconds)
+        update(\.mouseStopAfterIdleSeconds); update(\.diskAccessIntervalSeconds)
     }
     var onBegin: ((WorkMode) async -> Bool)?
     var onEnd: (() async -> Void)?
@@ -157,27 +161,28 @@ struct SessionBehaviorOverride: Equatable, Codable {
     init(preferences: UserDefaults, effects: SessionEffectManaging? = nil) {
         self.preferences = preferences
         self.effects = effects ?? NativeSessionEffects()
-        endCondition = preferences.string(forKey: "orexin.session.endCondition").flatMap(SessionEndCondition.init(rawValue:)) ?? .indefinite
+        // Wrapper initialization keeps observers from writing defaults over stored choices.
+        _endCondition = Published(initialValue: preferences.string(forKey: "orexin.session.endCondition").flatMap(SessionEndCondition.init(rawValue:)) ?? .indefinite)
         let duration = preferences.object(forKey: "orexin.session.durationMinutes") as? Double ?? 60
-        durationMinutes = duration.isFinite && (1...10080).contains(duration) ? duration : 60
-        endDate = preferences.object(forKey: "orexin.session.endDate") as? Date ?? Date().addingTimeInterval(3600)
-        applicationURL = preferences.string(forKey: "orexin.session.applicationPath").map { URL(fileURLWithPath: $0) }
-        downloadURL = preferences.string(forKey: "orexin.session.downloadPath").map { URL(fileURLWithPath: $0) }
-        screenSaverExceptionBundleIDs = Array(Set(preferences.stringArray(forKey: "orexin.session.screenSaverExceptions") ?? [])).filter { !$0.isEmpty }.sorted()
-        defaultMode = preferences.string(forKey: "orexin.session.defaultMode") == "background" ? .background : .desk
-        preventDisplaySleep = preferences.bool(forKey: "orexin.session.preventDisplaySleep")
+        _durationMinutes = Published(initialValue: duration.isFinite && (1...10080).contains(duration) ? duration : 60)
+        _endDate = Published(initialValue: preferences.object(forKey: "orexin.session.endDate") as? Date ?? Date().addingTimeInterval(3600))
+        _applicationURL = Published(initialValue: preferences.string(forKey: "orexin.session.applicationPath").map { URL(fileURLWithPath: $0) })
+        _downloadURL = Published(initialValue: preferences.string(forKey: "orexin.session.downloadPath").map { URL(fileURLWithPath: $0) })
+        _screenSaverExceptionBundleIDs = Published(initialValue: Array(Set(preferences.stringArray(forKey: "orexin.session.screenSaverExceptions") ?? [])).filter { !$0.isEmpty }.sorted())
+        _defaultMode = Published(initialValue: preferences.string(forKey: "orexin.session.defaultMode") == "background" ? .background : .desk)
+        _preventDisplaySleep = Published(initialValue: preferences.bool(forKey: "orexin.session.preventDisplaySleep"))
         // Initializing through the backing wrapper avoids treating the default
         // value as a user choice when no saver preference has been stored.
         _preventScreenSaver = Published(initialValue: preferences.bool(forKey: "orexin.session.preventScreenSaver"))
         hasScreenSaverPreference = preferences.object(forKey: "orexin.session.preventScreenSaver") != nil
-        driveAlive = preferences.bool(forKey: "orexin.session.driveAlive")
-        downloadStabilitySeconds = Self.validInterval(preferences.object(forKey: "orexin.session.downloadStabilitySeconds") as? Double ?? 30, fallback: 30)
-        mouseMovementIntervalSeconds = Self.validInterval(preferences.object(forKey: "orexin.session.mouseMovementIntervalSeconds") as? Double ?? 60, fallback: 60)
-        diskAccessIntervalSeconds = Self.validInterval(preferences.object(forKey: "orexin.session.diskAccessIntervalSeconds") as? Double ?? 60, fallback: 60)
-        mouseOnlyWhenIdle = preferences.object(forKey: "orexin.session.mouseOnlyWhenIdle") as? Bool ?? true
-        mouseIdleThresholdSeconds = Self.validInterval(preferences.object(forKey: "orexin.session.mouseIdleThresholdSeconds") as? Double ?? 60, fallback: 60)
-        if let stored = preferences.object(forKey: "orexin.session.mouseStopAfterIdleSeconds") as? Double, stored.isFinite { mouseStopAfterIdleSeconds = Self.validInterval(stored, fallback: 3600) }
-        driveDirectories = (preferences.stringArray(forKey: "orexin.session.driveDirectories") ?? []).map { URL(fileURLWithPath: $0, isDirectory: true) }
+        _driveAlive = Published(initialValue: preferences.bool(forKey: "orexin.session.driveAlive"))
+        _downloadStabilitySeconds = Published(initialValue: Self.validInterval(preferences.object(forKey: "orexin.session.downloadStabilitySeconds") as? Double ?? 30, fallback: 30))
+        _mouseMovementIntervalSeconds = Published(initialValue: Self.validInterval(preferences.object(forKey: "orexin.session.mouseMovementIntervalSeconds") as? Double ?? 60, fallback: 60))
+        _diskAccessIntervalSeconds = Published(initialValue: Self.validInterval(preferences.object(forKey: "orexin.session.diskAccessIntervalSeconds") as? Double ?? 60, fallback: 60))
+        _mouseOnlyWhenIdle = Published(initialValue: preferences.object(forKey: "orexin.session.mouseOnlyWhenIdle") as? Bool ?? true)
+        _mouseIdleThresholdSeconds = Published(initialValue: Self.validInterval(preferences.object(forKey: "orexin.session.mouseIdleThresholdSeconds") as? Double ?? 60, fallback: 60))
+        if let stored = preferences.object(forKey: "orexin.session.mouseStopAfterIdleSeconds") as? Double, stored.isFinite { _mouseStopAfterIdleSeconds = Published(initialValue: Self.validInterval(stored, fallback: 3600)) }
+        _driveDirectories = Published(initialValue: (preferences.stringArray(forKey: "orexin.session.driveDirectories") ?? []).map { URL(fileURLWithPath: $0, isDirectory: true) })
     }
 
     var choices: SessionEffectChoices {

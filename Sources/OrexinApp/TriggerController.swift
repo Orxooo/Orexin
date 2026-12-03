@@ -253,11 +253,17 @@ struct TriggerConditionResult: Codable, Equatable {
         rules = preferences.data(forKey: Self.storageKey).flatMap { try? JSONDecoder().decode([TriggerRule].self, from: $0) } ?? []
     }
     func reload() {
-        let values = preferences.data(forKey: Self.storageKey).flatMap { try? JSONDecoder().decode([TriggerRule].self, from: $0) } ?? []
-        if values != rules { rules = values; engine.reset(); evaluationReport = nil; revision += 1 }
+        let stored = preferences.data(forKey: Self.storageKey)
+        // Interface replies reload this on every poll; decode only changed rules.
+        if stored != loadedRules {
+            loadedRules = stored
+            let values = stored.flatMap { try? JSONDecoder().decode([TriggerRule].self, from: $0) } ?? []
+            if values != rules { rules = values; engine.reset(); evaluationReport = nil; revision += 1 }
+        }
         let master = preferences.object(forKey: Self.enabledStorageKey) as? Bool ?? true
         if enabled != master { enabled = master }
     }
+    private var loadedRules: Data?
     @discardableResult func save(_ rule: TriggerRule) -> String? {
         if let error = Self.validateRules(rules.filter { $0.id != rule.id } + [rule]) { return error }
         if let index = rules.firstIndex(where: { $0.id == rule.id }) { rules[index] = rule }

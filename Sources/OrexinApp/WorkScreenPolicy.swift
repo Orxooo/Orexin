@@ -154,8 +154,11 @@ enum BuiltInBrightness {
     func reloadConfiguration() {
         let stored = preferences.string(forKey: "orexin.screen.awake") ?? preferences.string(forKey: "orexin.screen.desktop")
         let selected = WorkScreenBehavior(rawValue: stored ?? "") ?? .normalBrightness
-        desktop = selected; background = selected
-        restoreDesktopBrightnessOnKey = preferences.object(forKey: "orexin.screen.desktop.restoreOnKey") as? Bool ?? true
+        if desktop != selected { desktop = selected }
+        if background != selected { background = selected }
+        // The property writes itself back to preferences; assign only a real change.
+        let restore = preferences.object(forKey: "orexin.screen.desktop.restoreOnKey") as? Bool ?? true
+        if restoreDesktopBrightnessOnKey != restore { restoreDesktopBrightnessOnKey = restore }
     }
     func behavior(for mode: WorkMode) -> WorkScreenBehavior {
         if runtimeBehavior == .immediateSleep { return .immediateSleep }
