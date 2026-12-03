@@ -13,7 +13,7 @@ final class LocalControlSocketTests: XCTestCase {
             var reply = ControlReply(); reply.document = document; return reply
         }
         defer { server.stop() }
-        let reply = try await Task.detached { try LocalControlSocket.call(.init("status"), path: path) }.value
+        let reply = try await runBlocking { try LocalControlSocket.call(.init("status"), path: path) }
         XCTAssertEqual(reply.document, document)
     }
     func testDefaultEndpointLivesInTheUsersApplicationSupportFolder() {
@@ -45,13 +45,14 @@ final class LocalControlSocketTests: XCTestCase {
         }
         defer { server.stop() }
         let start = Date()
-        let slow = try await Task.detached { try LocalControlSocket.call(.init("slow"), path: path) }.value
+        let slow = try await runBlocking { try LocalControlSocket.call(.init("slow"), path: path) }
         XCTAssertFalse(slow.ok)
         XCTAssertEqual(slow.error, "Application did not respond in time")
         XCTAssertLessThan(Date().timeIntervalSince(start), 1.5)
         try await Task.sleep(for: .milliseconds(1_800))
         let replies = try await withThrowingTaskGroup(of: ControlReply.self) { group in
-            for _ in 0..<4 { group.addTask { try LocalControlSocket.call(.init("fast"), path: path) } }
+            // Clients live in other processes; keep their blocking reads off the concurrency pool.
+            for _ in 0..<4 { group.addTask { try await runBlocking { try LocalControlSocket.call(.init("fast"), path: path) } } }
             return try await group.reduce(into: []) { $0.append($1) }
         }
         XCTAssertTrue(replies.allSatisfy(\.ok))

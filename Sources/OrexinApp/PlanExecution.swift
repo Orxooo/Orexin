@@ -101,7 +101,7 @@ extension AppModel {
         let runner = planCommandRunner
         do {
             try FileManager.default.createDirectory(at: log.deletingLastPathComponent(), withIntermediateDirectories: true, attributes: [.posixPermissions: 0o700])
-            let result = try await Task.detached(priority: .utility) { try runner(task.command, task.directory, log) }.value
+            let result = try await runBlocking { try runner(task.command, task.directory, log) }
             await finishPlanTask(runID: runID, taskID: task.id, code: result.exitCode, detail: result.truncated ? "Log capped at 5 MiB" : nil)
         } catch { await finishPlanTask(runID: runID, taskID: task.id, code: 127, detail: error.localizedDescription) }
     }

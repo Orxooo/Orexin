@@ -45,10 +45,6 @@ public enum CommandRunner {
     }
     /// Waits on a dispatch thread, so a running command never holds a Swift concurrency thread.
     public static func run(_ executable: String, _ arguments: [String], timeout: TimeInterval = 15) async throws -> String {
-        try await withCheckedThrowingContinuation { continuation in
-            DispatchQueue.global(qos: .userInitiated).async {
-                continuation.resume(with: Result { try run(executable, arguments, timeout: timeout) })
-            }
-        }
+        try await runBlocking(qos: .userInitiated) { try run(executable, arguments, timeout: timeout) }
     }
 }

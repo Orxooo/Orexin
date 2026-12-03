@@ -164,9 +164,7 @@ extension AppModel {
         record("命令任务已启动；独立保活，等待真实退出码。")
         do {
             try FileManager.default.createDirectory(at: jobLogDirectory, withIntermediateDirectories: true, attributes: [.posixPermissions: 0o700])
-            let result = try await Task.detached(priority: .utility) {
-                try CommandJob.run(command: command, directory: path, logURL: log)
-            }.value
+            let result = try await runBlocking { try CommandJob.run(command: command, directory: path, logURL: log) }
             try await completeWork(handle, exitCode: result.exitCode)
             jobStatus = result.exitCode == 0 ? "命令成功" : "命令失败（\(result.exitCode)）"
             if result.truncated { record("任务日志已达到 5 MB 上限，后续输出已丢弃。") }

@@ -8,7 +8,7 @@ actor ServiceModeBackend: ModeBackend {
     init(path: String) { self.path = path }
     func snapshot() async throws -> Snapshot {
         let path = path
-        let reply = try await Task.detached { try LocalControlSocket.call(.init("status"), path: path) }.value
+        let reply = try await runBlocking(qos: .userInitiated) { try LocalControlSocket.call(.init("status"), path: path) }
         guard reply.ok, let snapshot = reply.snapshot else { throw ModeError(reply.error ?? "Background service state unavailable") }
         return snapshot
     }
@@ -18,7 +18,7 @@ actor ServiceModeBackend: ModeBackend {
     }
     func sleepNow() async throws {
         let path = path
-        let reply = try await Task.detached { try LocalControlSocket.call(.init("sleep-now"), path: path) }.value
+        let reply = try await runBlocking(qos: .userInitiated) { try LocalControlSocket.call(.init("sleep-now"), path: path) }
         guard reply.ok else { throw ModeError(reply.error ?? "Sleep was not verified") }
     }
 }
@@ -32,7 +32,7 @@ extension AppModel {
     func serviceCall(_ message: ControlMessage) async throws -> ControlReply {
         guard let path = serviceSocket else { throw ModeError("No background service endpoint configured") }
         let reply: ControlReply
-        do { reply = try await Task.detached { try LocalControlSocket.call(message, path: path) }.value }
+        do { reply = try await runBlocking(qos: .userInitiated) { try LocalControlSocket.call(message, path: path) } }
         catch { throw TaskServiceConnectionFailure(reason: error.localizedDescription) }
         guard reply.ok else { throw ModeError(reply.error ?? "Background service request failed") }
         guard reply.service?.protocolVersion == 1 else { throw ModeError("Quit the older Orexin application and start the current task service") }
