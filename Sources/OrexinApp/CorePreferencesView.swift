@@ -75,16 +75,26 @@ struct CorePermissionPreferencesView: View {
     @State private var accessibility = false
     @State private var location = false
     @State private var bluetooth = false
+    @State private var coreReports = false
 
     var body: some View {
         PreferencesConsoleRack(number: "04", title: "系统权限", code: "PERMISSION ACCESS") {
             permission("输入监控", detail: "用于 Esc 和亮度按键恢复屏幕亮度。", granted: input) {
                 if input { openPrivacy("Privacy_ListenEvent") }
-                else { request("input-monitoring") { _ = CGRequestListenEventAccess() } }
+                else { request("input-monitoring", settings: "Privacy_ListenEvent") { _ = CGRequestListenEventAccess() } }
             }
             permission("辅助功能", detail: "用于工作期间的自动移动指针。", granted: accessibility) {
                 if accessibility { openPrivacy("Privacy_Accessibility") }
-                else { request("accessibility") { model.sessions.requestCursorAccess() } }
+                else { request("accessibility", settings: "Privacy_Accessibility") { model.sessions.requestCursorAccess() } }
+            }
+            if coreReports && (!input || !accessibility) {
+                HStack(spacing: 12) {
+                    Text(L("后台核心单独持有这两项权限。系统没有弹窗时，会打开对应的设置页：请开启「OrexinCore」；列表中没有时，点「+」添加，或把在 Finder 中显示的 OrexinCore 拖进列表。"))
+                        .font(WorkType.caption).foregroundStyle(TerminalStyle.muted)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Spacer(minLength: 0)
+                    Button(L("在 Finder 中显示核心")) { revealCore() }
+                }.padding(12).background(TerminalStyle.recess)
             }
             permission("定位服务", detail: "用于 Wi-Fi 网络名称触发条件。", granted: location) {
                 if location { model.triggers.openPermissionSettings(for: .wifiSSID) }
@@ -121,15 +131,24 @@ struct CorePermissionPreferencesView: View {
         Task { if let core = await model.corePermissions() { show(core) } }
     }
     private func show(_ core: CorePermissions) {
+        coreReports = true
         input = core.inputMonitoring; accessibility = core.accessibility
         location = core.location == TriggerPermissionState.authorized.rawValue
         bluetooth = core.bluetooth == TriggerPermissionState.authorized.rawValue
     }
-    /// Asks through the core when one is connected, otherwise in the interface.
-    private func request(_ permission: String, locally: @escaping () -> Void) {
+    /// Asks through the core when one is connected, otherwise in the interface. A core started by
+    /// launchd often gets no system prompt, so its settings page opens while access is missing.
+    private func request(_ permission: String, settings: String? = nil, locally: @escaping () -> Void) {
         Task {
-            if let core = await model.corePermissions(requesting: permission) { show(core) } else { locally() }
+            guard let core = await model.corePermissions(requesting: permission) else { locally(); return }
+            show(core)
+            let missing = permission == "input-monitoring" ? !core.inputMonitoring : permission == "accessibility" ? !core.accessibility : false
+            if missing, let settings { openPrivacy(settings) }
         }
+    }
+    private func revealCore() {
+        let core = Bundle.main.bundleURL.appendingPathComponent("Contents/Helpers/OrexinCore")
+        NSWorkspace.shared.activateFileViewerSelecting([core])
     }
     private func openPrivacy(_ anchor: String) {
         guard let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?" + anchor) else { return }
