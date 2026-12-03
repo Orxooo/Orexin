@@ -11,7 +11,7 @@ from pathlib import Path
 if len(sys.argv) != 2:
     raise SystemExit("usage: extract-localization-keys.py OUTPUT.json")
 
-source = Path(__file__).resolve().parent.parent / "Sources" / "WakeMac"
+source = Path(__file__).resolve().parent.parent / "Sources" / "OrexinApp"
 literal = re.compile(r'"(?:\\.|[^"\\])*"')
 han = re.compile(r"[\u3400-\u9fff]")
 keys = set()

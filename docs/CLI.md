@@ -31,7 +31,7 @@ swift build --arch arm64 --scratch-path /tmp/orexin-cli-build
 
 ## 后台服务与执行计划（V1.0.0 起）
 
-- `service-start [--service-executable PATH]`：启动或复用当前用户的后台核心。构建目录中的 CLI 自动查找同目录 `WakeMac`，应用内 CLI 查找本应用主程序。
+- `service-start [--service-executable PATH]`：启动或复用当前用户的后台核心。构建目录中的 CLI 自动查找同目录 `OrexinApp`，应用内 CLI 查找本应用主程序。
 - `service-status`：查看 PID、实例 ID 与当前任务；`service-stop` 只在没有活跃请求、运行命令或未完成计划时退出。
 - `plan-validate FILE`：只读校验，可离线执行；`plan-run FILE`：明确执行文件中的命令，提交后 CLI 可退出。
 - `plan-list`、`plan-status UUID`：查看组与子任务进度；`plan-cancel UUID`：跳过待执行命令，已运行命令继续，最后释放整组保护。
@@ -121,9 +121,9 @@ orexin stop-all --json              # 明确的全局用户操作
 
 ## 本地协议 v1
 
-默认地址 `/tmp/orexin-<uid>/control.sock`。父目录权限 0700，socket 权限 0600；客户端和服务端都检查对端 UID。端点锁防止第二个实例覆盖正在使用的接口，不监听 TCP、不对外公开、不提供远程服务。
+默认地址 `~/Library/Application Support/Orexin/Control/control.sock`；主目录路径过长时使用 `/tmp/orexin-<uid>/control.sock`。从 V1.1 原地升级时，如果旧版后台服务仍在 `/tmp/orexin-<uid>/control.sock` 运行，应用会在本次运行期间继续使用这个地址（包括它重新启动的后台核心），CLI 也会自动找到它；应用下次启动后改用新地址。父目录权限 0700，socket 权限 0600；客户端和服务端都检查对端 UID。端点锁防止第二个实例覆盖正在使用的接口，不监听 TCP、不对外公开、不提供远程服务。
 
-每条连接处理一行 UTF-8 JSON 请求和一行 JSON 响应。请求上限 64 KiB、响应上限 512 KiB，读取/写入有超时；字段与 CLI 共用 `WakeMacCore/LocalControlProtocol.swift`。除请求生命周期与电源控制外，当前用户服务也接受明确提交的命令和执行计划（`command-start` / `plan-run`），以当前用户身份执行，不提权。它与仅执行固定电源接口的系统合盖辅助服务不同。
+每条连接处理一行 UTF-8 JSON 请求和一行 JSON 响应。请求上限 64 KiB、响应上限 512 KiB，读取/写入有超时；字段与 CLI 共用 `OrexinKit/LocalControlProtocol.swift`。除请求生命周期与电源控制外，当前用户服务也接受明确提交的命令和执行计划（`command-start` / `plan-run`），以当前用户身份执行，不提权。它与仅执行固定电源接口的系统合盖辅助服务不同。
 
 登记示例（用调用方生成的随机 UUID 替换占位符）：
 

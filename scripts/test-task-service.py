@@ -21,7 +21,7 @@ args = parser.parse_args()
 root = Path(tempfile.mkdtemp(prefix='orx78-'))
 root.chmod(0o700)
 cli = args.binaries / 'orexin'
-interface_app = (args.app / 'Contents/MacOS/Orexin') if args.app else args.binaries / 'WakeMac'
+interface_app = (args.app / 'Contents/MacOS/Orexin') if args.app else args.binaries / 'OrexinApp'
 packaged_core = args.app / 'Contents/Helpers/OrexinCore' if args.app else None
 app = packaged_core if packaged_core and packaged_core.is_file() else interface_app
 if args.interface and not args.app:

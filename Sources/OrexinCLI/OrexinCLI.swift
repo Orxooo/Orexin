@@ -2,7 +2,7 @@
 // Copyright (c) 2026 Orxooo
 import Foundation
 import Darwin
-import WakeMacCore
+import OrexinKit
 
 private struct Arguments {
     let operation: String
@@ -31,7 +31,7 @@ private struct Arguments {
         guard Set(options.keys).isSubset(of: valid), operation == "run" || command.isEmpty else { throw ModeError("Option does not apply to this command") }
         guard !apply || operation == "config-import" else { throw ModeError("--apply is only valid for config-import") }
     }
-    var socket: String { options["--socket"] ?? ProcessInfo.processInfo.environment["OREXIN_SOCKET"] ?? LocalControlSocket.defaultPath }
+    var socket: String { options["--socket"] ?? TaskServiceLauncher.socketPath }
     func handle() throws -> WorkRequestHandle {
         guard positional.count == 1 else { throw ModeError("Expected ID:TOKEN owner handle") }
         let fields = positional[0].split(separator: ":")

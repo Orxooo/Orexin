@@ -3,8 +3,8 @@
 macOS 15+ 的保持唤醒工具（Stay awake. Rest on time.）。SwiftPM 工程，许可证 GPL-3.0-only。
 
 ## 结构
-- `Sources/` — `WakeMacCore`、`WakeMacPower`，以及可执行目标 `WakeMac`、`WakeMacPowerHelper`
-- `Tests/` — `WakeMacCoreTests`、`WakeMacAppTests`
+- `Sources/` — `OrexinKit`、`OrexinPower`，以及可执行目标 `OrexinApp`、`OrexinPowerHelper`、`OrexinCLI`
+- `Tests/` — `OrexinKitTests`、`OrexinAppTests`
 - `Assets/`、`Resources/` — 图标、本地化资源
 - `scripts/` — `build-app.sh`（打包 .app）、本地化提取/生成脚本
 - `CHANGELOG.md`、`FEATURES.md`、`CONTRIBUTING.md` — 变更、功能与贡献说明
