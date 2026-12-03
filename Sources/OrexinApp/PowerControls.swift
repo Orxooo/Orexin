@@ -37,7 +37,7 @@ struct PowerControls: View {
 
     private func control(_ title: String, detail: String, icon: String, enabled: Bool, action: @escaping @MainActor (Bool) -> Void) -> some View {
         WorkToggle(title: title, detail: model.snapshot == nil ? "等待状态核验" : detail, icon: icon, compact: compact,
-                   isOn: Binding(get: { enabled }, set: action))
+                   isOn: Binding(get: { enabled }, set: { action($0) }))
             .disabled(model.busy || model.snapshot == nil || model.pending != nil)
     }
 
