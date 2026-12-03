@@ -100,7 +100,11 @@ extension WorkMode {
     lazy var profiles = WorkProfileStore(preferences: preferences)
     lazy var powerAnalysis: PowerAnalysisObserver = {
         let observer = PowerAnalysisObserver()
-        observer.onChange = { [weak self] text in self?.record(text, context: self?.historyContext(kind: .powerAssertion)) }
+        observer.onChange = { [weak self] text in
+            // A connected interface shows the core's timeline; recording here would duplicate it.
+            guard let self, self.serviceSocket == nil else { return }
+            self.record(text, context: self.historyContext(kind: .powerAssertion))
+        }
         return observer
     }()
     let policyHooks = WorkPolicyHooks()
@@ -191,6 +195,7 @@ extension WorkMode {
     @Published var planRuns: [PlanRun] = []
     var planHandles: [UUID: WorkRequestHandle] = [:]
     var planHistoryURL: URL?
+    var savedPlanPayload: Data?
     var planAdvanceRunning = false
     var planCommandRunner: @Sendable (String, String, URL) throws -> CommandJobResult = { try CommandJob.run(command: $0, directory: $1, logURL: $2) }
     var remoteTaskStatus: [UUID: ControlTaskStatus] = [:]

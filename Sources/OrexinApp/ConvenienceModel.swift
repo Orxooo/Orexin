@@ -39,7 +39,7 @@ extension AppModel {
     /// Local entries, merged with the service timeline an interface last adopted.
     func visibleHistory() -> [HistoryEntry] {
         guard let serviceTimeline else { return historyStore.entries }
-        return Array((serviceTimeline + historyStore.entries).sorted { $0.date > $1.date }.prefix(200))
+        return HistoryStore.retained((serviceTimeline + historyStore.entries).sorted { $0.date > $1.date })
     }
     func scheduleRestore(at date: Date) {
         if serviceSocket != nil { Task { _ = await mutateCore("core-timer", intent: .init(date: date)) }; return }

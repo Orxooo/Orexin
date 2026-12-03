@@ -18,6 +18,24 @@ public enum PowerAssertionKind: String, Codable, CaseIterable, Sendable {
 
     public var preventsIdleSleep: Bool { self == .idleSystem || self == .system }
     public var keepsDisplayAwake: Bool { self == .idleDisplay || self == .display }
+    public var affectsSleep: Bool { preventsIdleSleep || keepsDisplayAwake }
+}
+
+/// The part of a snapshot that explains why the Mac or its display stays awake.
+/// External sources are identified by application name when known; their PIDs,
+/// counts and kinds that do not affect sleep stay in power analysis only.
+struct PowerSleepObservation: Equatable, Sendable {
+    struct Source: Hashable, Sendable {
+        let name: String?
+        let processID: Int32?
+        let kind: PowerAssertionKind
+    }
+    let own: [PowerAssertionKind: Int]
+    let external: Set<Source>
+    let system: Set<PowerAssertionKind>
+    let processesReadable: Bool
+    let statusReadable: Bool
+    let incomplete: Bool
 }
 
 public struct PowerAssertionRecord: Codable, Equatable, Identifiable, Sendable {
@@ -44,10 +62,18 @@ public struct PowerAssertionSnapshot: Codable, Equatable, Sendable {
     }
     public var ownCount: Int { assertions.filter(\.isOrexin).reduce(0) { $0 + $1.count } }
     public var externalCount: Int { assertions.filter { !$0.isOrexin }.reduce(0) { $0 + $1.count } }
-    public func hasSameObservation(as other: Self) -> Bool {
-        assertions == other.assertions && activeSystemTypes == other.activeSystemTypes
-            && processesReadable == other.processesReadable && statusReadable == other.statusReadable
-            && incomplete == other.incomplete
+    var sleepObservation: PowerSleepObservation {
+        var own: [PowerAssertionKind: Int] = [:]
+        var external: Set<PowerSleepObservation.Source> = []
+        for record in assertions {
+            if record.isOrexin { own[record.kind, default: 0] += record.count }
+            else if record.kind.affectsSleep {
+                external.insert(.init(name: record.applicationName,
+                                      processID: record.applicationName == nil ? record.processID : nil, kind: record.kind))
+            }
+        }
+        return .init(own: own, external: external, system: Set(activeSystemTypes.filter(\.affectsSleep)),
+                     processesReadable: processesReadable, statusReadable: statusReadable, incomplete: incomplete)
     }
 }
 
@@ -112,11 +138,18 @@ public enum PowerAssertionParser {
 }
 
 /// Snapshot timestamps do not create history events; only a changed observation does.
+/// After the first sample, a sleep-relevant change is recorded once two consecutive
+/// samples agree, so assertions that come and go within one interval stay out of history.
 public struct PowerAssertionChangeTracker: Sendable {
-    private var previous: PowerAssertionSnapshot?
+    private var previous: PowerSleepObservation?
+    private var recorded: PowerSleepObservation?
     public init() {}
     public mutating func accept(_ snapshot: PowerAssertionSnapshot) -> Bool {
-        defer { previous = snapshot }
-        return previous.map { !snapshot.hasSameObservation(as: $0) } ?? true
+        let current = snapshot.sleepObservation
+        defer { previous = current }
+        guard let recorded else { self.recorded = current; return true }
+        guard current == previous, current != recorded else { return false }
+        self.recorded = current
+        return true
     }
 }

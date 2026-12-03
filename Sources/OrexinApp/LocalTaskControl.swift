@@ -15,7 +15,7 @@ extension AppModel {
         reply.displayDimmingPaused = workScreen.dimmingPaused
         reply.dimExitNeedsInputAccess = workScreen.dimExitNeedsInputAccess
         reply.batterySleepAt = automation.batterySleepAt
-        if encodedTimeline == nil { encodedTimeline = try? ControlCoding.encode(Array(history.prefix(100))) }
+        if encodedTimeline == nil { encodedTimeline = try? ControlCoding.encode(HistoryStore.retained(history, regular: 100)) }
         reply.timeline = encodedTimeline
         reply.notices = notices.controlPayload()
         reply.capabilities = ["notices-v1", "session-effects-v1", "independent-core-v1"]

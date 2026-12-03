@@ -58,7 +58,7 @@ final class PowerAssertionParsingTests: XCTestCase {
         XCTAssertTrue(sample.incomplete)
     }
 
-    func testSnapshotDedupIgnoresTimeAndDictionaryOrderButDetectsSourceChange() {
+    func testSnapshotDedupIgnoresTimeAndDictionaryOrderAndRecordsConfirmedSourceChange() {
         let first: [AnyHashable: Any] = [NSNumber(value: 9): [assertion("UserIsActive")], NSNumber(value: 8): [assertion("PreventUserIdleSystemSleep")]]
         let second: [AnyHashable: Any] = [NSNumber(value: 8): [assertion("PreventUserIdleSystemSleep")], NSNumber(value: 9): [assertion("UserIsActive")]]
         var tracker = PowerAssertionChangeTracker()
@@ -67,8 +67,32 @@ final class PowerAssertionParsingTests: XCTestCase {
         XCTAssertTrue(tracker.accept(old))
         XCTAssertFalse(tracker.accept(current))
         let changed = PowerAssertionParser.parse(byProcess: second, systemStatus: [:], ownPID: 1, applicationName: { _ in "App" })
+        XCTAssertFalse(tracker.accept(changed))
         XCTAssertTrue(tracker.accept(changed))
         XCTAssertFalse(tracker.accept(changed))
+    }
+
+    func testTrackerIgnoresActivityKindsCountsRestartsAndOneSampleBlips() {
+        let names: [Int32: String] = [20: "Safari", 21: "Safari", 30: "Music"]
+        func sample(_ processes: [Int32: [String]]) -> PowerAssertionSnapshot {
+            var raw: [AnyHashable: Any] = [:]
+            for (pid, types) in processes { raw[NSNumber(value: pid)] = types.map { assertion($0) } }
+            return PowerAssertionParser.parse(byProcess: raw, systemStatus: [:], ownPID: 1, applicationName: { names[$0] })
+        }
+        var tracker = PowerAssertionChangeTracker()
+        XCTAssertTrue(tracker.accept(sample([20: ["PreventUserIdleSystemSleep"]])))
+        // Extra counts, activity and unsupported kinds, and a restarted app's new PID are not history.
+        let routine = sample([21: ["PreventUserIdleSystemSleep", "PreventUserIdleSystemSleep", "UserIsActive"], 40: ["Other"]])
+        XCTAssertFalse(tracker.accept(routine))
+        XCTAssertFalse(tracker.accept(routine))
+        // A sleep-relevant source seen in a single sample is a blip.
+        XCTAssertFalse(tracker.accept(sample([21: ["PreventUserIdleSystemSleep"], 30: ["PreventUserIdleSystemSleep"]])))
+        XCTAssertFalse(tracker.accept(routine))
+        // Confirmed by the next sample, a new source is recorded once.
+        let blocked = sample([21: ["PreventUserIdleSystemSleep"], 30: ["PreventUserIdleDisplaySleep"]])
+        XCTAssertFalse(tracker.accept(blocked))
+        XCTAssertTrue(tracker.accept(blocked))
+        XCTAssertFalse(tracker.accept(blocked))
     }
 
     func testOwnProcessRemainsVisibleWhenObservationIsCapped() {

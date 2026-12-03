@@ -13,11 +13,18 @@ extension AppModel {
     }
     func savePlans() throws {
         guard let url = planHistoryURL else { return }
-        let terminal = planRuns.filter { $0.state.terminal }.suffix(30).map(\.id)
-        planRuns.removeAll { $0.state.terminal && !terminal.contains($0.id) }
+        let terminal = planRuns.filter { $0.state.terminal }.map(\.id)
+        if terminal.count > 30 {
+            let kept = Set(terminal.suffix(30))
+            planRuns.removeAll { $0.state.terminal && !kept.contains($0.id) }
+        }
+        let data = try ControlCoding.encode(planRuns)
+        // advancePlans() runs on every service tick; an unchanged document is already on disk.
+        guard data != savedPlanPayload else { return }
         try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true, attributes: [.posixPermissions: 0o700])
-        try ControlCoding.encode(planRuns).write(to: url, options: .atomic)
+        try data.write(to: url, options: .atomic)
         try FileManager.default.setAttributes([.posixPermissions: 0o600], ofItemAtPath: url.path)
+        savedPlanPayload = data
     }
     @discardableResult func startPlan(_ plan: ExecutionPlan, id: UUID = UUID(), requestSpec: WorkRequestSpec? = nil) async throws -> PlanRun {
         _ = try plan.validated()
@@ -114,5 +121,24 @@ extension AppModel {
     }
     func planLogURL(runID: UUID, taskID: String) -> URL {
         jobLogDirectory.appendingPathComponent("plan-" + runID.uuidString).appendingPathComponent(taskID + ".log")
+    }
+    /// Removes command and plan logs that no retained request or plan run refers to.
+    /// Entries changed within the last hour stay, so a log is never removed while
+    /// its request is being registered.
+    func pruneTaskLogs(now: Date = Date()) {
+        let fileManager = FileManager.default
+        guard let names = try? fileManager.contentsOfDirectory(atPath: jobLogDirectory.path) else { return }
+        let retained = Set(workRequests.records.map(\.id)).union(planRuns.map(\.id)).union(runningCommandIDs).union(commandLogs.keys)
+        for name in names {
+            let stem: Substring
+            if name.hasPrefix("task-"), name.hasSuffix(".log") { stem = name.dropFirst(5).dropLast(4) }
+            else if name.hasPrefix("plan-") { stem = name.dropFirst(5) }
+            else { continue }
+            guard let id = UUID(uuidString: String(stem)), !retained.contains(id) else { continue }
+            let url = jobLogDirectory.appendingPathComponent(name)
+            guard let modified = (try? fileManager.attributesOfItem(atPath: url.path))?[.modificationDate] as? Date,
+                  now.timeIntervalSince(modified) >= 3600 else { continue }
+            try? fileManager.removeItem(at: url)
+        }
     }
 }

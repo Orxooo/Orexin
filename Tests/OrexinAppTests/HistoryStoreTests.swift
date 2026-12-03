@@ -26,6 +26,30 @@ import XCTest
         XCTAssertEqual(HistoryStore(url: historyURL).entries.map(\.text), ["应用启动"])
     }
 
+    func testPowerAssertionChangesKeepTheirOwnAllowance() {
+        let store = HistoryStore(url: nil)
+        store.append("模式已核验：桌面工作", context: HistoryContext(kind: .mode))
+        for index in 0..<(HistoryStore.maximumAssertionEntries + 20) {
+            store.append("电源断言变化：\(index)", context: HistoryContext(kind: .powerAssertion))
+        }
+        store.append("系统已唤醒。")
+        XCTAssertEqual(store.entries.filter { $0.context?.kind == .powerAssertion }.count, HistoryStore.maximumAssertionEntries)
+        XCTAssertEqual(store.entries.first?.text, "系统已唤醒。")
+        XCTAssertEqual(store.entries.last?.text, "模式已核验：桌面工作")
+    }
+
+    func testLegacyAssertionEntriesUseTheAssertionAllowanceOnLoad() throws {
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent("OrexinHistoryTests-" + UUID().uuidString, isDirectory: true)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        let historyURL = directory.appendingPathComponent("history.json")
+        let legacy = (0..<80).map { HistoryEntry(text: "电源断言变化：\($0)") } + [HistoryEntry(text: "应用启动")]
+        try JSONEncoder().encode(legacy).write(to: historyURL)
+        let entries = HistoryStore(url: historyURL).entries
+        XCTAssertEqual(entries.count, HistoryStore.maximumAssertionEntries + 1)
+        XCTAssertEqual(entries.last?.text, "应用启动")
+    }
+
     func testFailedAtomicClearPreservesInMemoryEntriesAndDestination() throws {
         let directory = FileManager.default.temporaryDirectory.appendingPathComponent("OrexinHistoryTests-" + UUID().uuidString, isDirectory: true)
         defer { try? FileManager.default.removeItem(at: directory) }

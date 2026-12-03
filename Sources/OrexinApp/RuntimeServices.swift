@@ -15,15 +15,28 @@ struct HistoryEntry: Codable, Identifiable {
 }
 @MainActor final class HistoryStore {
     static let maximumEntries = 200
+    /// Power-assertion changes have a separate allowance so they never displace
+    /// mode, session, rule and task events.
+    static let maximumAssertionEntries = 50
     let url: URL?
     var entries: [HistoryEntry]
     init(url: URL?) {
         self.url = url
-        entries = url.flatMap { try? Data(contentsOf: $0) }.flatMap { try? JSONDecoder().decode([HistoryEntry].self, from: $0) } ?? []
+        entries = Self.retained(url.flatMap { try? Data(contentsOf: $0) }.flatMap { try? JSONDecoder().decode([HistoryEntry].self, from: $0) } ?? [])
+    }
+    /// Keeps the newest entries of each allowance; input is ordered newest first.
+    static func retained(_ entries: [HistoryEntry], regular: Int = maximumEntries, assertions: Int = maximumAssertionEntries) -> [HistoryEntry] {
+        var regularCount = 0, assertionCount = 0
+        return entries.filter { entry in
+            if (entry.context?.kind ?? .inferred(from: entry.text)) == .powerAssertion {
+                assertionCount += 1; return assertionCount <= assertions
+            }
+            regularCount += 1; return regularCount <= regular
+        }
     }
     func append(_ text: String, context: HistoryContext? = nil, at date: Date = Date()) {
         entries.insert(HistoryEntry(date: date, text: text, context: context), at: 0)
-        entries = Array(entries.prefix(Self.maximumEntries))
+        entries = Self.retained(entries)
         guard let url, let data = try? JSONEncoder().encode(entries) else { return }
         try? FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true, attributes: [.posixPermissions: 0o700])
         try? data.write(to: url, options: .atomic)

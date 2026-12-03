@@ -40,6 +40,17 @@ import OrexinKit
         XCTAssertFalse(observer.refreshing)
     }
 
+    func testConnectedInterfaceLeavesAssertionHistoryToTheCore() {
+        let model = AppModel(backend: AutomationBackend(), preferences: UserDefaults(suiteName: "PowerAnalysisTests." + UUID().uuidString)!)
+        model.serviceSocket = "/tmp/orexin-unused.sock"
+        let before = model.history.count
+        model.powerAnalysis.onChange?("电源断言变化：Orexin 0 项，其他进程 1 项。")
+        XCTAssertEqual(model.history.count, before)
+        model.serviceSocket = nil
+        model.powerAnalysis.onChange?("电源断言变化：Orexin 0 项，其他进程 1 项。")
+        XCTAssertEqual(model.history.count, before + 1)
+    }
+
     func testUnknownSourcesAreNotReportedAsZeroOrAsWakeCause() {
         let missing = PowerAssertionParser.parse(byProcess: nil, systemStatus: ["PreventUserIdleSystemSleep": 1], ownPID: 1, applicationName: { _ in nil })
         let text = PowerAnalysisObserver.historyText(missing)

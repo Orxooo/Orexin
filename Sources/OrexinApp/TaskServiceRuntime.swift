@@ -13,6 +13,7 @@ import OrexinKit
     private var ticking = false
     private var notifier: LocalNotifier?
     private var lastRefresh = Date.distantPast
+    private var lastLogPrune = Date.distantPast
     private var hadGraphicalSession = false
     private var workspaceObservers: [NSObjectProtocol] = []
     private let root = TaskServiceLauncher.stateDirectory
@@ -68,6 +69,7 @@ import OrexinKit
             // Only the endpoint owner may recover history or change power.
             model.recoverWorkRequests(from: root.appendingPathComponent("work-requests.json"))
             try model.recoverPlans(from: root.appendingPathComponent("execution-plans.json"))
+            model.pruneTaskLogs(); lastLogPrune = Date()
             Task { [weak self] in
                 guard let self else { return }
                 await model.choose(.normal, automatic: true, startupRecovery: true)
@@ -89,6 +91,9 @@ import OrexinKit
                         }
                         await self.model.tick(battery: BatterySource.read())
                         await self.model.advancePlans()
+                        if Date().timeIntervalSince(self.lastLogPrune) >= 6 * 3600 {
+                            self.lastLogPrune = Date(); self.model.pruneTaskLogs()
+                        }
                         _ = await self.stopAfterSessionEnds(sessionAvailable: CGSessionCopyCurrentDictionary() != nil)
                     }
                 }
