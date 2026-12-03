@@ -6,6 +6,14 @@
 
 See [Releases](https://github.com/Orxooo/Orexin/releases) for downloads and upgrade instructions.
 
+## V1.1.2 — 2026-12-03
+
+- Lower CPU and memory use while Orexin sits in the menu bar: hidden windows no longer refresh, and status syncs skip unchanged history and notices.
+- Commands and the local control interface no longer poll or hold threads while waiting for results.
+- The local control socket moved to `~/Library/Application Support/Orexin/Control/`, where other accounts cannot claim it first. After an in-place upgrade from 1.1.1, Orexin keeps using a 1.1.1 core that is still running.
+- Fixed a race in which the heartbeat and a mode change could modify the lid-closed helper connection at the same time.
+- The source now builds in the Swift 6 language mode, and all modules use Orexin names.
+
 ## V1.1.1 — 2026-11-16
 
 - The background core manages work modes, sessions, automatic rules, commands and execution plans after the interface quits.

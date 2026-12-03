@@ -6,6 +6,14 @@
 
 Installationspakete und Hinweise zum Aktualisieren findest du unter [Releases](https://github.com/Orxooo/Orexin/releases).
 
+## V1.1.2 — 2026-12-03
+
+- Geringerer CPU- und Speicherverbrauch, während Orexin in der Menüleiste läuft: Ausgeblendete Fenster werden nicht mehr aktualisiert, und der Abgleich überspringt unveränderte Verläufe und Mitteilungen.
+- Befehle und die lokale Steuerschnittstelle fragen beim Warten nicht mehr wiederholt ab und belegen keine Threads.
+- Der lokale Steuer-Socket liegt jetzt unter `~/Library/Application Support/Orexin/Control/`, wo andere Konten ihn nicht vorab belegen können. Nach einem direkten Upgrade von 1.1.1 nutzt Orexin einen noch laufenden 1.1.1-Kern weiter.
+- Ein Fehler wurde behoben, bei dem Heartbeat und Moduswechsel gleichzeitig die Verbindung zum Hilfsdienst für den geschlossenen Deckel ändern konnten.
+- Der Quellcode verwendet jetzt den Swift-6-Sprachmodus, und alle Module tragen den Namen Orexin.
+
 ## V1.1.1 — 2026-11-16
 
 - Der Hintergrundkern verwaltet Arbeitsmodi, Sitzungen, automatische Regeln, Befehle und Ausführungspläne auch nach dem Schließen der Oberfläche.

@@ -6,6 +6,14 @@
 
 Les paquets d’installation et les instructions de mise à niveau sont disponibles sur la [page des versions](https://github.com/Orxooo/Orexin/releases).
 
+## V1.1.2 — 2026-12-03
+
+- Consommation de processeur et de mémoire réduite lorsqu’Orexin reste dans la barre des menus : les fenêtres masquées ne se rafraîchissent plus et la synchronisation ignore l’historique et les messages inchangés.
+- L’exécution des commandes et l’interface de contrôle locale n’interrogent plus en boucle et ne bloquent plus de fil d’exécution pendant l’attente.
+- Le socket de contrôle local se trouve désormais dans `~/Library/Application Support/Orexin/Control/`, où un autre compte ne peut pas le réserver. Après une mise à jour sur place depuis la 1.1.1, Orexin continue d’utiliser un cœur 1.1.1 encore actif.
+- Correction d’une situation de concurrence où le battement de vie et un changement de mode pouvaient modifier en même temps la connexion au service auxiliaire capot fermé.
+- Le code source utilise désormais le mode de langage Swift 6 et tous les modules portent le nom Orexin.
+
 ## V1.1.1 — 2026-11-16
 
 - Le cœur en arrière-plan gère les modes, sessions, règles automatiques, commandes et plans d’exécution après la fermeture de l’interface.
