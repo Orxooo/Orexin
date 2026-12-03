@@ -59,7 +59,7 @@ package enum CoreLaunchAgent {
         }
         switch service.status {
         case .enabled: return .init(issue: nil, registeredBuild: current)
-        case .requiresApproval: return .init(issue: L("需要在「系统设置 → 通用 → 登录项」中允许 Orexin 在后台运行。"), registeredBuild: current)
+        case .requiresApproval: return .init(issue: L("需要在「系统设置 → 通用 → 登录项与扩展」中允许 Orexin 在后台运行。"), registeredBuild: current)
         case .notFound: return .init(issue: L("应用包中没有找到后台核心的启动项。"), registeredBuild: current)
         case .notRegistered: return .init(issue: L("尚未注册。"), registeredBuild: current)
         @unknown default: return .init(issue: L("状态未知。"), registeredBuild: current)

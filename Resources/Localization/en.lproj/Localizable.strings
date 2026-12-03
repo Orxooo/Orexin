@@ -1691,3 +1691,17 @@
 "温度保护已结束保活；系统防休眠仍处于开启状态。" = "Temperature protection stopped Orexin’s keep-awake session; system sleep prevention is still enabled.";
 "切换回正常模式或停止核心会结束 Orexin 保活；退出界面后后台工作继续运行。" = "Returning to normal mode or stopping the core ends Orexin’s keep-awake session. Background work continues after the interface quits.";
 "Orexin 在工作时保持 Mac 唤醒，并在会话或任务结束后停止保活。" = "Orexin keeps your Mac awake while working and stops its keep-awake session when the session or task ends.";
+
+/* Launch agent core and its own permissions */
+"这两项权限由后台核心 OrexinCore 单独持有，系统设置列表中的「Orexin」只对应界面。列表里没有 OrexinCore 时，点击「+」后按下 ⌘⇧G，粘贴下方路径；也可以把 Finder 中显示的 OrexinCore 拖进列表。开启输入监控后，需要重启核心才会生效。" = "Both permissions are held by the background core, OrexinCore, on its own; the \"Orexin\" entry in System Settings only covers the interface. If OrexinCore is not in the list, click \"+\", press ⌘⇧G and paste the path below, or drag OrexinCore from Finder into the list. After turning on Input Monitoring, restart the core for it to take effect.";
+"复制路径" = "Copy Path";
+"在 Finder 中显示核心" = "Show Core in Finder";
+"重启核心" = "Restart core";
+"后台核心未交给系统托管：" = "Background core is not managed by the system: ";
+"尚未注册。" = "Not registered yet.";
+"应用包中没有找到后台核心的启动项。" = "The app bundle has no launch item for the background core.";
+"注册失败：%@（%@ %d）" = "Registration failed: %@ (%@ %d)";
+"状态未知。" = "Unknown status.";
+"登记系统托管超时。" = "Timed out registering with the system.";
+"系统托管未启用，崩溃后不会自动重启：" = "System management is off; the core will not restart after a crash: ";
+"需要在「系统设置 → 通用 → 登录项与扩展」中允许 Orexin 在后台运行。" = "Allow Orexin to run in the background in System Settings → General → Login Items & Extensions.";

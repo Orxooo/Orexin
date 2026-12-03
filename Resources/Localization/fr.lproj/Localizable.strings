@@ -1691,3 +1691,17 @@
 "温度保护已结束保活；系统防休眠仍处于开启状态。" = "La protection thermique a arrêté le maintien en éveil d’Orexin ; la prévention de la veille du système reste activée.";
 "切换回正常模式或停止核心会结束 Orexin 保活；退出界面后后台工作继续运行。" = "Le retour au mode normal ou l’arrêt du cœur met fin au maintien en éveil d’Orexin. Les tâches continuent en arrière-plan après la fermeture de l’interface.";
 "Orexin 在工作时保持 Mac 唤醒，并在会话或任务结束后停止保活。" = "Orexin maintient le Mac éveillé pendant le travail et arrête son maintien en éveil à la fin de la session ou de la tâche.";
+
+/* Launch agent core and its own permissions */
+"这两项权限由后台核心 OrexinCore 单独持有，系统设置列表中的「Orexin」只对应界面。列表里没有 OrexinCore 时，点击「+」后按下 ⌘⇧G，粘贴下方路径；也可以把 Finder 中显示的 OrexinCore 拖进列表。开启输入监控后，需要重启核心才会生效。" = "Ces deux autorisations appartiennent au noyau en arrière-plan, OrexinCore ; l’entrée « Orexin » des Réglages Système ne concerne que l’interface. Si OrexinCore ne figure pas dans la liste, cliquez sur « + », appuyez sur ⌘⇧G et collez le chemin ci-dessous, ou faites glisser OrexinCore depuis le Finder dans la liste. Après avoir activé la surveillance de l’entrée, redémarrez le noyau pour qu’elle prenne effet.";
+"复制路径" = "Copier le chemin";
+"在 Finder 中显示核心" = "Afficher le noyau dans le Finder";
+"重启核心" = "Redémarrer le noyau";
+"后台核心未交给系统托管：" = "Le noyau en arrière-plan n’est pas géré par le système : ";
+"尚未注册。" = "Pas encore enregistré.";
+"应用包中没有找到后台核心的启动项。" = "Le paquet de l’app ne contient pas d’élément de lancement pour le noyau en arrière-plan.";
+"注册失败：%@（%@ %d）" = "Échec de l’enregistrement : %@ (%@ %d)";
+"状态未知。" = "État inconnu.";
+"登记系统托管超时。" = "L’enregistrement auprès du système a expiré.";
+"系统托管未启用，崩溃后不会自动重启：" = "Gestion par le système désactivée ; le noyau ne redémarrera pas après un plantage : ";
+"需要在「系统设置 → 通用 → 登录项与扩展」中允许 Orexin 在后台运行。" = "Autorisez Orexin à s’exécuter en arrière-plan dans Réglages Système → Général → Ouverture et extensions.";

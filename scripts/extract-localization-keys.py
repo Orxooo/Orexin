@@ -11,11 +11,11 @@ from pathlib import Path
 if len(sys.argv) != 2:
     raise SystemExit("usage: extract-localization-keys.py OUTPUT.json")
 
-source = Path(__file__).resolve().parent.parent / "Sources" / "OrexinApp"
+sources = Path(__file__).resolve().parent.parent / "Sources"
 literal = re.compile(r'"(?:\\.|[^"\\])*"')
 han = re.compile(r"[\u3400-\u9fff]")
 keys = set()
-for path in source.glob("*.swift"):
+for path in [*sources.glob("OrexinApp/*.swift"), *sources.glob("OrexinRuntime/*.swift")]:
     for match in literal.finditer(path.read_text()):
         raw = match.group()
         if not han.search(raw) or r"\(" in raw:

@@ -122,7 +122,7 @@ extension AppModel {
         let issue = outcome.issue
         if issue != coreAgentIssue {
             coreAgentIssue = issue
-            if let issue { record(L("后台核心未交给系统托管：") + issue) }
+            if let issue { record("后台核心未交给系统托管：" + issue) }
         }
         do {
             let executable = Bundle.main.executableURL ?? URL(fileURLWithPath: CommandLine.arguments[0])

@@ -10,13 +10,18 @@ extension Notification.Name {
     static let orexinOpenCorePreferences = Notification.Name("Orexin.OpenCorePreferences")
 }
 
+extension AppModel {
+    /// Busy, or running work that stopping the core would interrupt.
+    var coreWorking: Bool {
+        busy || legacyWorkMode != nil || sessions.isActive || sessions.isStarting
+        || !workRequests.active.isEmpty || !runningCommandIDs.isEmpty
+        || servicePlans.contains { !$0.state.terminal }
+    }
+}
+
 struct CoreRuntimePreferencesView: View {
     @ObservedObject var model: AppModel
-    private var working: Bool {
-        model.busy || model.legacyWorkMode != nil || model.sessions.isActive || model.sessions.isStarting
-        || !model.workRequests.active.isEmpty || !model.runningCommandIDs.isEmpty
-        || model.servicePlans.contains { !$0.state.terminal }
-    }
+    private var working: Bool { model.coreWorking }
     var body: some View {
         PreferencesConsoleRack(number: "01", title: "后台核心", code: "RUNTIME CORE") {
             Text(L("会话、自动规则和任务由后台核心管理，退出界面后继续运行。"))
@@ -88,12 +93,21 @@ struct CorePermissionPreferencesView: View {
                 else { request("accessibility", settings: "Privacy_Accessibility") { model.sessions.requestCursorAccess() } }
             }
             if coreReports && (!input || !accessibility) {
-                HStack(spacing: 12) {
-                    Text(L("后台核心单独持有这两项权限。系统没有弹窗时，会打开对应的设置页：请开启「OrexinCore」；列表中没有时，点「+」添加，或把在 Finder 中显示的 OrexinCore 拖进列表。"))
+                VStack(alignment: .leading, spacing: 8) {
+                    Text(L("这两项权限由后台核心 OrexinCore 单独持有，系统设置列表中的「Orexin」只对应界面。列表里没有 OrexinCore 时，点击「+」后按下 ⌘⇧G，粘贴下方路径；也可以把 Finder 中显示的 OrexinCore 拖进列表。开启输入监控后，需要重启核心才会生效。"))
                         .font(WorkType.caption).foregroundStyle(TerminalStyle.muted)
                         .fixedSize(horizontal: false, vertical: true)
-                    Spacer(minLength: 0)
-                    Button(L("在 Finder 中显示核心")) { revealCore() }
+                    Text(verbatim: coreURL.path).font(TerminalStyle.mono(10)).textSelection(.enabled)
+                    HStack(spacing: 12) {
+                        Spacer(minLength: 0)
+                        Button(L("复制路径")) {
+                            NSPasteboard.general.clearContents()
+                            NSPasteboard.general.setString(coreURL.path, forType: .string)
+                        }
+                        Button(L("在 Finder 中显示核心")) { NSWorkspace.shared.activateFileViewerSelecting([coreURL]) }
+                        Button(L("重启核心")) { Task { await model.restartCoreService(); refresh() } }
+                            .disabled(model.coreWorking)
+                    }
                 }.padding(12).background(TerminalStyle.recess)
             }
             permission("定位服务", detail: "用于 Wi-Fi 网络名称触发条件。", granted: location) {
@@ -154,10 +168,7 @@ struct CorePermissionPreferencesView: View {
             if missing, let settings { openPrivacy(settings) }
         }
     }
-    private func revealCore() {
-        let core = Bundle.main.bundleURL.appendingPathComponent("Contents/Helpers/OrexinCore")
-        NSWorkspace.shared.activateFileViewerSelecting([core])
-    }
+    private var coreURL: URL { Bundle.main.bundleURL.appendingPathComponent("Contents/Helpers/OrexinCore") }
     private func openPrivacy(_ anchor: String) {
         guard let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?" + anchor) else { return }
         NSWorkspace.shared.open(url)

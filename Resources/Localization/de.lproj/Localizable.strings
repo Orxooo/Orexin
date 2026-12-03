@@ -1691,3 +1691,17 @@
 "温度保护已结束保活；系统防休眠仍处于开启状态。" = "Der Temperaturschutz hat das Wachhalten durch Orexin beendet; die systemweite Ruhezustandssperre ist weiterhin aktiviert.";
 "切换回正常模式或停止核心会结束 Orexin 保活；退出界面后后台工作继续运行。" = "Der Normalmodus oder das Stoppen des Kerns beendet das Wachhalten durch Orexin. Hintergrundaufgaben laufen nach dem Schließen der Oberfläche weiter.";
 "Orexin 在工作时保持 Mac 唤醒，并在会话或任务结束后停止保活。" = "Orexin hält den Mac während der Arbeit wach und beendet das Wachhalten nach einer Sitzung oder Aufgabe.";
+
+/* Launch agent core and its own permissions */
+"这两项权限由后台核心 OrexinCore 单独持有，系统设置列表中的「Orexin」只对应界面。列表里没有 OrexinCore 时，点击「+」后按下 ⌘⇧G，粘贴下方路径；也可以把 Finder 中显示的 OrexinCore 拖进列表。开启输入监控后，需要重启核心才会生效。" = "Diese beiden Berechtigungen hält der Hintergrundkern OrexinCore selbst; der Eintrag „Orexin“ in den Systemeinstellungen gilt nur für die Oberfläche. Fehlt OrexinCore in der Liste, klicken Sie auf „+“, drücken Sie ⌘⇧G und fügen Sie den Pfad unten ein, oder ziehen Sie OrexinCore aus dem Finder in die Liste. Starten Sie den Kern nach dem Aktivieren der Eingabeüberwachung neu, damit sie wirksam wird.";
+"复制路径" = "Pfad kopieren";
+"在 Finder 中显示核心" = "Kern im Finder anzeigen";
+"重启核心" = "Kern neu starten";
+"后台核心未交给系统托管：" = "Hintergrundkern wird nicht vom System verwaltet: ";
+"尚未注册。" = "Noch nicht registriert.";
+"应用包中没有找到后台核心的启动项。" = "Im App-Bundle fehlt das Startobjekt des Hintergrundkerns.";
+"注册失败：%@（%@ %d）" = "Registrierung fehlgeschlagen: %@ (%@ %d)";
+"状态未知。" = "Status unbekannt.";
+"登记系统托管超时。" = "Zeitüberschreitung bei der Registrierung beim System.";
+"系统托管未启用，崩溃后不会自动重启：" = "Systemverwaltung inaktiv; der Kern startet nach einem Absturz nicht automatisch neu: ";
+"需要在「系统设置 → 通用 → 登录项与扩展」中允许 Orexin 在后台运行。" = "Erlauben Sie Orexin unter Systemeinstellungen → Allgemein → Anmeldeobjekte & Erweiterungen, im Hintergrund zu laufen.";
