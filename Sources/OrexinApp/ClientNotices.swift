@@ -31,9 +31,11 @@ private struct NoticeArchive: Codable {
 
 /// Each process has one writer. The GUI imports the service's immutable event IDs.
 @MainActor final class ClientNoticeCenter: ObservableObject {
-    @Published private(set) var entries: [ClientNotice] { didSet { encodedPayload = nil } }
+    @Published private(set) var entries: [ClientNotice] { didSet { encodedPayload = nil; revision &+= 1 } }
     @Published private(set) var storageError = ""
     private var encodedPayload: Data?
+    /// Changes whenever `controlPayload()` may change.
+    private(set) var revision = 0
     var onArrival: ((ClientNotice, Bool) -> Void)?
     private let url: URL?
     private let preferences: UserDefaults

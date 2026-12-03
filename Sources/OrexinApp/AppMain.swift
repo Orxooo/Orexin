@@ -53,8 +53,14 @@ extension WorkMode {
     @Published var requestedNoticePage = UUID()
     @Published var serviceNoticeSupport: Bool?
     let jobLogDirectory: URL
-    @Published var history: [HistoryEntry] = [] { didSet { encodedTimeline = nil } }
+    @Published var history: [HistoryEntry] = [] { didSet { encodedTimeline = nil; timelineRevision &+= 1 } }
     var encodedTimeline: Data?
+    var timelineRevision = 0
+    var settledTaskStatuses: [ControlTaskStatus] = []
+    var settledTaskRevision = 0
+    /// The interface's merged copy of the service task list and the revisions it reflects.
+    var heldTaskStatuses: [ControlTaskStatus]?
+    var heldRevisions: StatusRevisions?
     var serviceTimeline: [HistoryEntry]?
     var serviceTimelinePayload: Data?
     var serviceNoticePayload: Data?

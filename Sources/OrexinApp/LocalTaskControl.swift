@@ -4,7 +4,7 @@ import Foundation
 import OrexinKit
 
 extension AppModel {
-    func taskControlReply(id: UUID? = nil, handle: WorkRequestHandle? = nil) -> ControlReply {
+    func taskControlReply(id: UUID? = nil, handle: WorkRequestHandle? = nil, known: StatusRevisions? = nil) -> ControlReply {
         let tasks = workRequests.records.filter { id == nil || $0.id == id }.map { item in
             let satisfied = item.state == .active && requestSatisfied(item.spec)
             return ControlTaskStatus(request: item, satisfied: satisfied,
@@ -23,6 +23,17 @@ extension AppModel {
         reply.service = serviceInfo; reply.snapshot = snapshot
         reply.plans = planRuns.reversed().map(PlanRunSummary.init)
         reply.commandLogs = commandLogs.mapValues(\.path)
+        guard id == nil, let instance = serviceInfo?.instanceID else { return reply }
+        // Finished requests without a running command no longer change until retention drops them.
+        let isLive = { (status: ControlTaskStatus) in status.request.state == .active || status.commandRunning }
+        let settled = tasks.filter { !isLive($0) }
+        if settled != settledTaskStatuses { settledTaskStatuses = settled; settledTaskRevision &+= 1 }
+        let current = StatusRevisions(service: instance, timeline: timelineRevision, notices: notices.revision, settledTasks: settledTaskRevision)
+        reply.revisions = current
+        guard let known, known.service == instance else { return reply }
+        if known.timeline == current.timeline { reply.timeline = nil }
+        if known.notices == current.notices { reply.notices = nil }
+        if known.settledTasks == current.settledTasks { reply.tasks = tasks.filter(isLive); reply.tasksArePartial = true }
         return reply
     }
     private func taskMutationReply(id: UUID) -> ControlReply {
@@ -78,7 +89,7 @@ extension AppModel {
                 return taskMutationReply(id: handle.id)
             case "status", "list":
                 if let id = request.id, !workRequests.records.contains(where: { $0.id == id }) { throw ModeError("Unknown request; no successful completion can be inferred") }
-                return taskControlReply(id: request.id)
+                return taskControlReply(id: request.id, known: request.known)
             case "stop-all":
                 await choose(.normal)
                 var reply = taskControlReply()

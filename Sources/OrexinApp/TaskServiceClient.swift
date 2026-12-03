@@ -38,6 +38,17 @@ extension AppModel {
         guard reply.service?.protocolVersion == 1 else { throw ModeError("Quit the older Orexin application and start the current task service") }
         return reply
     }
+    /// A partial list carries only live requests. Settled requests keep their place in the
+    /// held list; a live request not held yet was registered last and goes at the end.
+    func mergedTaskStatuses(_ reply: ControlReply) -> [ControlTaskStatus] {
+        guard reply.tasksArePartial == true, var merged = heldTaskStatuses else { return reply.tasks }
+        var positions = Dictionary(uniqueKeysWithValues: merged.enumerated().map { ($0.element.request.id, $0.offset) })
+        for status in reply.tasks {
+            if let index = positions[status.request.id] { merged[index] = status }
+            else { positions[status.request.id] = merged.count; merged.append(status) }
+        }
+        return merged
+    }
     func adoptServiceReply(_ reply: ControlReply) {
         if reply.displayDimmingPaused == true, !busy, triggerOwnedMode == nil, interfaceHandle != nil, interfaceSpec?.screen == .dim,
            let mode = reply.mode, mode != .normal, workScreen.ownBehavior(for: mode) == .dim {
@@ -72,9 +83,11 @@ extension AppModel {
             triggerSummary = core.triggerSummary; automation.deadline = core.timer
         }
         profiles.reload(); triggers.reload()
-        workRequests = WorkRequestLedger(observing: reply.tasks.map(\.request))
-        remoteTaskStatus = Dictionary(uniqueKeysWithValues: reply.tasks.map { ($0.request.id, $0) })
-        runningCommandIDs = Set(reply.tasks.filter(\.commandRunning).map { $0.request.id })
+        let statuses = mergedTaskStatuses(reply)
+        heldTaskStatuses = statuses; heldRevisions = reply.revisions
+        if workRequests.records != statuses.map(\.request) { workRequests = WorkRequestLedger(observing: statuses.map(\.request)) }
+        remoteTaskStatus = Dictionary(uniqueKeysWithValues: statuses.map { ($0.request.id, $0) })
+        runningCommandIDs = Set(statuses.filter(\.commandRunning).map { $0.request.id })
         commandLogs = reply.commandLogs?.mapValues { URL(fileURLWithPath: $0) } ?? [:]
         jobRunning = !runningCommandIDs.isEmpty; servicePlans = reply.plans ?? []
         snapshot = reply.snapshot; active = reply.mode; serviceSleepAt = reply.sleepAt
@@ -114,7 +127,9 @@ extension AppModel {
         let stopEpoch = workStopEpoch, previousInstance = connectedServiceInstanceID, observedGeneration = generation
         do {
             let reply: ControlReply
-            do { reply = try await serviceCall(.init("status")) }
+            var poll = ControlMessage("status")
+            if heldTaskStatuses != nil, let held = heldRevisions, held.service == connectedServiceInstanceID { poll.known = held }
+            do { reply = try await serviceCall(poll) }
             catch is TaskServiceConnectionFailure {
                 guard serviceReconnect.claimRelaunch(now: Date()) else {
                     throw ModeError("后台服务暂时不可用，正在自动重连。")

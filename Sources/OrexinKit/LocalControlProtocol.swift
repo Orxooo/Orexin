@@ -18,11 +18,26 @@ public struct ControlMessage: Codable, Sendable {
     public var directory: String?
     public var owner: LocalProcessIdentity?
     public var enabled: Bool?
+    /// Sections a status poll already holds; see `StatusRevisions`.
+    public var known: StatusRevisions?
     public init(_ operation: String, handle: WorkRequestHandle? = nil, spec: WorkRequestSpec? = nil, id: UUID? = nil, exitCode: Int32? = nil) {
         self.operation = operation; self.handle = handle; self.spec = spec; self.id = id; self.exitCode = exitCode
     }
 }
-public struct ControlTaskStatus: Codable, Sendable {
+/// Revisions of the large status sections of one service instance. A status poll that
+/// returns them omits sections that are unchanged: `timeline` and `notices` stay nil and
+/// `tasks` lists only active or still-running requests (`tasksArePartial`). A request
+/// without `known`, or for another instance, always receives every section.
+public struct StatusRevisions: Codable, Equatable, Sendable {
+    public var service: UUID
+    public var timeline: Int
+    public var notices: Int
+    public var settledTasks: Int
+    public init(service: UUID, timeline: Int, notices: Int, settledTasks: Int) {
+        self.service = service; self.timeline = timeline; self.notices = notices; self.settledTasks = settledTasks
+    }
+}
+public struct ControlTaskStatus: Codable, Equatable, Sendable {
     public let request: WorkRequestRecord
     public let satisfied: Bool
     public let detail: String
@@ -56,6 +71,8 @@ public struct ControlReply: Codable, Sendable {
     public var outcomeMessage: String?
     public var displayDimmingPaused: Bool?
     public var dimExitNeedsInputAccess: Bool?
+    public var revisions: StatusRevisions?
+    public var tasksArePartial: Bool?
     public init(ok: Bool = true, error: String? = nil, handle: WorkRequestHandle? = nil, tasks: [ControlTaskStatus] = [], mode: WorkMode? = nil, verified: Bool = false, sleepAt: Date? = nil) {
         self.ok = ok; self.error = error; self.handle = handle; self.tasks = tasks; self.mode = mode; self.verified = verified; self.sleepAt = sleepAt
     }
