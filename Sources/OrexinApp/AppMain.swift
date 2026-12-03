@@ -202,7 +202,8 @@ extension WorkMode {
     var requestStopInProgress = false
     var requestReconcileRunning = false
     var requestReconcileNeeded = false
-    var queuedUserStop = false
+    var deferredTransitions = DeferredTransitions()
+    var queuedUserStop: Bool { deferredTransitions.stop }
     var commandHandles: [UUID: WorkRequestHandle] = [:]
     var runningCommandIDs: Set<UUID> = []
     var commandLogs: [UUID: URL] = [:]
@@ -214,10 +215,13 @@ extension WorkMode {
     @Published var thermalThreshold: ThermalThreshold
     @Published var thermalReleaseEnabled: Bool
     @Published var thermalAudibleAlertEnabled: Bool
-    @Published var thermalCleanupPending = false
+    @Published var thermalGuard = ThermalGuard()
+    var thermalCleanupPending: Bool {
+        get { thermalGuard.cleanupPending }
+        set { if thermalGuard.cleanupPending != newValue { thermalGuard.cleanupPending = newValue } }
+    }
     @Published var thermalObservedState: ProcessInfo.ThermalState?
     @Published var thermalLastSampled: Date?
-    var thermalIncidentNotified = false
     var thermalNotificationHandler: ((String, Bool) -> Void)?
     var finalBatteryReading: (() -> BatteryReading?)?
     var notificationHandler: ((String) -> Void)?
@@ -253,7 +257,6 @@ extension WorkMode {
         idleWaiters.removeAll()
         waiters.forEach { $0.resume() }
     }
-    private var queuedAutomaticSleep: (battery: Bool, revision: Int)?
     @Published var message = "读取当前状态…"
     @Published var error = false
     @Published var loginEnabled = SMAppService.mainApp.status == .enabled
@@ -379,14 +382,12 @@ extension WorkMode {
         let mode = requestedMode == .normal ? requestedMode : aggregateMode(including: requestedMode)
         guard !busy else {
             if globalStop, !automatic || !sleep {
-                queuedUserStop = true
+                deferredTransitions.queueStop()
                 if !automatic { automaticSleepRevision += 1 }
                 UnlockedWorkAuthorization.cancelPending()
             }
             if mode == .normal, sleep, automatic {
-                if queuedAutomaticSleep == nil || !batterySleep {
-                    queuedAutomaticSleep = (batterySleep, automaticSleepRevision)
-                }
+                deferredTransitions.queueSleep(battery: batterySleep, revision: automaticSleepRevision)
                 UnlockedWorkAuthorization.cancelPending()
             }
             return
@@ -463,17 +464,15 @@ extension WorkMode {
             error = true; message = reason; showPanel?()
         }
         busy = false
-        if queuedUserStop {
-            queuedUserStop = false
+        switch deferredTransitions.next(currentRevision: automaticSleepRevision) {
+        case .stop:
             await choose(.normal)
             return
-        }
-        if let queued = queuedAutomaticSleep {
-            queuedAutomaticSleep = nil
-            if queued.revision == automaticSleepRevision {
-                await choose(.normal, sleep: true, automatic: true, batterySleep: queued.battery)
-                return
-            } else { requestStopInProgress = false }
+        case .sleep(let battery):
+            await choose(.normal, sleep: true, automatic: true, batterySleep: battery)
+            return
+        case .staleSleep: requestStopInProgress = false
+        case .none: break
         }
         if mode != .normal, thermalProtectionRequired || thermalCleanupPending {
             // A failed readback/rollback may have hidden an acquired inhibitor.

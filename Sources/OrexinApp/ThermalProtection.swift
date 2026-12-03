@@ -55,9 +55,7 @@ extension AppModel {
         onUpdate?()
     }
 
-    private func notifyThermalIncident(releasing: Bool) {
-        guard !thermalIncidentNotified else { return }
-        thermalIncidentNotified = true
+    private func announceThermalIncident(releasing: Bool) {
         let text = "温度保护触发：系统温度压力达到" + thermalSummary
             + (releasing ? "，正在释放保活并取消自动休眠；正在执行的命令继续运行。" : "；紧急释放已关闭，保活状态保持不变。")
         record(text)
@@ -73,16 +71,15 @@ extension AppModel {
     @discardableResult func protectFromThermalPressure() async -> Bool {
         sampleThermalPressure()
         let aboveThreshold = thermalObservedState.map { thermalThreshold.reached(by: $0) } == true
-        let required = thermalReleaseEnabled && aboveThreshold
-        if aboveThreshold || thermalCleanupPending { notifyThermalIncident(releasing: required || thermalCleanupPending) }
-        guard required || thermalCleanupPending else {
-            if !aboveThreshold, thermalIncidentNotified {
-                thermalIncidentNotified = false
-                notices.post(.thermalRecovery, title: "温度压力已回落",
-                             body: "系统温度压力已低于保护阈值。已停止的工作不会自动恢复，可按需重新开始。")
-            }
-            return false
+        var updated = thermalGuard
+        let assessment = updated.assess(aboveThreshold: aboveThreshold, releaseEnabled: thermalReleaseEnabled)
+        if updated != thermalGuard { thermalGuard = updated }
+        if assessment.announceIncident { announceThermalIncident(releasing: assessment.releasing) }
+        if assessment.announceRecovery {
+            notices.post(.thermalRecovery, title: "温度压力已回落",
+                         body: "系统温度压力已低于保护阈值。已停止的工作不会自动恢复，可按需重新开始。")
         }
+        guard assessment.protect else { return false }
         suppressCurrentTriggers()
         automaticSleepRevision += 1
         automation.deadline = nil

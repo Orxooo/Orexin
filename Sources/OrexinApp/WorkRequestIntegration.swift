@@ -6,8 +6,7 @@ import OrexinKit
 extension AppModel {
     var legacyWorkMode: WorkMode? { manualWorkMode ?? sessionWorkMode ?? triggerOwnedMode }
     func aggregateMode(including mode: WorkMode? = nil) -> WorkMode {
-        let modes = [mode, legacyWorkMode, workRequests.demand?.mode].compactMap { $0 }
-        return modes.contains(.background) ? .background : modes.contains(.desk) ? .desk : .normal
+        WorkMode.covering([mode, legacyWorkMode, workRequests.demand?.mode])
     }
     func updateRequestScreenPolicy() {
         guard let demand = workRequests.demand else { workScreen.requestBehavior = nil; return }

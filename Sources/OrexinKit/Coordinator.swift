@@ -3,7 +3,14 @@
 
 import Foundation
 
-public enum WorkMode: String, CaseIterable, Codable, Sendable { case background, desk, normal }
+public enum WorkMode: String, CaseIterable, Codable, Sendable {
+    case background, desk, normal
+    /// The mode that satisfies every demand: lid-closed covers desk, desk covers normal.
+    public static func covering(_ demands: [WorkMode?]) -> WorkMode {
+        let modes = demands.compactMap { $0 }
+        return modes.contains(.background) ? .background : modes.contains(.desk) ? .desk : .normal
+    }
+}
 public enum LockPolicy: String, Codable, Equatable, Sendable { case off, immediate, delayed, unknown }
 public enum LockRequirement: Sendable {
     case immediate, system, unlockedWork
