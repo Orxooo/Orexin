@@ -76,14 +76,16 @@ public enum TaskServiceLauncher {
             && socket == LocalControlSocket.defaultPath
             && stateDirectory.standardizedFileURL == defaultStateDirectory.standardizedFileURL
     }
-    /// Asks launchd to start the registered agent; false when no such agent is loaded.
-    static func kickstartAgent() -> Bool {
-        let process = Process()
+    /// Asks launchd to start the registered agent; false when no such agent is loaded. kickstart
+    /// can wait indefinitely on a job launchd cannot spawn, so it gets a few seconds.
+    static func kickstartAgent(timeout: TimeInterval = 3) -> Bool {
+        let process = Process(), finished = DispatchSemaphore(value: 0)
         process.executableURL = URL(fileURLWithPath: "/bin/launchctl")
         process.arguments = ["kickstart", "gui/\(getuid())/\(agentLabel)"]
         process.standardInput = FileHandle.nullDevice; process.standardOutput = FileHandle.nullDevice; process.standardError = FileHandle.nullDevice
+        process.terminationHandler = { _ in finished.signal() }
         do { try process.run() } catch { return false }
-        process.waitUntilExit()
+        guard finished.wait(timeout: .now() + timeout) == .success else { process.terminate(); return false }
         return process.terminationStatus == 0
     }
     /// Starts the registered launch agent when there is one, otherwise the given executable.

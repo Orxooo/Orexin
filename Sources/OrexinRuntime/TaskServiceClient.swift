@@ -116,6 +116,14 @@ extension AppModel {
     package func connectTaskService() async {
         corePaused = false
         serviceRecoveryEnabled = true
+        let previousBuild = preferences.string(forKey: "orexin.coreAgent.registeredBuild")
+        let outcome = await Task.detached { await CoreLaunchAgent.registerIfNeeded(registeredBuild: previousBuild) }.value
+        if outcome.registeredBuild != previousBuild { preferences.set(outcome.registeredBuild, forKey: "orexin.coreAgent.registeredBuild") }
+        let issue = outcome.issue
+        if issue != coreAgentIssue {
+            coreAgentIssue = issue
+            if let issue { record(L("后台核心未交给系统托管：") + issue) }
+        }
         do {
             let executable = Bundle.main.executableURL ?? URL(fileURLWithPath: CommandLine.arguments[0])
             let socket = serviceSocket ?? TaskServiceLauncher.socketPath

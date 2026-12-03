@@ -39,6 +39,10 @@ struct CoreRuntimePreferencesView: View {
                 Button(L("停止核心")) { Task { await model.stopCoreService() } }
                     .disabled(working || model.serviceInfo == nil)
             }.padding(12).background(TerminalStyle.recess)
+            if let issue = model.coreAgentIssue {
+                Text(L("系统托管未启用，崩溃后不会自动重启：") + issue).font(WorkType.caption).foregroundStyle(TerminalStyle.amber)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
             if model.serviceConnectionFailed || model.error {
                 Text(L(model.message)).font(WorkType.caption).foregroundStyle(TerminalStyle.amber)
                     .fixedSize(horizontal: false, vertical: true)

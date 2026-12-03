@@ -176,6 +176,8 @@ extension WorkMode {
             sessions.remoteCursorChanged = { [weak self] enabled in Task { _ = await self?.mutateCore("core-effects", intent: .init(cursor: enabled)) } }
         }
     }
+    /// Why launchd does not host the core, shown in Core & Authorization.
+    @Published package var coreAgentIssue: String?
     var interfaceHandle: WorkRequestHandle?
     var interfaceSpec: WorkRequestSpec?
     var serviceTransitionOwner: UUID?
@@ -189,10 +191,7 @@ extension WorkMode {
     package var serviceConnectionFailed: Bool { serviceReconnect.failed }
     var launchTaskService: (URL, String) async throws -> ControlReply = { executable, socket in
         let core = TaskServiceLauncher.bundledCore(near: executable) ?? executable
-        return try await Task.detached {
-            CoreLaunchAgent.registerIfNeeded()
-            return try TaskServiceLauncher.start(executable: core, socket: socket)
-        }.value
+        return try await Task.detached { try TaskServiceLauncher.start(executable: core, socket: socket) }.value
     }
     var serviceWorkRecoveryPending: Bool {
         serviceSocket != nil && !unlockedWorkEnabled && legacyWorkMode != nil &&
@@ -273,7 +272,11 @@ extension WorkMode {
     }
     @Published package var message = "读取当前状态…"
     @Published package var error = false
-    @Published package var loginEnabled = SMAppService.mainApp.status == .enabled
+    /// ServiceManagement attributes these calls to the calling process. Only the installed app
+    /// makes them; from the core they would record the core binary as the app in Background
+    /// Task Management, which then resolves launch agent paths from the wrong bundle.
+    nonisolated static var managesServices: Bool { Bundle.main.bundleURL.pathExtension == "app" }
+    @Published package var loginEnabled = AppModel.managesServices && SMAppService.mainApp.status == .enabled
     private var refreshID: UUID?
     var generation = 0
     package var quitWhenReady = false
@@ -289,8 +292,9 @@ extension WorkMode {
         if error { return "需要处理" }
         return active.map { LF("%@ · 已核验", $0.title) } ?? "尚未选择模式"
     }
-    @Published package private(set) var helperStatus = SMAppService.daemon(plistName: PowerService.plistName).status
+    @Published package private(set) var helperStatus: SMAppService.Status = AppModel.managesServices ? SMAppService.daemon(plistName: PowerService.plistName).status : .notRegistered
     package func refreshHelperStatus() {
+        guard Self.managesServices else { return }
         let observed = SMAppService.daemon(plistName: PowerService.plistName).status
         if helperStatus != observed { helperStatus = observed }
     }
