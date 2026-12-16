@@ -11,17 +11,29 @@
 [![CI](https://github.com/Orxooo/Orexin/actions/workflows/compatibility.yml/badge.svg?branch=main)](https://github.com/Orxooo/Orexin/actions/workflows/compatibility.yml)
 [![GPL-3.0-only](https://img.shields.io/badge/license-GPL--3.0--only-b7c8d6)](LICENSE)
 
-Orexin is a macOS menu bar utility for controlling when your Mac stays awake and when it can sleep.
+**Keep your Mac awake while Claude Code or Codex works, even with the lid closed.**
 
-Choose Awake to keep your Mac running and Normal to release Orexin’s keep-awake settings. Configure the display, lid-closed operation, screen saver and unlocked work independently; sessions, rules and commands define when work ends.
+Orexin runs in the macOS menu bar. Use AI Mode to follow your agents automatically, or keep your Mac awake until a build or download finishes.
 
 [Download latest](https://github.com/Orxooo/Orexin/releases/latest) · [Changelog](CHANGELOG.en.md) · [Handbook](https://github.com/Orxooo/Orexin/wiki)
 
-![Orexin work modes in the Tron theme, shown in Simplified Chinese](Assets/README/orexin-1.1.1-modes.png)
+![Orexin 1.2.0 showing Awake, Normal and AI modes](Assets/README/orexin-1.2.0-en.png)
+
+## AI Mode in 1.2.0
+
+1. Open **Work Modes → AI Mode**. Orexin lists the agents it finds and shows which ones appear to be working. End any active session first.
+2. For your own tools, click **Customize** on the card and enter process or script names such as `my-agent, worker.py`. Use names without paths. Custom tools and recognized one-shot commands such as `codex exec` and `claude -p` keep the Mac awake until they exit.
+3. Choose **Awake Mode** for manual control or **Normal Mode** to release Orexin’s holds. The background core keeps monitoring agents when you close the interface.
+
+**Built in** · Codex · Claude Code · Gemini CLI · Cursor Agent · Copilot CLI · OpenCode · Aider · Amp
+
+Orexin checks processes about every five seconds. It uses launch arguments, CPU activity, subprocesses and recent session file timestamps locally to infer activity. After two quiet minutes, an interactive agent releases its hold. New activity brings it back. Long network waits can look idle, so choose Awake Mode for uninterrupted runs.
+
+AI Mode follows your lid and lock settings. With **Keep Unlocked While Working** and a saved password, detected activity can automatically turn off the wake-password requirement during work.
 
 ## Features
 
-- **Awake and Normal modes:** Awake keeps the system running. Configure display brightness or sleep, screen saver prevention, temporary unlocked work, clamshell operation and disk access independently. Normal releases Orexin’s keep-awake settings.
+- **Manual controls.** Awake keeps the system running. Configure display brightness or sleep, screen saver prevention, temporary unlocked work, clamshell operation and disk access independently. Normal releases Orexin’s keep-awake settings.
 - **Screen controls:** Set brightness to 0%, keep normal brightness, follow the system display timer or turn the display off immediately. Starting a new awake session restores normal brightness after a previous minimum-brightness session.
 - **Sessions:** End after a duration, at a set time, when an app or process exits, or when a download finishes.
 - **Commands and plans:** Run commands concurrently with exit codes and logs. Define dependencies, concurrency limits and failure branches in JSON.
@@ -35,7 +47,7 @@ Includes Tron, Zima Blue and Blade Runner 2049 themes, with Simplified Chinese, 
 Requires **Apple Silicon and macOS 15 or later**.
 
 1. Download the Apple Silicon package (filename ending in `-arm64.zip`) from the [release page](https://github.com/Orxooo/Orexin/releases/latest), extract it and move `Orexin.app` to Applications.
-2. Open the app and choose a work mode and end condition. Working with the lid closed requires helper approval in Preferences.
+2. Choose a work mode. To keep working with the lid closed, approve the helper in Preferences and enable **Keep Running with Lid Closed**.
 3. To receive system notifications, allow them in **Messages & alerts** and send a test alert.
 
 The package is **Apple Development-signed and has not been Developer ID-notarized**. If macOS blocks the first launch, check the download source and follow the Privacy & Security prompt. There is no need to disable SIP or Gatekeeper globally.
@@ -54,7 +66,7 @@ Wait for commands and plans to finish, end all keep-awake requests, then stop th
 /Applications/Orexin.app/Contents/Helpers/orexin service-stop
 ```
 
-Quit Orexin, replace the app and reopen it. Skip this step if your old version has no `service-stop` command. Preferences, history and logs are retained; old tasks are not replayed.
+Quit Orexin, replace the app and reopen it. Skip the service stop command if your old version has no `service-stop` command. Preferences, history and logs are retained; old tasks are not replayed.
 
 ### Before use
 

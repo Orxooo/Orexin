@@ -11,17 +11,29 @@
 [![CI](https://github.com/Orxooo/Orexin/actions/workflows/compatibility.yml/badge.svg?branch=main)](https://github.com/Orxooo/Orexin/actions/workflows/compatibility.yml)
 [![GPL-3.0-only](https://img.shields.io/badge/license-GPL--3.0--only-b7c8d6)](LICENSE)
 
-Orexin est un utilitaire pour la barre des menus de macOS qui vous permet de choisir quand votre Mac reste éveillé et quand il peut se mettre en veille.
+**Gardez votre Mac éveillé pendant que Claude Code ou Codex travaille, même capot fermé.**
 
-Choisissez le mode Éveillé pour garder le Mac actif et le mode Normal pour libérer les demandes d’Orexin. L’écran, le capot fermé, l’économiseur et le maintien déverrouillé se règlent séparément ; les sessions, règles et commandes définissent la fin du travail.
+Orexin se loge dans la barre des menus de macOS. Le mode IA suit l’activité de vos agents. Vous pouvez aussi maintenir le Mac éveillé jusqu’à la fin d’une compilation ou d’un téléchargement.
 
 [Télécharger la dernière version](https://github.com/Orxooo/Orexin/releases/latest) · [Historique des versions](CHANGELOG.fr.md) · [Manuel d’utilisation](https://github.com/Orxooo/Orexin/wiki)
 
-![Modes de travail d’Orexin avec le thème Tron, affichés en chinois simplifié](Assets/README/orexin-1.1.1-modes.png)
+![Les modes éveillé, normal et IA dans Orexin 1.2.0 en anglais](Assets/README/orexin-1.2.0-en.png)
+
+## Le mode IA arrive dans la version 1.2.0
+
+1. Dans **Modes de travail**, choisissez **Mode IA**. Orexin affiche les agents détectés et signale ceux qui semblent actifs. Si une session de travail est en cours, terminez-la au préalable.
+2. Cliquez sur **Personnaliser** dans la carte pour ajouter des noms de processus ou de scripts sans chemin, par exemple `my-agent, worker.py`. Ces outils et les commandes ponctuelles reconnues comme `codex exec` et `claude -p` maintiennent le Mac éveillé jusqu’à la fin du processus.
+3. Passez en **Mode éveillé** pour reprendre la main ou en **Mode normal** pour lever les demandes de maintien en éveil d’Orexin. Si vous fermez l’interface, le service en arrière-plan continue à surveiller les agents.
+
+**Agents intégrés** · Codex · Claude Code · Gemini CLI · Cursor Agent · Copilot CLI · OpenCode · Aider · Amp
+
+Orexin vérifie les processus toutes les cinq secondes environ. Il estime leur activité sur votre Mac à partir des arguments de lancement, de l’utilisation du processeur, des sous-processus et des dates de modification des fichiers de session. Après deux minutes d’inactivité, un agent interactif cesse d’empêcher la mise en veille. La protection reprend dès que l’activité revient. Une longue attente réseau peut sembler inactive. Pour une exécution continue, choisissez le mode éveillé.
+
+Le mode IA respecte les réglages du capot et du verrouillage. Si vous activez **Rester déverrouillé pendant le travail** et enregistrez votre mot de passe, Orexin peut désactiver automatiquement la demande de mot de passe au réveil pendant l’activité détectée.
 
 ## Fonctionnalités
 
-- **Mode éveillé et mode normal :** le mode éveillé garde le Mac actif. Réglez l’écran, le capot, l’économiseur et le maintien déverrouillé selon vos besoins. Le mode normal libère le maintien actif d’Orexin.
+- **Commandes manuelles.** Le mode éveillé garde le Mac actif. Réglez l’écran, le capot, l’économiseur et le maintien déverrouillé selon vos besoins. Le mode normal libère le maintien actif d’Orexin.
 - **Contrôle de l’écran :** choisissez la luminosité minimale ou normale, le délai du système ou l’extinction immédiate. Après une session à luminosité minimale, une nouvelle session d’éveil rétablit la luminosité normale.
 - **Sessions de travail :** mettez fin à une session après une durée donnée, à une heure précise, à la fermeture d’une application ou d’un processus, ou à la fin d’un téléchargement.
 - **Commandes et plans d’exécution :** exécutez des commandes en parallèle et consultez leurs codes de sortie et leurs journaux. Définissez en JSON les dépendances, les limites d’exécution simultanée et les branches à suivre en cas d’échec.
@@ -35,7 +47,7 @@ Trois thèmes sont proposés : Tron, Zima Blue et Blade Runner 2049. L’applica
 Nécessite un **Mac avec puce Apple Silicon et macOS 15 ou une version ultérieure**.
 
 1. Téléchargez le paquet Apple Silicon (dont le nom se termine par `-arm64.zip`) depuis la [page des versions](https://github.com/Orxooo/Orexin/releases/latest), décompressez-le et déplacez `Orexin.app` dans Applications.
-2. Ouvrez l’application, puis choisissez un mode de travail et une condition de fin. Pour travailler capot fermé, vous devez autoriser le service auxiliaire dans les Préférences.
+2. Choisissez un mode de travail. Pour travailler capot fermé, autorisez le service auxiliaire dans les préférences et activez **Continuer à fonctionner capot fermé**.
 3. Pour recevoir les notifications système, autorisez-les dans **Messages et alertes**, puis envoyez une alerte de test.
 
 Le paquet est **signé avec un certificat Apple Development et n’a pas encore été notarié avec Developer ID**. Si macOS bloque le premier lancement, vérifiez la provenance du téléchargement, puis suivez les indications dans Confidentialité et sécurité. Il n’est pas nécessaire de désactiver SIP ni de désactiver Gatekeeper à l’échelle du système.
