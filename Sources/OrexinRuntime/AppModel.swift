@@ -208,6 +208,11 @@ extension WorkMode {
     var planCommandRunner: @Sendable (String, String, URL) throws -> CommandJobResult = { try CommandJob.run(command: $0, directory: $1, logURL: $2) }
     var remoteTaskStatus: [UUID: ControlTaskStatus] = [:]
 
+    @Published package var aiReading: AgentReading?
+    var aiMonitor: AgentMonitor?
+    var aiTarget: WorkMode = .desk
+    var aiDemand: WorkMode?
+    var lastAISample = Date.distantPast
     var manualWorkMode: WorkMode?
     var sessionWorkMode: WorkMode?
     var requestCountdownMode: WorkMode?
@@ -305,7 +310,7 @@ extension WorkMode {
     package func setClamshellOption(_ enabled: Bool) async {
         guard !busy, !sessions.isStarting else { return }
         sessions.defaultMode = enabled ? .background : .desk
-        if keepsAwake { await changeSessionLidMode(enabled) }
+        if keepsAwake || aiReading != nil { await changeSessionLidMode(enabled) }
     }
     package func setKeepsAwake(_ enabled: Bool) async {
         if enabled && verifiedWork { return }
@@ -396,7 +401,7 @@ extension WorkMode {
             requestStopInProgress = true
             overrideWorkRequests(reason: thermalProtectionRequired ? "Thermal protection" : batterySleep ? "Battery protection" : sleep ? "Global sleep action" : "User or system stopped all work")
         }
-        if !automatic, requestedMode != .normal { manualWorkMode = requestedMode; sessionWorkMode = nil }
+        if !automatic, requestedMode != .normal { stopAI(); manualWorkMode = requestedMode; sessionWorkMode = nil }
         let mode = requestedMode == .normal ? requestedMode : aggregateMode(including: requestedMode)
         guard !busy else {
             if globalStop, !automatic || !sleep {

@@ -22,6 +22,7 @@ struct PowerHomeView: View {
     }
     private var detail: String {
         if model.busy || model.error || model.pending != nil { return model.headline }
+        if let reading = model.aiReading { return reading.summary }
         switch model.active {
         case .background, .desk: return "保持系统运行，按需设置屏幕、屏保、未锁定和合盖行为。"
         case .normal: return "工作已收尾，释放 Orexin 的保活设置，让系统恢复自然休眠。"
@@ -31,13 +32,14 @@ struct PowerHomeView: View {
     private var endSummary: String {
         if let countdown = model.countdownText { return countdown }
         if sessions.isActive { return sessions.status }
+        if model.aiReading != nil { return L("根据 AI 活动自动调整") }
         if model.triggerOwnedMode != nil { return model.triggerSummary }
         return working ? "手动结束 · 无时间限制" : "尚未开始"
     }
     var body: some View {
         VStack(spacing: 16) {
             hero
-            modes
+            ModeRack(model: model)
             controls
             if model.active == .normal && model.snapshot?.sleepDisabled == true {
                 WorkCard(title: "系统状态") {
@@ -82,7 +84,7 @@ struct PowerHomeView: View {
     private var heroReadout: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(alignment: .center, spacing: 12) {
-                Text(L(model.active == .background || model.active == .desk ? "唤醒模式运行中" : model.active?.title ?? "等待核验"))
+                Text(L(model.aiReading != nil ? "AI 模式" : model.active == .background || model.active == .desk ? "唤醒模式运行中" : model.active?.title ?? "等待核验"))
                     .font(TerminalStyle.display(32)).lineLimit(1).minimumScaleFactor(0.7).accessibilityAddTraits(.isHeader)
                 HStack(spacing: 7) {
                     TerminalSignal(color: statusColor)
@@ -166,41 +168,6 @@ struct PowerHomeView: View {
             if let icon { TerminalIcon(name: icon, size: 16) }
             Text(L(title)).lineLimit(1).minimumScaleFactor(0.7)
         }.frame(width: 102, height: 36)
-    }
-    private var modes: some View {
-        HStack(alignment: .top, spacing: 10) {
-            ForEach(Array([model.preferredAwakeMode, WorkMode.normal].enumerated()), id: \.element) { index, mode in
-                let selected = (mode == .normal ? model.active == .normal : model.active == .desk || model.active == .background) && model.pending == nil && !model.error
-                Button {
-                    model.quitWhenReady = false
-                    Task { await model.selectWorkPreset(mode) }
-                } label: {
-                    VStack(alignment: .leading, spacing: 12) {
-                        HStack {
-                            Text("RACK \(String(format: "%02d", index + 1))").font(TerminalStyle.mono(9))
-                            Spacer()
-                            Rectangle().fill(selected ? TerminalStyle.signal : TerminalStyle.muted.opacity(0.5)).frame(width: 5, height: 5)
-                        }.foregroundStyle(selected ? TerminalStyle.accent : TerminalStyle.muted)
-                        HStack(spacing: 9) {
-                            TerminalIcon(name: mode == .normal ? "moon.zzz" : "sun.max", size: 22).foregroundStyle(selected ? TerminalStyle.accent : TerminalStyle.muted)
-                            VStack(alignment: .leading, spacing: 3) {
-                                Text(mode.title).font(.system(size: 15, weight: .semibold)).foregroundStyle(TerminalStyle.ink)
-                                Text(mode == .normal ? "MODE 02 // NORMAL" : "MODE 01 // AWAKE")
-                                    .font(TerminalStyle.mono(8)).foregroundStyle(selected ? TerminalStyle.accent : TerminalStyle.muted)
-                            }
-                        }
-                        Text(L(mode == .normal ? "释放保活，恢复系统自然休眠。" : "保持系统运行，按需设置屏幕、屏保、未锁定和合盖行为。"))
-                            .font(.system(size: 10)).foregroundStyle(TerminalStyle.muted).fixedSize(horizontal: false, vertical: true)
-                        Text(selected ? "CURRENT ACTIVE" : "SELECT MODE").font(TerminalStyle.mono(9)).foregroundStyle(selected ? TerminalStyle.signal : TerminalStyle.muted)
-                    }.frame(maxWidth: .infinity, minHeight: 105, alignment: .topLeading).padding(13)
-                        .background(selected ? TerminalStyle.surface : TerminalStyle.recess)
-                        .overlay(Rectangle().strokeBorder(TerminalStyle.line.opacity(0.65)))
-                        .overlay(alignment: .top) { Rectangle().fill(selected ? TerminalStyle.accent : TerminalStyle.line).frame(height: 2) }
-                }.buttonStyle(TerminalPlainButtonStyle()).workKeyboardFocus(radius: 0)
-                    .disabled(model.busy)
-                    .accessibilityAddTraits(selected ? [.isSelected] : [])
-            }
-        }.animation(reduceMotion ? nil : .easeInOut(duration: 0.2), value: model.active)
     }
     private var controls: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -311,5 +278,109 @@ struct TerminalPowerToggle: View {
     private var codeBadge: some View {
         Text(code).font(TerminalStyle.mono(8)).foregroundStyle(TerminalStyle.signal)
             .padding(.horizontal, 5).padding(.vertical, 3).background(TerminalStyle.silver.opacity(0.65))
+    }
+}
+
+private extension AgentReading {
+    var summary: String {
+        guard available else { return L("暂时无法读取进程") }
+        guard !running.isEmpty else { return L("正在等待 AI 启动") }
+        let idle = running.filter { !working.contains($0) }
+        return [working.isEmpty ? nil : L("工作中") + " · " + working.joined(separator: ", "),
+                idle.isEmpty ? nil : L("已识别") + " · " + idle.joined(separator: ", ")]
+            .compactMap { $0 }.joined(separator: "    /    ")
+    }
+}
+
+struct ModeRack: View {
+    @ObservedObject var model: AppModel
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var configuring = false
+    @State private var names = ""
+    @State private var scanning = false
+    var body: some View {
+        HStack(alignment: .top, spacing: 10) {
+            ForEach(0..<3, id: \.self) { index in
+                let ai = index == 2
+                let mode = index == 0 ? model.preferredAwakeMode : WorkMode.normal
+                let selected = ai ? model.aiReading != nil : model.aiReading == nil && model.pending == nil && !model.error &&
+                    (index == 1 ? model.active == .normal : model.active == .desk || model.active == .background)
+                Button {
+                    model.quitWhenReady = false
+                    if ai {
+                        scanning = true
+                        Task { await model.selectAI(); scanning = false }
+                    } else { Task { await model.selectWorkPreset(mode) } }
+                } label: {
+                    VStack(alignment: .leading, spacing: 12) {
+                        HStack {
+                            Text("RACK \(String(format: "%02d", index + 1))").font(TerminalStyle.mono(9))
+                            Spacer()
+                            Rectangle().fill(selected ? TerminalStyle.signal : TerminalStyle.muted.opacity(0.5)).frame(width: 5, height: 5)
+                        }.foregroundStyle(selected ? TerminalStyle.accent : TerminalStyle.muted)
+                        HStack(spacing: 9) {
+                            TerminalIcon(name: ai ? "cpu" : mode == .normal ? "moon.zzz" : "sun.max", size: 22).foregroundStyle(selected ? TerminalStyle.accent : TerminalStyle.muted)
+                            VStack(alignment: .leading, spacing: 3) {
+                                Text(ai ? L("AI 模式") : mode.title).font(.system(size: 15, weight: .semibold)).foregroundStyle(TerminalStyle.ink)
+                                Text(ai ? "MODE 03 // AI" : mode == .normal ? "MODE 02 // NORMAL" : "MODE 01 // AWAKE")
+                                    .font(TerminalStyle.mono(8)).foregroundStyle(selected ? TerminalStyle.accent : TerminalStyle.muted)
+                            }
+                        }
+                        Text(ai ? aiDetail : L(mode == .normal ? "释放保活，恢复系统自然休眠。" : "保持系统运行，按需设置屏幕、屏保、未锁定和合盖行为。"))
+                            .font(.system(size: 10)).foregroundStyle(TerminalStyle.muted).lineLimit(2).fixedSize(horizontal: false, vertical: true)
+                        Text(ai && scanning ? "SCANNING..." : selected ? "CURRENT ACTIVE" : "SELECT MODE").font(TerminalStyle.mono(9)).foregroundStyle(selected ? TerminalStyle.signal : TerminalStyle.muted)
+                    }.frame(maxWidth: .infinity, minHeight: 105, alignment: .topLeading).padding(13)
+                        .background(selected ? TerminalStyle.surface : TerminalStyle.recess)
+                        .overlay(Rectangle().strokeBorder(TerminalStyle.line.opacity(0.65)))
+                        .overlay(alignment: .top) { Rectangle().fill(selected ? TerminalStyle.accent : TerminalStyle.line).frame(height: 2) }
+                }.buttonStyle(TerminalPlainButtonStyle()).workKeyboardFocus(radius: 0)
+                    .disabled(model.busy || scanning || (ai && (model.pending != nil || model.sessions.isActive || model.sessions.isStarting)))
+                    .accessibilityAddTraits(selected ? [.isSelected] : [])
+                    .overlay(alignment: .bottomTrailing) {
+                        if ai {
+                            Button {
+                                names = model.customAgents.joined(separator: ", ")
+                                configuring = true
+                            } label: {
+                                HStack(spacing: 5) {
+                                    TerminalIcon(name: "sliders", size: 13)
+                                    Text(L("自定义")).font(.system(size: 11))
+                                }.foregroundStyle(TerminalStyle.accent).padding(12).padding(.bottom, 7)
+                            }.buttonStyle(TerminalPlainButtonStyle()).workKeyboardFocus(radius: 0)
+                        }
+                    }
+            }
+        }.animation(reduceMotion ? nil : .easeInOut(duration: 0.2), value: model.active)
+        .terminalPopup(isPresented: $configuring, width: 480) {
+            VStack(alignment: .leading, spacing: 14) {
+                Text(L("AI 模式")).font(TerminalStyle.display(19))
+                Text("Codex · Claude Code · Gemini CLI · Cursor Agent · Copilot CLI · OpenCode · Aider · Amp").font(TerminalStyle.mono(12))
+                Text(L("根据进程和会话文件活动判断。交互任务静默 2 分钟后释放保活。"))
+                Text(L("自定义进程或脚本运行期间持续保活。多个名称用逗号分隔。"))
+                TextField("my-agent, worker.py", text: $names)
+                if AppModel.parsedAgents(names) == nil {
+                    Text(L("请输入独立的进程或脚本名称，避免路径和通用解释器。")).foregroundStyle(TerminalStyle.warning)
+                }
+                HStack {
+                    Spacer()
+                    Button(L("取消")) { configuring = false }
+                    Button(L("保存")) {
+                        guard let items = AppModel.parsedAgents(names) else { return }
+                        configuring = false
+                        model.customAgents = items
+                        if model.aiReading != nil { Task { await model.selectAI(items) } }
+                    }.disabled(AppModel.parsedAgents(names) == nil)
+                }
+            }.font(.system(size: 13)).foregroundStyle(TerminalStyle.ink).padding(22)
+                .background(TerminalStyle.surface).buttonStyle(TerminalButtonStyle())
+        }
+    }
+    private var aiDetail: String {
+        if model.sessions.isActive || model.sessions.isStarting { return L("请先结束当前会话。") }
+        if let reading = model.aiReading {
+            if !reading.working.isEmpty { return L("工作中") + " · " + reading.working.joined(separator: ", ") }
+            return reading.summary
+        }
+        return L("自动识别 AI 任务，工作时保持唤醒。")
     }
 }

@@ -26,6 +26,8 @@ package struct CoreRuntimeSnapshot: Codable {
     var sessionMode: WorkMode?
     var triggerMode: WorkMode?
     var triggerRuleID: UUID?
+    var aiReading: AgentReading?
+    var aiDemand: WorkMode?
     var triggerSummary: String
     var timer: Date?
     var screenBehavior: WorkScreenBehavior?
@@ -33,6 +35,7 @@ package struct CoreRuntimeSnapshot: Codable {
 }
 /// Explicit UI intents are never persisted or replayed after reconnecting.
 package struct CoreControlIntent: Codable {
+    var agentNames: [String]?
     var condition: SessionEndCondition?
     var duration: Double?
     var date: Date?
@@ -77,7 +80,7 @@ extension AppModel {
                              downloadProgress: sessions.downloadProgressPercent, overrides: sessions.effectOverrides,
                              cursor: sessions.moveCursor, preventDisplay: sessions.effectivePreventDisplaySleep, preventSaver: sessions.effectivePreventScreenSaver),
               manualMode: manualWorkMode, sessionMode: sessionWorkMode, triggerMode: triggerOwnedMode,
-              triggerRuleID: triggerOwnedRuleID, triggerSummary: triggerSummary, timer: automation.deadline,
+              triggerRuleID: triggerOwnedRuleID, aiReading: aiReading, aiDemand: aiDemand, triggerSummary: triggerSummary, timer: automation.deadline,
               screenBehavior: active.flatMap { $0 == .normal ? nil : workScreen.behavior(for: $0) },
               statistics: .init(awakeSeconds: behavior.awakeSeconds, lidSeconds: behavior.lidSeconds, activations: behavior.activations))
     }
@@ -164,6 +167,8 @@ extension AppModel {
         }
         switch request.operation {
         case "core-statistics-reset": behavior.resetStatistics()
+        case "core-ai":
+            await startAI(intent.agentNames ?? customAgents, mode: request.mode ?? preferredAwakeMode)
         case "core-mode":
             guard let mode = request.mode else { throw ModeError("缺少工作模式。") }
             await choose(mode)

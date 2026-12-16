@@ -168,7 +168,7 @@ extension AppModel {
     }
     func handleServiceControl(_ request: ControlMessage) async throws -> ControlReply? {
         switch request.operation {
-        case "core-mode", "core-session-start", "core-session-end", "core-session-extend", "core-effects", "core-triggers", "core-lid", "core-timer", "core-statistics-reset":
+        case "core-ai", "core-mode", "core-session-start", "core-session-end", "core-session-extend", "core-effects", "core-triggers", "core-lid", "core-timer", "core-statistics-reset":
             return try await handleCoreControl(request)
         case "service-status":
             guard isTaskService else { throw ModeError("This is a legacy GUI endpoint; quit it and start the background service") }

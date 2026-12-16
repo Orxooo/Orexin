@@ -1705,3 +1705,15 @@
 "登记系统托管超时。" = "Se agotó el tiempo al registrar en el sistema.";
 "系统托管未启用，崩溃后不会自动重启：" = "La gestión del sistema está desactivada; el núcleo no se reiniciará tras un fallo: ";
 "需要在「系统设置 → 通用 → 登录项与扩展」中允许 Orexin 在后台运行。" = "Permite que Orexin se ejecute en segundo plano en Ajustes del Sistema → General → Ítems de inicio y extensiones.";
+"AI 模式" = "Modo IA";
+"根据 AI 活动自动调整" = "Según la actividad de IA";
+"暂时无法读取进程" = "Procesos no disponibles";
+"正在等待 AI 启动" = "Esperando una aplicación de IA";
+"工作中" = "En actividad";
+"已识别" = "Detectado";
+"自动识别 AI 任务，工作时保持唤醒。" = "Evita el reposo durante tareas de IA.";
+"请先结束当前会话。" = "Finaliza primero la sesión actual.";
+"当前无法切换到 AI 模式。" = "No se puede activar el modo IA ahora.";
+"根据进程和会话文件活动判断。交互任务静默 2 分钟后释放保活。" = "Se supervisan procesos y archivos de sesión. Las tareas interactivas permiten el reposo tras 2 minutos de inactividad.";
+"自定义进程或脚本运行期间持续保活。多个名称用逗号分隔。" = "Los procesos y scripts personalizados evitan el reposo hasta finalizar. Separa los nombres con comas.";
+"请输入独立的进程或脚本名称，避免路径和通用解释器。" = "Introduce un nombre de proceso o script único sin ruta ni intérprete genérico.";

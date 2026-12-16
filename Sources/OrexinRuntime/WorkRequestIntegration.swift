@@ -4,9 +4,9 @@ import Foundation
 import OrexinKit
 
 extension AppModel {
-    package var legacyWorkMode: WorkMode? { manualWorkMode ?? sessionWorkMode ?? triggerOwnedMode }
+    package var legacyWorkMode: WorkMode? { manualWorkMode ?? sessionWorkMode ?? triggerOwnedMode ?? aiDemand }
     func aggregateMode(including mode: WorkMode? = nil) -> WorkMode {
-        WorkMode.covering([mode, legacyWorkMode, workRequests.demand?.mode])
+        WorkMode.covering([mode, legacyWorkMode, aiDemand, workRequests.demand?.mode])
     }
     func updateRequestScreenPolicy() {
         guard let demand = workRequests.demand else { workScreen.requestBehavior = nil; return }
@@ -41,6 +41,7 @@ extension AppModel {
     }
     /// Global user/safety actions revoke requests, never the user's command processes.
     func overrideWorkRequests(reason: String) {
+        stopAI()
         cancelPendingPlans()
         workStopEpoch += 1
         pendingUnlockedGrantID = nil; pendingUnlockedOwner = nil; pendingUnlockedDeadline = nil

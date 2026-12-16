@@ -1705,3 +1705,15 @@
 "登记系统托管超时。" = "Zeitüberschreitung bei der Registrierung beim System.";
 "系统托管未启用，崩溃后不会自动重启：" = "Systemverwaltung inaktiv; der Kern startet nach einem Absturz nicht automatisch neu: ";
 "需要在「系统设置 → 通用 → 登录项与扩展」中允许 Orexin 在后台运行。" = "Erlauben Sie Orexin unter Systemeinstellungen → Allgemein → Anmeldeobjekte & Erweiterungen, im Hintergrund zu laufen.";
+"AI 模式" = "KI-Modus";
+"根据 AI 活动自动调整" = "Nach KI-Aktivität";
+"暂时无法读取进程" = "Prozesse nicht verfügbar";
+"正在等待 AI 启动" = "Warten auf eine KI-App";
+"工作中" = "Aktiv";
+"已识别" = "Erkannt";
+"自动识别 AI 任务，工作时保持唤醒。" = "Hält den Mac bei KI-Aufgaben wach.";
+"请先结束当前会话。" = "Zuerst die laufende Sitzung beenden.";
+"当前无法切换到 AI 模式。" = "KI-Modus derzeit nicht verfügbar.";
+"根据进程和会话文件活动判断。交互任务静默 2 分钟后释放保活。" = "Prozesse und Sitzungsdateien zeigen Aktivität an. Nach 2 Minuten Ruhe bei interaktiven Aufgaben ist Ruhezustand wieder möglich.";
+"自定义进程或脚本运行期间持续保活。多个名称用逗号分隔。" = "Eigene Prozesse und Skripte halten den Mac bis zum Ende wach. Namen durch Kommas trennen.";
+"请输入独立的进程或脚本名称，避免路径和通用解释器。" = "Eindeutigen Prozess- oder Skriptnamen ohne Pfad oder allgemeinen Interpreter eingeben.";

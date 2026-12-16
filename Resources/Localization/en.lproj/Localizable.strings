@@ -1705,3 +1705,15 @@
 "登记系统托管超时。" = "Timed out registering with the system.";
 "系统托管未启用，崩溃后不会自动重启：" = "System management is off; the core will not restart after a crash: ";
 "需要在「系统设置 → 通用 → 登录项与扩展」中允许 Orexin 在后台运行。" = "Allow Orexin to run in the background in System Settings → General → Login Items & Extensions.";
+"AI 模式" = "AI Mode";
+"根据 AI 活动自动调整" = "Follow AI activity";
+"暂时无法读取进程" = "Processes unavailable";
+"正在等待 AI 启动" = "Waiting for an AI app";
+"工作中" = "Working";
+"已识别" = "Detected";
+"自动识别 AI 任务，工作时保持唤醒。" = "Stay awake while AI agents work.";
+"请先结束当前会话。" = "End the current session first.";
+"当前无法切换到 AI 模式。" = "Cannot switch to AI Mode right now.";
+"根据进程和会话文件活动判断。交互任务静默 2 分钟后释放保活。" = "Process and session file activity signal work. Interactive agents release their hold after 2 quiet minutes.";
+"自定义进程或脚本运行期间持续保活。多个名称用逗号分隔。" = "Custom processes or scripts keep your Mac awake until they exit. Separate names with commas.";
+"请输入独立的进程或脚本名称，避免路径和通用解释器。" = "Enter a unique process or script name without a path or generic interpreter.";

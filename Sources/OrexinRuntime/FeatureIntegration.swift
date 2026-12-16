@@ -40,6 +40,7 @@ extension AppModel {
             self.suppressCurrentTriggers()
             self.sessions.effectOverrides = nil
             self.workScreen.runtimeBehavior = nil
+            self.stopAI()
             self.manualWorkMode = nil; self.sessionWorkMode = mode
             await self.choose(mode, automatic: true)
             let verified = self.verifiedWork && (mode != .background || self.active == .background)
@@ -92,6 +93,8 @@ extension AppModel {
         await idlePolicy.tick()
         guard !busy, pending == nil, date.timeIntervalSince(lastFeatureSample) >= 5 else { return }
         lastFeatureSample = date
+        await sampleAI(now: date)
+        guard !busy, pending == nil else { return }
         let revision = generation
         let matching = await triggers.matchingRules(now: date, battery: reading)
         guard generation == revision, !busy, pending == nil else { return }

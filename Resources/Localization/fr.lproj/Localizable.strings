@@ -1705,3 +1705,15 @@
 "登记系统托管超时。" = "L’enregistrement auprès du système a expiré.";
 "系统托管未启用，崩溃后不会自动重启：" = "Gestion par le système désactivée ; le noyau ne redémarrera pas après un plantage : ";
 "需要在「系统设置 → 通用 → 登录项与扩展」中允许 Orexin 在后台运行。" = "Autorisez Orexin à s’exécuter en arrière-plan dans Réglages Système → Général → Ouverture et extensions.";
+"AI 模式" = "Mode IA";
+"根据 AI 活动自动调整" = "Selon l’activité de l’IA";
+"暂时无法读取进程" = "Processus indisponibles";
+"正在等待 AI 启动" = "En attente d’une IA";
+"工作中" = "En activité";
+"已识别" = "Détecté";
+"自动识别 AI 任务，工作时保持唤醒。" = "Empêche la veille pendant les tâches IA.";
+"请先结束当前会话。" = "Terminez d’abord la session en cours.";
+"当前无法切换到 AI 模式。" = "Mode IA indisponible pour le moment.";
+"根据进程和会话文件活动判断。交互任务静默 2 分钟后释放保活。" = "Les processus et fichiers de session indiquent l’activité. La veille est autorisée après 2 minutes d’inactivité interactive.";
+"自定义进程或脚本运行期间持续保活。多个名称用逗号分隔。" = "Les processus et scripts ajoutés empêchent la veille jusqu’à leur arrêt. Séparez les noms par des virgules.";
+"请输入独立的进程或脚本名称，避免路径和通用解释器。" = "Saisissez un nom de processus ou de script unique sans chemin ni interpréteur générique.";

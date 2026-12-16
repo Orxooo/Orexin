@@ -88,6 +88,7 @@ extension AppModel {
             sessions.observeRuntime(core.session)
             manualWorkMode = core.manualMode; sessionWorkMode = core.sessionMode
             triggerOwnedMode = core.triggerMode; triggerOwnedRuleID = core.triggerRuleID
+            aiReading = core.aiReading; aiDemand = core.aiDemand
             triggerSummary = core.triggerSummary; automation.deadline = core.timer
         }
         profiles.reload(); triggers.reload()

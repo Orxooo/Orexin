@@ -80,6 +80,7 @@ extension AppModel {
                          body: "系统温度压力已低于保护阈值。已停止的工作不会自动恢复，可按需重新开始。")
         }
         guard assessment.protect else { return false }
+        stopAI()
         suppressCurrentTriggers()
         automaticSleepRevision += 1
         automation.deadline = nil

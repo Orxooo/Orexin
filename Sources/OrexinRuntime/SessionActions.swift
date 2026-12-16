@@ -98,7 +98,7 @@ extension AppModel {
         onUpdate?()
     }
     package func selectWorkPreset(_ mode: WorkMode) async {
-        if mode != .normal, sessions.isActive || triggerOwnedMode != nil {
+        if aiReading == nil, mode != .normal, sessions.isActive || triggerOwnedMode != nil {
             await changeSessionLidMode(mode == .background)
         } else { await choose(mode) }
     }
@@ -177,6 +177,11 @@ extension AppModel {
         if serviceSocket != nil { _ = await mutateCore("core-lid", enabled: enabled); return }
         sessions.defaultMode = enabled ? .background : .desk
         guard !busy, !sessions.isStarting else { return }
+        if aiMonitor != nil {
+            aiTarget = enabled ? .background : .desk
+            if aiDemand != nil { aiDemand = aiTarget; await reconcileWorkRequests() }
+            return
+        }
         if sessions.isActive || triggerOwnedMode != nil {
             let target: WorkMode = enabled ? .background : .desk
             if sessions.isActive { sessionWorkMode = target }
