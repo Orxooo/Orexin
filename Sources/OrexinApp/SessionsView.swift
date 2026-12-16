@@ -124,7 +124,7 @@ struct SessionsView: View {
     private var settingsPanel: some View {
         sessionPanel(number: "01", title: "会话设置", subtitle: "TARGET PRESETS", signal: TerminalStyle.accent) {
             VStack(alignment: .leading, spacing: 14) {
-                WorkToggle(title: "合盖继续运行", detail: "允许在唤醒模式和 AI 模式保持唤醒时合盖运行。", icon: "laptopcomputer", isOn: Binding(get: { controller.defaultMode == .background }, set: { controller.defaultMode = $0 ? .background : .desk }))
+                WorkToggle(title: "合盖继续运行", icon: "laptopcomputer", isOn: Binding(get: { controller.defaultMode == .background }, set: { controller.defaultMode = $0 ? .background : .desk }))
                     .padding(12).background(TerminalStyle.recess)
                     .overlay(Rectangle().strokeBorder(TerminalStyle.line.opacity(0.4)))
                     .disabled(configurationLocked)
@@ -307,11 +307,10 @@ struct SessionsView: View {
                             secondsField("移动间隔", value: $controller.mouseMovementIntervalSeconds)
                             WorkToggle(title: "仅在闲置时移动", detail: "没有键盘或鼠标输入达到所设时长后才移动；屏保运行时暂停。", isOn: $controller.mouseOnlyWhenIdle)
                             if controller.mouseOnlyWhenIdle { secondsField("闲置多久后开始移动", value: $controller.mouseIdleThresholdSeconds) }
-                            WorkToggle(title: "长期闲置后停止移动", detail: "达到停止时长后暂停；再次使用电脑会重新计时。", isOn: Binding(get: { controller.mouseStopAfterIdleSeconds != nil }, set: { controller.mouseStopAfterIdleSeconds = $0 ? 3600 : nil }))
+                            WorkToggle(title: "长期闲置后停止移动", isOn: Binding(get: { controller.mouseStopAfterIdleSeconds != nil }, set: { controller.mouseStopAfterIdleSeconds = $0 ? 3600 : nil }))
                             if controller.mouseStopAfterIdleSeconds != nil {
                                 secondsField("闲置多久后停止移动", value: Binding(get: { controller.mouseStopAfterIdleSeconds ?? 3600 }, set: { controller.mouseStopAfterIdleSeconds = $0 }))
                             }
-                            WorkNote(text: "保留系统闲置计时；显示器和屏保由各自开关控制。")
                             Text(L(controller.cursorAccessStatus)).font(WorkType.caption)
                                 .foregroundStyle(controller.cursorAccessGranted ? TerminalStyle.signal : WorkStyle.muted)
                                 .fixedSize(horizontal: false, vertical: true)
@@ -396,9 +395,7 @@ struct SessionsView: View {
                     TerminalSignal(color: selected ? TerminalStyle.accent : TerminalStyle.line)
                 }
                 Text(L(title)).font(.system(size: 14, weight: .semibold)).fixedSize(horizontal: false, vertical: true)
-                Text(L(detail)).font(WorkType.caption).foregroundStyle(WorkStyle.muted)
-                    .fixedSize(horizontal: false, vertical: true)
-            }.frame(maxWidth: .infinity, minHeight: 66, alignment: .topLeading).padding(12)
+            }.frame(maxWidth: .infinity, minHeight: 42, alignment: .topLeading).padding(12)
                 .foregroundStyle(WorkStyle.ink)
                 .background(selected ? TerminalStyle.silver : TerminalStyle.recess)
                 .overlay(Rectangle().strokeBorder(selected ? TerminalStyle.accent.opacity(0.8) : TerminalStyle.line.opacity(0.45)))

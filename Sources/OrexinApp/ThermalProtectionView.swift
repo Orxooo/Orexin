@@ -95,8 +95,6 @@ struct ThermalProtectionView: View {
                 }
                 Spacer(minLength: 0)
             }.accessibilityElement(children: .combine)
-            Text(L("按 macOS 报告的温度压力等级执行保护。系统未提供摄氏温度读数。"))
-                .font(.system(size: 12)).foregroundStyle(TerminalStyle.muted).fixedSize(horizontal: false, vertical: true)
             HStack(alignment: .top, spacing: 8) {
                 pressureSegment(0, title: "正常", code: "NOMINAL")
                 pressureSegment(1, title: "轻度", code: "MODERATE")
@@ -198,7 +196,6 @@ struct ThermalProtectionView: View {
         VStack(alignment: .leading, spacing: 12) {
             Text("PARAM // THRESHOLD LEVEL").font(TerminalStyle.mono(8)).foregroundStyle(TerminalStyle.muted)
             Text(L("触发阈值 // TRIGGER POINT")).font(.system(size: 14, weight: .semibold))
-            Text(L("达到所选等级时释放本应用保活。")).font(.system(size: 11)).foregroundStyle(TerminalStyle.muted)
             HStack(spacing: 6) { thresholdChoice(.heavy); thresholdChoice(.critical) }
         }.padding(14).frame(maxWidth: .infinity, alignment: .leading).background(TerminalStyle.recess)
             .overlay(Rectangle().strokeBorder(TerminalStyle.line.opacity(0.5)))
@@ -223,11 +220,11 @@ struct ThermalProtectionView: View {
     }
     private var switches: some View {
         VStack(alignment: .leading, spacing: 0) {
-            WorkToggle(title: "超温时释放 Orexin 保活", detail: "EMERGENCY RELEASE // 依照所选阈值",
+            WorkToggle(title: "超温时释放 Orexin 保活",
                        isOn: Binding(get: { model.thermalReleaseEnabled }, set: { value in Task { await model.setThermalReleaseEnabled(value) } }))
                 .padding(14).frame(minHeight: 64)
             Rectangle().fill(TerminalStyle.line.opacity(0.5)).frame(height: 1)
-            WorkToggle(title: "温度超标时播放警报", detail: "ACOUSTIC CHIME // 每次超温触发一次",
+            WorkToggle(title: "温度超标时播放警报",
                        isOn: Binding(get: { model.thermalAudibleAlertEnabled }, set: { model.setThermalAudibleAlertEnabled($0) }))
                 .padding(14).frame(minHeight: 64)
         }.background(TerminalStyle.recess).overlay(Rectangle().strokeBorder(TerminalStyle.line.opacity(0.5)))

@@ -222,8 +222,6 @@ struct HistoryRecordsView: View {
         return VStack(alignment: .leading, spacing: 20) {
             PowerAnalysisView(observer: model.powerAnalysis)
             Text(L("运行时间线")).font(.system(size: 15, weight: .semibold))
-            Text(L("请求、规则、模式和系统事件按时间排列。上下文表示记录时的活动状态，不代表已确认的休眠或唤醒原因。"))
-                .font(WorkType.caption).foregroundStyle(WorkStyle.muted)
             toolbar
             auditFeed(fileSize: metadata.size)
             HStack(spacing: 12) {

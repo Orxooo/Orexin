@@ -54,8 +54,6 @@ struct WorkRequestsView: View {
             if visible.isEmpty {
                 VStack(alignment: .leading, spacing: 12) {
                     Text(L(showHistory ? "暂无工作请求" : "当前没有活跃任务")).font(WorkType.controlLabel.weight(.semibold))
-                    Text(L("运行一条命令，或让外部工具通过 CLI 登记任务。"))
-                        .font(WorkType.caption).foregroundStyle(TerminalStyle.muted)
                     HStack(spacing: 10) {
                         Button(L("运行命令"), action: onRunCommand).buttonStyle(TerminalButtonStyle(prominent: true))
                         Button(L("外部接入"), action: onConnect).buttonStyle(WorkButtonStyle())

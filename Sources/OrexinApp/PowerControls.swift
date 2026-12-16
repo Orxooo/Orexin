@@ -12,11 +12,11 @@ struct PowerControls: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            control("保持唤醒", detail: "阻止闲置休眠，屏幕仍可自动关闭", icon: "sun.max", enabled: model.keepsAwake) { enabled in
+            control("保持唤醒", icon: "sun.max", enabled: model.keepsAwake) { enabled in
                 Task { await model.setKeepsAwake(enabled) }
             }
             Rectangle().fill(WorkStyle.line.opacity(0.6)).frame(height: 1)
-            control("合盖继续运行", detail: "允许在唤醒模式和 AI 模式保持唤醒时合盖运行。", icon: "laptopcomputer", enabled: model.clamshellOptionEnabled) { enabled in
+            control("合盖继续运行", icon: "laptopcomputer", enabled: model.clamshellOptionEnabled) { enabled in
                 Task { await model.setClamshellOption(enabled) }
             }.disabled(model.helperStatus != .enabled)
             HStack(spacing: 10) {
@@ -36,8 +36,8 @@ struct PowerControls: View {
         }.toggleStyle(TerminalSwitchStyle()).controlSize(.small)
     }
 
-    private func control(_ title: String, detail: String, icon: String, enabled: Bool, action: @escaping @MainActor (Bool) -> Void) -> some View {
-        WorkToggle(title: title, detail: model.snapshot == nil ? "等待状态核验" : detail, icon: icon, compact: compact,
+    private func control(_ title: String, icon: String, enabled: Bool, action: @escaping @MainActor (Bool) -> Void) -> some View {
+        WorkToggle(title: title, detail: model.snapshot == nil ? "等待状态核验" : nil, icon: icon, compact: compact,
                    isOn: Binding(get: { enabled }, set: { action($0) }))
             .disabled(model.busy || model.snapshot == nil || model.pending != nil)
     }

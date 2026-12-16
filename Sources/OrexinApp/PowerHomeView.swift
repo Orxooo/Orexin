@@ -20,15 +20,6 @@ struct PowerHomeView: View {
         if model.snapshot == nil || model.active == nil { return "等待核验" }
         return model.verifiedWork ? (model.awakeOptionsVerified ? "唤醒选项已生效" : "正在核验唤醒选项") : "允许正常休眠"
     }
-    private var detail: String {
-        if model.busy || model.error || model.pending != nil { return model.headline }
-        if let reading = model.aiReading { return reading.summary }
-        switch model.active {
-        case .background, .desk: return "保持系统运行，按需设置屏幕、屏保、未锁定和合盖行为。"
-        case .normal: return "工作已收尾，释放 Orexin 的保活设置，让系统恢复自然休眠。"
-        case nil: return "读取并核验系统状态后即可开始工作。"
-        }
-    }
     private var endSummary: String {
         if let countdown = model.countdownText { return countdown }
         if sessions.isActive { return sessions.status }
@@ -92,7 +83,9 @@ struct PowerHomeView: View {
                 }.padding(6).background(TerminalStyle.surface)
                 if model.busy { ProgressView().controlSize(.small) }
             }
-            Text(L(detail)).font(.system(size: 12)).foregroundStyle(TerminalStyle.muted).fixedSize(horizontal: false, vertical: true)
+            if let reading = model.aiReading {
+                Text(reading.summary).font(.system(size: 12)).foregroundStyle(TerminalStyle.muted).fixedSize(horizontal: false, vertical: true)
+            }
             HStack(spacing: 8) {
                 OrbitalReadout(label: "THERMAL // 温度压力", value: model.thermalSummary, color: model.thermalProtectionRequired ? TerminalStyle.warning : TerminalStyle.signal)
                 OrbitalReadout(label: "ASSERTION // 系统断言", value: model.snapshot == nil ? "待核验" : model.keepsAwake ? "NoIdleSleep" : "None")
@@ -189,14 +182,14 @@ struct PowerAssertionRows: View {
     private var controlsDisabled: Bool { model.busy || model.snapshot == nil || model.pending != nil }
     var body: some View {
         VStack(spacing: compact ? 6 : 8) {
-            TerminalPowerToggle(title: "保持唤醒", detail: "阻止闲置休眠，屏幕仍可自动关闭", icon: "sun.max", code: "KEEP_AWAKE",
+            TerminalPowerToggle(title: "保持唤醒", icon: "sun.max", code: "KEEP_AWAKE",
                                 isOn: Binding(get: { model.keepsAwake }, set: { value in Task { await model.setKeepsAwake(value) } }), compact: compact)
                 .disabled(controlsDisabled)
-            TerminalPowerToggle(title: "合盖继续运行", detail: "允许在唤醒模式和 AI 模式保持唤醒时合盖运行。", icon: "laptopcomputer", code: "CLAMSHELL",
+            TerminalPowerToggle(title: "合盖继续运行", icon: "laptopcomputer", code: "CLAMSHELL",
                                 isOn: Binding(get: { model.clamshellOptionEnabled }, set: { value in Task { await model.setClamshellOption(value) } }), compact: compact)
                 .disabled(controlsDisabled || model.helperStatus != .enabled)
             ForEach(WorkScreenBehavior.choices(for: model.active ?? .desk)) { behavior in
-                TerminalPowerToggle(title: behavior.title, detail: model.allowsScreenChoice(behavior) ? behavior.detail : "其他任务仍要求屏幕保持工作。", icon: behavior.icon, code: behavior.code,
+                TerminalPowerToggle(title: behavior.title, detail: model.allowsScreenChoice(behavior) ? nil : "其他任务仍要求屏幕保持工作。", icon: behavior.icon, code: behavior.code,
                                     isOn: Binding(get: { screen.behavior(for: model.active ?? .desk) == behavior }, set: { enabled in
                     let fallback: WorkScreenBehavior = behavior == .systemIdle
                         ? .normalBrightness : .systemIdle
@@ -210,7 +203,7 @@ struct PowerAssertionRows: View {
                     .frame(maxWidth: .infinity, alignment: .leading).padding(9)
             }
             if model.active == .desk || model.active == .background {
-                TerminalPowerToggle(title: "Esc / 亮度键恢复", detail: "屏幕最暗时恢复原亮度，保留唤醒会话。",
+                TerminalPowerToggle(title: "Esc / 亮度键恢复",
                                     icon: "keyboard", code: "RESTORE_BRIGHTNESS", isOn: $screen.restoreDesktopBrightnessOnKey, compact: compact)
                 if screen.dimExitNeedsInputAccess {
                     Button(L("跨应用恢复需要输入监控权限")) {
@@ -247,7 +240,7 @@ struct PowerAssertionRows: View {
 
 struct TerminalPowerToggle: View {
     let title: String
-    let detail: String
+    var detail: String? = nil
     let icon: String
     let code: String
     @Binding var isOn: Bool
@@ -261,8 +254,10 @@ struct TerminalPowerToggle: View {
                     HStack(spacing: 8) { heading; codeBadge }
                     VStack(alignment: .leading, spacing: 4) { heading; codeBadge }
                 }
-                Text(L(detail)).font(.system(size: 10)).foregroundStyle(TerminalStyle.muted)
-                    .fixedSize(horizontal: false, vertical: true).help(L(detail))
+                if let detail {
+                    Text(L(detail)).font(.system(size: 10)).foregroundStyle(TerminalStyle.muted)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
             }
             Spacer(minLength: 10)
             Toggle(L(title), isOn: $isOn).labelsHidden().toggleStyle(TerminalSwitchStyle())
@@ -326,10 +321,11 @@ struct ModeRack: View {
                                     .font(TerminalStyle.mono(8)).foregroundStyle(selected ? TerminalStyle.accent : TerminalStyle.muted)
                             }
                         }
-                        Text(ai ? aiDetail : L(mode == .normal ? "释放保活，恢复系统自然休眠。" : "保持系统运行，按需设置屏幕、屏保、未锁定和合盖行为。"))
-                            .font(.system(size: 10)).foregroundStyle(TerminalStyle.muted).lineLimit(2, reservesSpace: true).fixedSize(horizontal: false, vertical: true)
+                        if ai && (model.sessions.isActive || model.sessions.isStarting) {
+                            Text(L("请先结束当前会话。")).font(.system(size: 10)).foregroundStyle(TerminalStyle.muted)
+                        }
                         Text(ai && scanning ? "SCANNING..." : selected ? "CURRENT ACTIVE" : "SELECT MODE").font(TerminalStyle.mono(9)).foregroundStyle(selected ? TerminalStyle.signal : TerminalStyle.muted)
-                    }.frame(maxWidth: .infinity, minHeight: 105, alignment: .topLeading).padding(13)
+                    }.frame(maxWidth: .infinity, minHeight: 84, alignment: .topLeading).padding(13)
                         .background(selected ? TerminalStyle.surface : TerminalStyle.recess)
                         .overlay(Rectangle().strokeBorder(TerminalStyle.line.opacity(0.65)))
                         .overlay(alignment: .top) { Rectangle().fill(selected ? TerminalStyle.accent : TerminalStyle.line).frame(height: 2) }
@@ -374,13 +370,5 @@ struct ModeRack: View {
             }.font(.system(size: 13)).foregroundStyle(TerminalStyle.ink).padding(22)
                 .background(TerminalStyle.surface).buttonStyle(TerminalButtonStyle())
         }
-    }
-    private var aiDetail: String {
-        if model.sessions.isActive || model.sessions.isStarting { return L("请先结束当前会话。") }
-        if let reading = model.aiReading {
-            if !reading.working.isEmpty { return L("工作中") + " · " + reading.working.joined(separator: ", ") }
-            return reading.summary
-        }
-        return L("自动识别 AI 任务，工作时保持唤醒。")
     }
 }

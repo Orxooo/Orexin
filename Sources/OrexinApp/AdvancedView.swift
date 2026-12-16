@@ -38,8 +38,6 @@ struct AdvancedView: View {
     private var themes: some View {
         VStack(alignment: .leading, spacing: 16) {
             panelHeading("01", title: "界面主题", code: "GUI CHROMATIC MATRIX")
-            Text(L("三套电影主题，同步切换界面色彩与月相素材。"))
-                .font(.system(size: 11)).foregroundStyle(TerminalStyle.muted).fixedSize(horizontal: false, vertical: true)
             HStack(spacing: 10) {
                 TerminalIcon(name: "terminal", size: 19).foregroundStyle(TerminalStyle.accent)
                 VStack(alignment: .leading, spacing: 5) {
@@ -50,15 +48,15 @@ struct AdvancedView: View {
             }.padding(12).background(TerminalStyle.recess)
             HStack(alignment: .top, spacing: 10) {
                 themeCard(.dark, code: "TRON", icon: "moon", accent: Color(red: 0, green: 0.85, blue: 0.92),
-                          preview: Color(red: 0.04, green: 0.08, blue: 0.11), detail: "深黑石墨底，青色控件与薄荷状态。")
+                          preview: Color(red: 0.04, green: 0.08, blue: 0.11))
                 themeCard(.light, code: "ZIMA BLUE", icon: "sun.max", accent: Color(red: 0, green: 0.18, blue: 0.65),
-                          preview: Color(red: 0.93, green: 0.95, blue: 0.97), detail: "银白仪器面板，克莱因蓝交互。")
+                          preview: Color(red: 0.93, green: 0.95, blue: 0.97))
                 themeCard(.amber, code: "BLADE RUNNER 2049", icon: "scope", accent: Color(red: 1, green: 0.68, blue: 0.22),
-                          preview: Color(red: 0.16, green: 0.11, blue: 0.05), detail: "深色雷达面板，琥珀色信号。")
+                          preview: Color(red: 0.16, green: 0.11, blue: 0.05))
             }
         }.padding(16).modifier(AppearanceRackSurface())
     }
-    private func themeCard(_ theme: AppearanceController.Theme, code: String, icon: String, accent: Color, preview: Color, detail: String) -> some View {
+    private func themeCard(_ theme: AppearanceController.Theme, code: String, icon: String, accent: Color, preview: Color) -> some View {
         let selected = appearance.theme == theme
         return Button { appearance.theme = theme } label: {
             VStack(alignment: .leading, spacing: 10) {
@@ -78,8 +76,6 @@ struct AdvancedView: View {
                         Rectangle().fill(accent.opacity(0.2)).frame(width: 16, height: 3)
                     }
                 }.frame(maxWidth: .infinity).padding(12).background(preview).accessibilityHidden(true)
-                Text(L(detail)).font(.system(size: 10)).foregroundStyle(TerminalStyle.muted)
-                    .lineLimit(3).minimumScaleFactor(0.85).frame(height: 40, alignment: .topLeading)
             }.frame(maxWidth: .infinity, alignment: .leading).padding(10)
                 .background(TerminalStyle.surface).overlay(Rectangle().strokeBorder(TerminalStyle.line.opacity(0.65)))
                 .overlay(alignment: .top) { Rectangle().fill(selected ? TerminalStyle.accent : .clear).frame(height: 2) }
@@ -94,8 +90,6 @@ struct AdvancedView: View {
                 Spacer(minLength: 0)
                 Toggle(L("机械控件音效"), isOn: $appearance.controlSounds).labelsHidden().toggleStyle(TerminalSwitchStyle())
             }
-            Text(L("每次点击或切换只播放一声清脆短音，松开不再播放；只调整 Orexin 的控件音量。"))
-                .font(.system(size: 11)).foregroundStyle(TerminalStyle.muted).fixedSize(horizontal: false, vertical: true)
             HStack {
                 Text(L("声音方案 // CONTROL VOICE")).font(TerminalStyle.mono(9)).foregroundStyle(TerminalStyle.muted)
                 Spacer(minLength: 8)
@@ -105,7 +99,6 @@ struct AdvancedView: View {
                 }), choices: AppearanceController.ControlSound.allCases.map { TerminalChoice($0.title, $0) }, selectionSound: false)
                     .frame(width: 210)
             }
-            Text(appearance.controlSound.detail).font(.system(size: 11)).foregroundStyle(TerminalStyle.muted)
             VStack(alignment: .leading, spacing: 12) {
                 HStack {
                     TerminalLabel("控件音量 // GAIN LEVEL", systemImage: "speaker.wave.2").font(.system(size: 11))
@@ -134,7 +127,6 @@ struct AdvancedView: View {
     private var menuAppearance: some View {
         VStack(alignment: .leading, spacing: 13) {
             panelHeading("03", title: "菜单栏外观", code: "GLYPH CONFIG")
-            Text(L("配置 macOS 菜单栏图标、时间格式与留白。")).font(.system(size: 10)).foregroundStyle(TerminalStyle.muted)
             configurationRow {
                 VStack(alignment: .leading, spacing: 10) {
                     Text(L("菜单栏主题")).font(.system(size: 12, weight: .semibold))
@@ -179,11 +171,11 @@ struct AdvancedView: View {
             } }
             if appearance.icon == .custom {
                 configurationRow {
-                    WorkToggle(title: "图标跟随系统明暗", detail: "关闭后保留原图颜色。", compact: true, isOn: $appearance.template)
+                    WorkToggle(title: "图标跟随系统明暗", compact: true, isOn: $appearance.template)
                 }
             }
             configurationRow {
-                WorkToggle(title: "菜单栏显示结束时间", detail: "关闭时显示剩余时长。", compact: true, isOn: $appearance.showEndTime)
+                WorkToggle(title: "菜单栏显示结束时间", compact: true, isOn: $appearance.showEndTime)
             }
             configurationRow { WorkToggle(title: "使用 24 小时制", compact: true, isOn: $appearance.twentyFourHour) }
             configurationRow {
@@ -221,8 +213,6 @@ struct AdvancedView: View {
     private var languageSettings: some View {
         VStack(alignment: .leading, spacing: 14) {
             panelHeading("05", title: "界面语言", code: "DISPLAY LANGUAGE")
-            Text(L("选择 Orexin 的界面语言。更改后立即生效。"))
-                .font(.system(size: 11)).foregroundStyle(TerminalStyle.muted)
             HStack(spacing: 12) {
                 Text(L("语言 // LANGUAGE")).font(TerminalStyle.mono(10)).foregroundStyle(TerminalStyle.muted)
                 Spacer(minLength: 0)

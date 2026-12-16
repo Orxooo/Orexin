@@ -17,8 +17,7 @@ struct ClientNoticesView: View {
                     .font(.system(size: 11)).foregroundStyle(TerminalStyle.muted)
                 WorkToggle(title: "自动检查新版本", detail: "启动后及每 6 小时检查一次；同一版本只主动提醒一次。",
                            compact: true, isOn: $updates.automatic).padding(12).background(TerminalStyle.recess)
-                WorkToggle(title: "重要事件弹窗", detail: "新版、服务中断、租约到期和温度保护触发时提醒。",
-                           compact: true, isOn: Binding(get: { notices.popupEnabled }, set: { notices.popupEnabled = $0 }))
+                WorkToggle(title: "重要事件弹窗", compact: true, isOn: Binding(get: { notices.popupEnabled }, set: { notices.popupEnabled = $0 }))
                     .padding(12).background(TerminalStyle.recess)
                 HStack(spacing: 10) {
                     Text(L(notifier.enabled ? "系统通知已开启" : "系统通知未开启")).font(.system(size: 12))
@@ -42,7 +41,7 @@ struct ClientNoticesView: View {
             }.padding(.horizontal, 18)
             if !notices.storageError.isEmpty { Text(L(notices.storageError)).foregroundStyle(TerminalStyle.warning) }
             if notices.entries.isEmpty {
-                Text(L("暂无提醒。新版、服务状态和保护事件会保留在这里。"))
+                Text(L("暂无提醒"))
                     .font(.system(size: 12)).foregroundStyle(TerminalStyle.muted).padding(18)
             }
             ForEach(notices.entries) { notice in

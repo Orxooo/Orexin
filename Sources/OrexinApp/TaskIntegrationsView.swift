@@ -29,10 +29,8 @@ struct TaskIntegrationsView: View {
                 // and expanded details. The card backgrounds span the entire grid.
                 Grid(alignment: .topLeading, horizontalSpacing: 48, verticalSpacing: 14) {
                     GridRow { cliHeader; scriptHeader }
-                    GridRow { cliDescription; scriptDescription }
                     GridRow { codeExample(cliExample); codeExample(sampleScript) }
                     GridRow { cliCopy; scriptCopy }
-                    GridRow { cliNote; scriptNote }
                     GridRow { cliDetails; scriptDetails }
                 }.padding(16).frame(maxWidth: .infinity, alignment: .leading)
                     .background {
@@ -47,20 +45,16 @@ struct TaskIntegrationsView: View {
     private var cli: some View {
         VStack(alignment: .leading, spacing: 14) {
             cliHeader
-            cliDescription
             codeExample(cliExample)
             cliCopy
-            cliNote
             cliDetails
         }.padding(16).frame(maxWidth: .infinity, alignment: .leading).terminalSurface()
     }
     private var scripting: some View {
         VStack(alignment: .leading, spacing: 14) {
             scriptHeader
-            scriptDescription
             codeExample(sampleScript)
             scriptCopy
-            scriptNote
             scriptDetails
         }.padding(16).frame(maxWidth: .infinity, alignment: .leading).terminalSurface()
     }
@@ -70,10 +64,6 @@ struct TaskIntegrationsView: View {
             Spacer(minLength: 0)
             Text("LOCAL CLI").font(TerminalStyle.mono(9)).foregroundStyle(TerminalStyle.muted)
         }.frame(maxWidth: .infinity, alignment: .leading)
-    }
-    private var cliDescription: some View {
-        Text(L("适合构建、备份与脚本任务。每个请求独立保活，完成后释放自己的请求。"))
-            .font(WorkType.caption).foregroundStyle(TerminalStyle.muted).fixedSize(horizontal: false, vertical: true)
     }
     private func codeExample(_ text: String) -> some View {
         ScrollView(.horizontal) {
@@ -91,9 +81,6 @@ struct TaskIntegrationsView: View {
                 cliCopyMessage = NSPasteboard.general.setString(cliExample, forType: .string) ? "示例已复制" : "复制失败，请选中文本复制"
             } label: { TerminalLabel("复制 CLI 示例", systemImage: "doc.on.doc") }.workKeyboardFocus(radius: 0)
         }
-    }
-    private var cliNote: some View {
-        WorkNote(text: "示例使用应用内附带的 CLI，无需安装到 PATH。默认恢复原有状态；需要成功后休眠时添加 --after sleep。")
     }
     private var cliDetails: some View {
         TerminalDisclosureSection(title: "外部任务生命周期") {
@@ -115,10 +102,6 @@ struct TaskIntegrationsView: View {
             Text("AUTOMATION API").font(TerminalStyle.mono(9)).foregroundStyle(TerminalStyle.muted)
         }.frame(maxWidth: .infinity, alignment: .leading)
     }
-    private var scriptDescription: some View {
-        Text(L("通过 AppleScript 控制工作会话与电源策略。"))
-            .font(WorkType.caption).foregroundStyle(TerminalStyle.muted).fixedSize(horizontal: false, vertical: true)
-    }
     private var scriptCopy: some View {
         HStack {
             if !scriptCopyMessage.isEmpty {
@@ -132,9 +115,6 @@ struct TaskIntegrationsView: View {
             } label: { TerminalLabel("复制脚本", systemImage: "doc.on.doc") }
                 .workKeyboardFocus(radius: 0)
         }
-    }
-    private var scriptNote: some View {
-        WorkNote(text: "通过 CLI 或 AppleScript 启动唤醒会话，分别设置屏幕与合盖行为。")
     }
     private var scriptDetails: some View {
         TerminalDisclosureSection(title: "更多脚本命令") {

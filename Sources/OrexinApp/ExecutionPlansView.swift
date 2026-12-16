@@ -25,8 +25,6 @@ struct ExecutionPlansView: View {
                 Spacer()
                 Button(L("导入计划"), action: importPlan).buttonStyle(WorkButtonStyle())
             }
-            Text(L("串行或并行运行一组命令，按依赖条件推进。退出界面后，后台服务继续管理。"))
-                .font(WorkType.caption).foregroundStyle(WorkStyle.muted)
             if !model.requestServiceMessage.isEmpty { Text(model.requestServiceMessage).font(WorkType.compactCaption).textSelection(.enabled) }
             if let draft {
                 VStack(alignment: .leading, spacing: 10) {

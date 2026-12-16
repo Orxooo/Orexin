@@ -107,7 +107,7 @@ struct WorkToggle: View {
             }
             VStack(alignment: .leading, spacing: 4) {
                 Text(L(title)).font(compact ? WorkType.compactLabel : WorkType.controlLabel)
-                if let detail { Text(L(detail)).font(compact ? WorkType.compactCaption : WorkType.caption).foregroundStyle(WorkStyle.muted)
+                if let detail, !detail.isEmpty { Text(L(detail)).font(compact ? WorkType.compactCaption : WorkType.caption).foregroundStyle(WorkStyle.muted)
                     .fixedSize(horizontal: false, vertical: true) }
             }
             Spacer(minLength: 12)

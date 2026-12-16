@@ -88,8 +88,6 @@ struct PowerAnalysisView: View {
                             Text(L("部分记录不可解析或超过本次采样上限，数量可能不完整。"))
                                 .font(WorkType.caption).foregroundStyle(TerminalStyle.warning)
                         }
-                        Text(L("仅读取 PID、进程名称和断言类型；不读取命令参数、断言描述或系统私有日志。"))
-                            .font(.system(size: 10)).foregroundStyle(WorkStyle.muted)
                     }.frame(maxWidth: .infinity, alignment: .leading).padding(.top, 12)
                 } label: {
                     Text(L("查看系统断言与来源")).font(.system(size: 12, weight: .medium))

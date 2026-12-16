@@ -122,8 +122,6 @@ struct IdleScreenConsoleView: View {
 
     var body: some View {
         PreferencesConsoleRack(number: "03", title: "闲置后的屏幕", code: "IDLE DISPLAY & SESSION GUARD", accent: TerminalStyle.secondary) {
-            Text(L("工作继续运行；熄屏锁定需要即时密码保护，屏保的密码要求跟随系统设置。"))
-                .font(WorkType.caption).foregroundStyle(TerminalStyle.muted)
             LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 12), count: availableWidth >= 580 ? 2 : 1), spacing: 12) {
                 policyRow(number: "01", title: "闲置后熄屏锁定", code: "DISPLAY LOCK", detail: "显示器保活期间暂停；允许熄屏且 macOS 立即要求密码时执行。") {
                     Toggle(L("闲置后熄屏锁定"), isOn: $controller.lockEnabled).labelsHidden().toggleStyle(TerminalSwitchStyle())

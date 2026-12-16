@@ -1720,3 +1720,4 @@
 "AI 编程、构建和下载期间，Orexin 可以让 Mac 保持唤醒。选择 AI 模式可自动跟随任务活动，也可以设置合盖运行和结束条件。" = "Orexin hält den Mac beim Programmieren mit KI, bei Builds und Downloads wach. Der KI-Modus reagiert auf aktive Agenten. Sie können auch mit geschlossenem Deckel arbeiten und festlegen, wann der Mac wieder ruhen darf.";
 "自定义 AI" = "Anpassen";
 "允许在唤醒模式和 AI 模式保持唤醒时合盖运行。" = "Erlaubt den Betrieb mit geschlossenem Deckel, solange der Wach- oder KI-Modus den Mac wach hält.";
+"暂无提醒" = "Keine Hinweise";

@@ -105,14 +105,13 @@ struct AutoTeardownView: View {
 
     private var batteryPanel: some View {
         WorkCard(title: "低电量保护 // BATTERY SAFEGUARD") {
-            WorkToggle(title: "电池供电时自动保护", detail: "脱离外接电源时，防止唤醒状态耗尽电池。", icon: "bolt.fill",
+            WorkToggle(title: "电池供电时自动保护", icon: "bolt.fill",
                        isOn: Binding(get: { model.automation.batteryEnabled }, set: { model.setBatteryProtection(enabled: $0, threshold: model.automation.batteryThreshold) }))
                 .padding(12).background(TerminalStyle.recess)
                 .overlay(Rectangle().strokeBorder(TerminalStyle.line.opacity(0.5)))
             HStack(spacing: 12) {
                 VStack(alignment: .leading, spacing: 5) {
                     Text(L("休眠电量阈值 // CRITICAL THRESHOLD")).font(.system(size: 12, weight: .semibold))
-                    Text(L("达到阈值后留出 60 秒取消")).font(.system(size: 11)).foregroundStyle(TerminalStyle.muted)
                 }
                 Spacer(minLength: 0)
                 TerminalStepper(value: Binding(get: { model.automation.batteryThreshold }, set: { model.setBatteryProtection(enabled: model.automation.batteryEnabled, threshold: $0) }), in: 5...50, step: 5) {

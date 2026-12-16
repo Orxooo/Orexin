@@ -10,21 +10,20 @@ struct BehaviorSettingsView: View {
     @State private var resetPrompt = false
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
-            WorkCard(title: "默认会话", subtitle: "用于快捷启停、主动启用的启动与唤醒行为。") {
+            WorkCard(title: "默认会话") {
                 WorkToggle(title: "默认无限期", isOn: $behavior.defaultIndefinite).padding(12).background(TerminalStyle.recess)
                 if !behavior.defaultIndefinite { numberRow("默认时长", value: $behavior.defaultMinutes, range: 1...10080, suffix: "分钟") }
-                WorkToggle(title: "应用启动后开始新会话", detail: "每次创建默认会话，不恢复旧任务或命令。", isOn: $behavior.startAtLaunch).padding(12).background(TerminalStyle.recess)
-                WorkToggle(title: "系统唤醒后开始新会话", detail: "已有工作会话时不重复开始；采用所选锁屏策略。", isOn: $behavior.startAfterWake).padding(12).background(TerminalStyle.recess)
+                WorkToggle(title: "应用启动后开始新会话", isOn: $behavior.startAtLaunch).padding(12).background(TerminalStyle.recess)
+                WorkToggle(title: "系统唤醒后开始新会话", isOn: $behavior.startAfterWake).padding(12).background(TerminalStyle.recess)
             }
             WorkCard(title: "运行提醒") {
                 WorkToggle(title: "定期提醒会话仍在运行", isOn: $behavior.reminderEnabled).padding(12).background(TerminalStyle.recess)
                 if behavior.reminderEnabled { numberRow("提醒间隔", value: $behavior.reminderMinutes, range: 1...10080, suffix: "分钟") }
-                WorkToggle(title: "合盖工作提示音", detail: "合盖后播放；接电且连接外接屏时静音。", isOn: $behavior.lidToneEnabled).padding(12).background(TerminalStyle.recess)
+                WorkToggle(title: "合盖工作提示音", isOn: $behavior.lidToneEnabled).padding(12).background(TerminalStyle.recess)
                 if behavior.lidToneEnabled {
                     WorkToggle(title: "重复提示音", isOn: $behavior.lidToneRepeat).padding(12).background(TerminalStyle.recess)
                     if behavior.lidToneRepeat { numberRow("声音间隔", value: $behavior.lidToneSeconds, range: 5...86400, suffix: "秒") }
                     HStack { Text(L("提示音音量")).font(WorkType.controlLabel); Spacer(); TerminalSlider("提示音音量", value: $behavior.lidToneVolume, in: 0...1).frame(width: 176, height: 36) }.padding(12).background(TerminalStyle.recess)
-                    WorkNote(text: "使用自定义通知声音或系统 Glass；只调整本应用声音，不改变系统音量。")
                 }
             }
             WorkCard(title: "本机统计", subtitle: "仅记录 Orexin 已核验的运行时长，不上传。") {

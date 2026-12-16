@@ -17,9 +17,6 @@ struct HardwareSecurityStatus: View {
         if model.unlockedWorkEnabled { return policyActive ? "生效中" : "待启用" }
         return model.requiresImmediateLock ? model.snapshot?.lockPolicy == .immediate ? "即时保护" : "待核验" : "跟随系统"
     }
-    private var policyDetail: String {
-        model.unlockedWorkEnabled ? "工作会话内生效" : model.requiresImmediateLock ? "锁屏后立即要求密码" : "使用系统锁屏策略"
-    }
     private var serviceState: String {
         switch model.helperStatus {
         case .enabled: model.runsWithLidClosed ? "运行中" : "已授权"
@@ -40,14 +37,14 @@ struct HardwareSecurityStatus: View {
                     .overlay(Rectangle().strokeBorder(TerminalStyle.signal.opacity(0.25)))
             }
             Rectangle().fill(TerminalStyle.accent.opacity(0.20)).frame(height: 1)
-            statusRow(title: model.lockSummary, detail: policyDetail, state: policyState,
+            statusRow(title: model.lockSummary, state: policyState,
                       icon: "checkmark.shield", color: policyActive ? TerminalStyle.accent : TerminalStyle.muted)
-            statusRow(title: "合盖服务", detail: "系统后台辅助服务", state: serviceState,
+            statusRow(title: "合盖服务", state: serviceState,
                       icon: "laptopcomputer", color: model.helperStatus == .enabled ? TerminalStyle.signal : TerminalStyle.amber)
         }.padding(6).background(TerminalStyle.paper)
             .overlay(Rectangle().strokeBorder(TerminalStyle.accent.opacity(0.22)))
     }
-    private func statusRow(title: String, detail: String, state: String, icon: String, color: Color) -> some View {
+    private func statusRow(title: String, state: String, icon: String, color: Color) -> some View {
         HStack(spacing: 5) {
             TerminalIcon(name: icon, size: 13).foregroundStyle(color).frame(width: 20, height: 22)
                 .background(color.opacity(0.07))
@@ -55,7 +52,6 @@ struct HardwareSecurityStatus: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(L(title)).font(.system(size: 9, weight: .semibold)).foregroundStyle(TerminalStyle.ink)
                     .lineLimit(1).minimumScaleFactor(0.7)
-                Text(L(detail)).font(.system(size: 7)).foregroundStyle(TerminalStyle.muted).lineLimit(1).minimumScaleFactor(0.7)
             }.frame(maxWidth: .infinity, alignment: .leading)
             HStack(spacing: 4) {
                 Circle().fill(color).frame(width: 4, height: 4)
@@ -73,7 +69,7 @@ private enum PreferencePage: String, CaseIterable {
         switch self { case .power: "sun.max"; case .sessions: "hourglass"; case .triggers: "bolt.badge.clock"; case .automation: "timer"; case .command: "terminal"; case .settings: "slider.horizontal.3"; case .thermal: "thermometer"; case .advanced: "paintbrush.pointed"; case .notices: "bell"; case .history: "clock.arrow.circlepath"; case .about: "info.circle" }
     }
     var code: String {
-        switch self { case .power: "MODES"; case .sessions: "SESS"; case .triggers: "TRIG"; case .automation: "TEAR"; case .command: "TASKS"; case .settings: "CONF"; case .thermal: "TEMP"; case .advanced: "STYLE"; case .notices: "ALERTS"; case .history: "LOGS"; case .about: "ABOUT" }
+        switch self { case .power: "MODES"; case .sessions: "SESS"; case .triggers: "TRIG"; case .automation: "TEAR"; case .command: "TASKS"; case .settings: "CONF"; case .thermal: "TEMP"; case .advanced: "STYLE"; case .notices: "ALERTS"; case .history: "LOGS"; case .about: "ABOUT & UPDATES" }
     }
     var number: String { String(format: "%02d", (Self.allCases.firstIndex(of: self) ?? 0) + 1) }
     var artworkModule: ConsoleArtworkModule {
@@ -97,21 +93,6 @@ private enum PreferencePage: String, CaseIterable {
         case .notices: "MESSAGES & NOTIFICATIONS"
         case .history: "SYSTEM AUDIT & EVENT LOGS"
         case .about: "ABOUT & UPDATES"
-        }
-    }
-    var subtitle: String {
-        switch self {
-        case .power: "保持唤醒，合盖继续；工作结束后安心休眠。"
-        case .sessions: "设置保持唤醒多久，或在应用退出、下载完成后自动结束。"
-        case .triggers: "条件满足时自动开始，手动操作始终优先。"
-        case .automation: "让工作按时结束，也照顾好电量。"
-        case .command: "统一查看任务，独立保活，按结果收尾。"
-        case .settings: "按你的习惯，安排每一次切换。"
-        case .thermal: "监测系统温度压力，在过热时释放保活。"
-        case .advanced: "调整主题、语言、菜单栏与声音。"
-        case .notices: "更新、服务状态和保护事件，集中查看。"
-        case .history: "模式切换与运行状态，都留在这里。"
-        case .about: "了解 Orexin，查看更新与开源主页。"
         }
     }
 }
@@ -175,7 +156,6 @@ struct PreferencesView: View {
                             .lineLimit(1).minimumScaleFactor(0.7)
                         Spacer()
                     }
-                    if page != .power { Text(L(page.subtitle)).font(.system(size: 12)).foregroundStyle(TerminalStyle.muted) }
                 }.frame(maxWidth: .infinity, alignment: .leading)
                     if page == .settings { serviceHeaderStatus }
                     if page == .history { historyHeaderStatus }
@@ -326,8 +306,10 @@ struct PreferencesView: View {
             Text(L("核心与授权")).font(.system(size: 19, weight: .semibold)).accessibilityAddTraits(.isHeader)
             CoreRuntimePreferencesView(model: model)
             PreferencesConsoleRack(number: "02", title: "合盖运行特权服务", code: "SMAPPSERVICE CLAMSHELL DAEMON", metadata: "DAEMON CONTROL") {
-                Text(L("合盖继续运行需要启用 Orexin 自带的系统服务，并在系统设置中批准一次。"))
-                    .font(.system(size: 12)).foregroundStyle(WorkStyle.muted)
+                if model.helperStatus != .enabled {
+                    Text(L("合盖继续运行需要启用 Orexin 自带的系统服务，并在系统设置中批准一次。"))
+                        .font(.system(size: 12)).foregroundStyle(WorkStyle.muted)
+                }
                 PreferencesConsoleFooter(stacked: contentWidth < 600) {
                     HStack(spacing: 8) {
                         if model.helperStatus == .enabled {
@@ -347,16 +329,9 @@ struct PreferencesView: View {
                         PreferencesTelemetryLabel(title: "移除服务", code: "PURGE", icon: "trash")
                     }.workKeyboardFocus(radius: 0).disabled(model.busy)
                 }
-                VStack(alignment: .leading, spacing: 10) {
-                    HStack(alignment: .top, spacing: 8) {
-                        Rectangle().fill(model.helperStatus == .enabled ? TerminalStyle.signal : TerminalStyle.amber).frame(width: 7, height: 7).padding(.top, 4)
-                        Text(L(model.helperStatus == .enabled ? "系统已批准辅助服务；实际连接会在启动相关功能时核验。" : model.helperMessage.isEmpty ? "合盖服务尚未授权。" : model.helperMessage))
-                            .font(.system(size: 11, weight: .semibold)).foregroundStyle(model.helperStatus == .enabled ? TerminalStyle.signal : TerminalStyle.amber)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                    WorkNote(text: "切换回正常模式或停止核心会结束 Orexin 保活；退出界面后后台工作继续运行。")
-                }.padding(12).frame(maxWidth: .infinity, alignment: .leading).background(TerminalStyle.recess)
-                    .overlay(Rectangle().strokeBorder(TerminalStyle.line.opacity(0.45)))
+                if !model.helperMessage.isEmpty {
+                    WorkNote(text: model.helperMessage)
+                }
             }
             PreferencesConsoleRack(number: "03", title: "锁屏与密码策略", code: "SECURITY & PRIVACY GUARDS", accent: TerminalStyle.secondary, metadata: "AUTHENTICATION POLICY") {
                 WorkToggle(title: "工作时保持未锁定", detail: "熄屏或合盖返回时免输密码，工作结束后恢复即时密码保护。", isOn: Binding(get: { model.unlockedWorkEnabled }, set: { enabled in Task { await model.setUnlockedWork(enabled) } }))
@@ -381,9 +356,9 @@ struct PreferencesView: View {
             }
             CorePermissionPreferencesView(model: model)
             PreferencesConsoleRack(number: "05", title: "日常使用偏好", code: "CONSOLE INTERACTION", accent: TerminalStyle.muted, metadata: "LOCAL PREFERENCES") {
-                WorkToggle(title: "菜单栏显示模式和倒计时", detail: "在 macOS 状态栏显示当前模式，以及剩余时长或结束时间。", isOn: Binding(get: { model.menuLabelEnabled }, set: { model.setMenuLabel($0) }))
+                WorkToggle(title: "菜单栏显示模式和倒计时", isOn: Binding(get: { model.menuLabelEnabled }, set: { model.setMenuLabel($0) }))
                     .padding(12).background(TerminalStyle.recess)
-                WorkToggle(title: "登录时启动 // Launch at Login", detail: "登录后启动 Orexin 菜单栏应用；是否自动开始会话由下方默认会话设置控制。", isOn: Binding(get: { model.loginEnabled }, set: { model.setLogin($0) }))
+                WorkToggle(title: "登录时启动 // Launch at Login", isOn: Binding(get: { model.loginEnabled }, set: { model.setLogin($0) }))
                     .padding(12).background(TerminalStyle.recess)
                 WorkToggle(title: "低电量保护", detail: LF("电池供电且电量达到 %d%% 时，留出 60 秒取消后请求休眠。", model.automation.batteryThreshold), isOn: Binding(get: { model.automation.batteryEnabled }, set: { model.setBatteryProtection(enabled: $0, threshold: model.automation.batteryThreshold) }))
                     .padding(12).background(TerminalStyle.recess)
@@ -408,8 +383,6 @@ struct PreferencesView: View {
             settingsEventStream
             PreferencesAdditionalSettings {
                 PreferencesConsoleRack(number: "06", title: "会话通知", code: "SESSION EVENT DELIVERY", accent: TerminalStyle.signal) {
-                    Text(L("任务结果、低电量与错误提醒继续保留。"))
-                        .font(WorkType.caption).foregroundStyle(TerminalStyle.muted)
                     WorkToggle(title: "工作会话开始", isOn: $notifier.sessionStart)
                     WorkToggle(title: "工作会话结束", isOn: $notifier.sessionEnd)
                     WorkToggle(title: "自动触发开始与结束", isOn: $notifier.triggerChange)
@@ -428,8 +401,9 @@ struct PreferencesView: View {
                         }
                     }
                     HStack {
-                        Text(L(hotkeys.message.isEmpty ? "模式默认使用 ⌃⌥ + 1 / 2 / 3；其他操作按需开启。" : hotkeys.message))
-                            .font(.system(size: 11)).foregroundStyle(WorkStyle.muted)
+                        if !hotkeys.message.isEmpty {
+                            Text(L(hotkeys.message)).font(.system(size: 11)).foregroundStyle(WorkStyle.muted)
+                        }
                         Spacer()
                         Button(L("保存快捷键")) { hotkeys.apply(shortcutDraft, enabled: shortcutEnabled) }.workKeyboardFocus(radius: 0)
                     }

@@ -37,8 +37,6 @@ struct WorkConfigurationsView: View {
                     Spacer()
                     Button(L("新建配置")) { editing = WorkProfile(name: L("新工作配置")) }
                 }
-                Text(L("复用工作模式、屏幕需求、期限与成功 / 失败 / 超时收尾。选择配置后，任务仍使用同一套保活协调与保护规则。"))
-                    .font(WorkType.caption).foregroundStyle(TerminalStyle.secondary)
                 if store.profiles.isEmpty { Text(L("尚无工作配置。新建一个，或导入可版本管理的 JSON 文件。")).foregroundStyle(TerminalStyle.muted) }
                 ForEach(store.profiles) { profile in profileRow(profile) }
             }.padding(16).frame(maxWidth: .infinity, alignment: .leading).terminalSurface()

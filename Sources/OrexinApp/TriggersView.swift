@@ -84,8 +84,6 @@ struct TriggersView: View {
                         .foregroundStyle(controller.enabled ? TerminalStyle.signal : TerminalStyle.muted)
                         .padding(.horizontal, 5).padding(.vertical, 3).background(TerminalStyle.recess)
                 }
-                Text(L("暂停时保留规则配置，停止自动匹配；手动操作优先。"))
-                    .font(.system(size: 10)).foregroundStyle(TerminalStyle.muted).fixedSize(horizontal: false, vertical: true)
                 Text(LF("%d 条启用 · %d 条暂停", controller.rules.filter(\.enabled).count, controller.rules.filter { !$0.enabled }.count))
                     .font(TerminalStyle.mono(9)).foregroundStyle(TerminalStyle.signal)
             }
@@ -154,8 +152,6 @@ struct TriggersView: View {
                         .font(.system(size: 10)).foregroundStyle(TerminalStyle.muted).textSelection(.enabled)
                         .fixedSize(horizontal: false, vertical: true).padding(.top, 4)
                 }
-                Text(L("收尾策略在规则接管工作模式时生效；手动操作和当前会话优先。"))
-                    .font(.system(size: 10)).foregroundStyle(TerminalStyle.muted).padding(.top, 4)
             }
         }.font(.system(size: 10)).foregroundStyle(TerminalStyle.muted)
             .animation(reduceMotion ? nil : .easeInOut(duration: 0.2), value: expanded)
@@ -446,7 +442,7 @@ struct TriggerRuleEditor: View {
                 VStack(alignment: .leading, spacing: 22) {
                     basicFields
                     separator
-                    editorSection("触发条件", detail: "满足以下条件时执行规则。") {
+                    editorSection("触发条件") {
                         TriggerExpressionEditor(expression: expression, depth: 0) { condition in
                             AnyView(conditionFields(condition))
                         }
@@ -473,8 +469,6 @@ struct TriggerRuleEditor: View {
         HStack(alignment: .center, spacing: 18) {
             VStack(alignment: .leading, spacing: 5) {
                 Text(L("编辑触发规则")).font(.system(size: 20, weight: .semibold)).accessibilityAddTraits(.isHeader)
-                Text(L("条件满足时开始工作，条件解除后释放保活。"))
-                    .font(.system(size: 11)).foregroundStyle(WorkStyle.muted)
             }
             Spacer(minLength: 8)
             VStack(spacing: 5) {
@@ -497,11 +491,11 @@ struct TriggerRuleEditor: View {
             content().frame(maxWidth: .infinity, alignment: .leading)
         }.frame(maxWidth: .infinity, alignment: .topLeading)
     }
-    private func editorSection<Content: View>(_ title: String, detail: String, @ViewBuilder content: () -> Content) -> some View {
+    private func editorSection<Content: View>(_ title: String, detail: String? = nil, @ViewBuilder content: () -> Content) -> some View {
         VStack(alignment: .leading, spacing: 12) {
             VStack(alignment: .leading, spacing: 5) {
                 Text(L(title)).font(.system(size: 13, weight: .semibold)).accessibilityAddTraits(.isHeader)
-                Text(L(detail)).font(.system(size: 11)).foregroundStyle(WorkStyle.muted).fixedSize(horizontal: false, vertical: true)
+                if let detail { Text(L(detail)).font(.system(size: 11)).foregroundStyle(WorkStyle.muted).fixedSize(horizontal: false, vertical: true) }
             }
             content()
         }
@@ -532,8 +526,6 @@ struct TriggerRuleEditor: View {
                     labeledField("持续满足（秒）") { TextField(L("持续满足秒数"), value: $rule.sustainedMatchSeconds, format: .number) }
                     labeledField("匹配结束后冷却（秒）") { TextField(L("冷却秒数"), value: $rule.cooldownSeconds, format: .number) }
                 }
-                Text(L("优先级越高越先执行；时间设为 0 表示不等待。"))
-                    .font(.system(size: 11)).foregroundStyle(WorkStyle.muted)
                 DisclosureGroup(L("匹配与竞争说明")) {
                     WorkNote(text: "高优先级先执行；同级后台优先，再按规则 ID 升序。未知不会被取反成满足，并会中断持续计时。冷却从已满足时间要求的匹配解除时开始；每约 5 秒采样，超过 15 秒未采样会中断持续计时。")
                         .padding(.top, 6)
@@ -585,9 +577,11 @@ struct TriggerRuleEditor: View {
     }
     private var editorFooter: some View {
         HStack(spacing: 14) {
-            Text(L(error ?? rule.validationError ?? "保存后按规则启用状态生效。"))
-                .font(.system(size: 11)).foregroundStyle(error == nil ? WorkStyle.muted : TerminalStyle.warning)
-                .fixedSize(horizontal: false, vertical: true).frame(maxWidth: .infinity, alignment: .leading)
+            if let problem = error ?? rule.validationError {
+                Text(L(problem)).font(.system(size: 11)).foregroundStyle(TerminalStyle.warning)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            Spacer(minLength: 0)
             Button(L("取消"), action: finish).workKeyboardFocus(radius: 0)
             Button(L("保存")) {
                 error = controller.save(rule)
@@ -601,7 +595,7 @@ struct TriggerRuleEditor: View {
             TerminalPicker("条件", selection: condition.kind, choices: TriggerKind.allCases.map { TerminalChoice($0.title, $0) })
             if condition.wrappedValue.kind == .weeklySchedule { scheduleInput(condition) }
             if condition.wrappedValue.kind == .externalDisplay {
-                WorkToggle(title: "忽略内建显示器", detail: "只把外接显示器作为匹配条件。", isOn: condition.ignoreBuiltInDisplay)
+                WorkToggle(title: "忽略内建显示器", isOn: condition.ignoreBuiltInDisplay)
             }
             if condition.wrappedValue.kind.requiresValue {
                 conditionInput(condition)
@@ -659,7 +653,7 @@ struct TriggerRuleEditor: View {
                         .accessibilityValue(L(selected ? "已选择" : "未选择"))
                 }
             }
-            WorkToggle(title: "全天", detail: "按所选星期从当地 00:00 到次日 00:00。", isOn: schedule.allDay)
+            WorkToggle(title: "全天", isOn: schedule.allDay)
             if !schedule.wrappedValue.allDay {
                 HStack {
                     scheduleTimePicker("开始", minute: schedule.startMinute)
