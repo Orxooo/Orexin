@@ -11,17 +11,29 @@
 [![CI](https://github.com/Orxooo/Orexin/actions/workflows/compatibility.yml/badge.svg?branch=main)](https://github.com/Orxooo/Orexin/actions/workflows/compatibility.yml)
 [![GPL-3.0-only](https://img.shields.io/badge/license-GPL--3.0--only-b7c8d6)](LICENSE)
 
-Orexin 是 macOS 選單列工具，用來控制 Mac 何時保持喚醒、何時允許睡眠。
+**Claude Code 或 Codex 還在工作時，Orexin 會讓 Mac 保持喚醒，闔蓋也能繼續執行。**
 
-選擇「喚醒模式」保持 Mac 執行，選擇「正常模式」結束 Orexin 的保持喚醒。螢幕、闔蓋、防止螢幕保護程式與保持未鎖定可分別設定；工作階段、規則和命令任務可管理結束條件。
+Orexin 常駐 macOS 選單列。除了自動辨識 AI 任務，你還可以讓 Mac 保持喚醒，直到編譯指令執行完畢或檔案下載完成。
 
 [下載最新版](https://github.com/Orxooo/Orexin/releases/latest) · [更新記錄](CHANGELOG.zh-Hant.md) · [使用手冊](https://github.com/Orxooo/Orexin/wiki)
 
-![Orexin 工作模式頁面，創主題，畫面為簡體中文](Assets/README/orexin-1.1.1-modes.png)
+![Orexin 1.2.0 的喚醒模式、正常模式與 AI 模式，畫面為簡體中文](Assets/README/orexin-1.2.0-zh.png)
+
+## 1.2.0 新增 AI 模式
+
+1. 開啟「工作模式」，點選 **AI 模式**。Orexin 會列出偵測到的程式，並標示正在工作的 Agent。如有進行中的工作階段，請先結束。
+2. 使用自己的工具時，點選卡片右下角的 **自定義**，輸入程序名稱或指令碼名稱，例如 `my-agent, worker.py`，無需輸入路徑。自訂程式以及辨識到的 `codex exec`、`claude -p` 等單次任務會讓 Mac 保持喚醒，直到程序結束。
+3. 如需手動控制，請切換至「喚醒模式」。選擇「正常模式」可解除 Orexin 的防睡眠設定。關閉介面後，背景核心仍會繼續監測。
+
+**內建支援**　Codex · Claude Code · Gemini CLI · Cursor Agent · Copilot CLI · OpenCode · Aider · Amp
+
+Orexin 約每 5 秒檢查一次程序，依據啟動參數、CPU 活動、子程序和工作階段檔案的修改時間，在本機判斷任務狀態。互動式 Agent 連續 2 分鐘沒有活動時，Orexin 會解除該任務的防睡眠要求，偵測到新活動後再次保持喚醒。長時間等待網路回應可能被判定為閒置，需要持續執行時可以選擇「喚醒模式」。
+
+AI 模式沿用闔蓋與鎖定設定。若已啟用「工作時保持未鎖定」並儲存帳號密碼，偵測到活動後，Orexin 可能在工作期間自動關閉喚醒時的密碼要求。
 
 ## 功能
 
-- **喚醒模式與正常模式**：喚醒模式讓系統保持執行，可按需設定螢幕、闔蓋、防止螢幕保護程式和保持未鎖定；正常模式會解除 Orexin 的防休眠設定。
+- **手動控制**　喚醒模式讓系統保持執行，可按需設定螢幕、闔蓋、防止螢幕保護程式和保持未鎖定；正常模式會解除 Orexin 的防休眠設定。
 - **螢幕控制**：可使用最暗亮度、正常亮度、系統的熄屏時間或立即熄屏。上次使用最暗亮度後，新工作會恢復正常亮度。
 - **工作階段**：依持續時間、指定時間、應用程式或程序結束、下載完成等條件結束。
 - **命令與執行計畫**：並行執行命令，查看結束代碼和日誌；用 JSON 編排相依關係、並行數量和失敗分支。
@@ -35,7 +47,7 @@ Orexin 是 macOS 選單列工具，用來控制 Mac 何時保持喚醒、何時�
 需要 **Apple Silicon Mac、macOS 15 或更新版本**。
 
 1. 從[發布頁](https://github.com/Orxooo/Orexin/releases/latest)下載 Apple Silicon 安裝套件（檔名以 `-arm64.zip` 結尾），解壓縮並將 `Orexin.app` 放入「應用程式」。
-2. 開啟應用程式，選擇工作模式和結束條件。闔蓋執行需要在「偏好設定」核准輔助服務。
+2. 選擇工作模式。如需闔蓋執行，請在「偏好設定」中核准輔助服務，再開啟「闔上螢幕後繼續執行」。
 3. 如需系統通知，請在「訊息提醒」中允許通知並傳送測試提醒。
 
 安裝套件使用 **Apple Development 簽署，尚未完成 Developer ID 公證**。首次開啟遭阻擋時，請核對下載來源，再依 macOS「隱私權與安全性」提示操作，無需關閉 SIP 或全域 Gatekeeper。

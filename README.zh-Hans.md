@@ -11,17 +11,29 @@
 [![CI](https://github.com/Orxooo/Orexin/actions/workflows/compatibility.yml/badge.svg?branch=main)](https://github.com/Orxooo/Orexin/actions/workflows/compatibility.yml)
 [![GPL-3.0-only](https://img.shields.io/badge/license-GPL--3.0--only-b7c8d6)](LICENSE)
 
-Orexin 是 macOS 菜单栏工具，用来控制 Mac 何时保持唤醒、何时允许休眠。
+**Claude Code 或 Codex 还在工作时，Orexin 会让 Mac 保持唤醒，合盖也能继续运行。**
 
-选择「唤醒模式」保持 Mac 运行，选择「正常模式」释放 Orexin 的保活。屏幕、合盖、防屏保与保持未锁定可独立设置；会话、规则和命令任务负责管理结束条件。
+Orexin 常驻 macOS 菜单栏。除了自动识别 AI 任务，你还可以让 Mac 保持唤醒，直到编译命令执行完毕或文件下载完成。
 
 [下载最新版](https://github.com/Orxooo/Orexin/releases/latest) · [更新记录](CHANGELOG.md) · [使用手册](https://github.com/Orxooo/Orexin/wiki)
 
-![Orexin 工作模式页面，创主题](Assets/README/orexin-1.1.1-modes.png)
+![Orexin 1.2.0 工作模式页面，包含唤醒模式、正常模式和 AI 模式](Assets/README/orexin-1.2.0-zh.png)
+
+## 1.2.0 新增 AI 模式
+
+1. 打开「工作模式」，点击 **AI 模式**。Orexin 会列出识别到的程序，并标出正在工作的 Agent。如果已有工作会话，请先结束会话。
+2. 使用自己的工具时，点击卡片右下角的 **自定义**，填写进程名或脚本名，例如 `my-agent, worker.py`，无需填写路径。自定义程序以及识别到的 `codex exec`、`claude -p` 等单次任务会持续保活，直到进程退出。
+3. 需要手动控制时，切换到「唤醒模式」。选择「正常模式」可结束 Orexin 的保活。关闭界面后，后台核心仍会继续监测。
+
+**内置支持**　Codex · Claude Code · Gemini CLI · Cursor Agent · Copilot CLI · OpenCode · Aider · Amp
+
+Orexin 约每 5 秒检查一次进程，结合启动参数、CPU 活动、子进程和会话文件的修改时间，在本机判断任务状态。交互式 Agent 连续 2 分钟没有活动时，Orexin 会释放该任务的保活请求，检测到新活动后再次保活。长时间等待网络响应可能被判为空闲，需要持续运行时可以选择「唤醒模式」。
+
+AI 模式沿用合盖与锁屏设置。如果已经启用「工作时保持未锁定」并保存账户密码，检测到活动后，Orexin 可能在工作期间自动关闭唤醒密码要求。
 
 ## 功能
 
-- **唤醒模式与正常模式**：唤醒模式保持系统运行，按需设置屏幕亮度或熄屏、防屏保、临时保持未锁定、合盖运行与磁盘访问。正常模式释放 Orexin 的保活设置。
+- **手动控制**　唤醒模式保持系统运行，按需设置屏幕亮度或熄屏、防屏保、临时保持未锁定、合盖运行与磁盘访问。正常模式释放 Orexin 的保活设置。
 - **屏幕控制**：亮度降至 0%、正常亮度、按系统时间熄屏，或立即熄屏。重新进入唤醒模式时会恢复正常亮度，工作期间可随时调整。
 - **工作会话**：按时长、指定时间、应用或进程退出、下载完成等条件结束。
 - **命令与执行计划**：并行运行命令，查看退出码和日志；用 JSON 编排依赖、并发数量和失败分支。
@@ -37,7 +49,7 @@ Orexin 是 macOS 菜单栏工具，用来控制 Mac 何时保持唤醒、何时�
 需要 **Apple Silicon Mac、macOS 15 或更新版本**。
 
 1. 从 [发布页](https://github.com/Orxooo/Orexin/releases/latest) 下载 Apple Silicon 安装包（文件名以 `-arm64.zip` 结尾），解压并将 `Orexin.app` 放入「应用程序」。
-2. 打开应用，选择工作模式和结束条件。合盖运行需要在「偏好设置」批准辅助服务。
+2. 选择工作模式。如需合盖运行，请在「偏好设置」中批准辅助服务，然后开启「合盖继续运行」。
 3. 如需系统通知，在「消息提醒」中允许通知并发送测试提醒。
 
 安装包使用 **Apple Development 签名，尚未完成 Developer ID 公证**。首次打开被拦截时，核对下载来源后按 macOS「隐私与安全性」提示操作，无需关闭 SIP 或全局 Gatekeeper。
@@ -58,7 +70,7 @@ shasum -a 256 -c SHA256SUMS.txt
 /Applications/Orexin.app/Contents/Helpers/orexin service-stop
 ```
 
-再退出 Orexin，替换应用并重新打开。旧版没有 `service-stop` 命令时跳过此步。现有偏好、记录和日志会保留，旧任务不会重放。
+再退出 Orexin，替换应用并重新打开。旧版没有 `service-stop` 命令时，可以跳过停止服务的步骤。现有偏好、记录和日志会保留，旧任务不会重放。
 
 ### 使用注意
 

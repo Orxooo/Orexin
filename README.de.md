@@ -11,17 +11,29 @@
 [![CI](https://github.com/Orxooo/Orexin/actions/workflows/compatibility.yml/badge.svg?branch=main)](https://github.com/Orxooo/Orexin/actions/workflows/compatibility.yml)
 [![GPL-3.0-only](https://img.shields.io/badge/license-GPL--3.0--only-b7c8d6)](LICENSE)
 
-Orexin ist eine macOS-Menüleisten-App, mit der du festlegst, wann dein Mac wach bleibt und wann er in den Ruhezustand wechseln darf.
+**Dein Mac bleibt wach, während Claude Code oder Codex arbeitet. Das funktioniert auch bei geschlossenem Deckel.**
 
-Der Wachmodus hält den Mac aktiv; der Normalmodus gibt die Wachhalteanforderungen von Orexin frei. Bildschirm, geschlossener Deckel, Bildschirmschoner und entsperrtes Arbeiten lassen sich getrennt einstellen. Sitzungen, Regeln und Befehle bestimmen das Ende.
+Orexin sitzt in der macOS-Menüleiste. Der KI-Modus reagiert auf die Aktivität deiner Agenten. Für Builds oder Downloads kannst du den Mac bis zum Ende des Befehls oder der Übertragung wach halten.
 
 [Neueste Version herunterladen](https://github.com/Orxooo/Orexin/releases/latest) · [Änderungsprotokoll](CHANGELOG.de.md) · [Handbuch](https://github.com/Orxooo/Orexin/wiki)
 
-![Orexin-Arbeitsmodi im Tron-Design, dargestellt auf vereinfachtem Chinesisch](Assets/README/orexin-1.1.1-modes.png)
+![Orexin 1.2.0 mit Wachmodus, Normalmodus und KI-Modus auf Englisch](Assets/README/orexin-1.2.0-en.png)
+
+## Neu in 1.2.0 · KI-Modus
+
+1. Wähle unter **Arbeitsmodi** den **KI-Modus**. Orexin zeigt die erkannten Agenten an und kennzeichnet aktive Agenten. Beende zuvor eine eventuell laufende Arbeitssitzung.
+2. Klicke auf der Karte auf **Anpassen** und gib eigene Prozess- oder Skriptnamen ohne Pfad ein, etwa `my-agent, worker.py`. Eigene Tools und erkannte Einzelaufträge wie `codex exec` und `claude -p` halten deinen Mac bis zum Prozessende wach.
+3. Wechsle für die manuelle Steuerung in den **Wachmodus**. Der **Normalmodus** hebt die Wachhalteanforderungen von Orexin auf. Wenn du die Oberfläche schließt, überwacht der Hintergrunddienst weiterhin die Agenten.
+
+**Direkt unterstützt** · Codex · Claude Code · Gemini CLI · Cursor Agent · Copilot CLI · OpenCode · Aider · Amp
+
+Orexin prüft die Prozesse etwa alle fünf Sekunden. Die App schätzt die Aktivität lokal anhand von Startargumenten, CPU-Nutzung, Unterprozessen und Änderungszeiten der Sitzungsdateien. Nach zwei Minuten ohne Aktivität gibt ein interaktiver Agent seine Wachhalteanforderung frei. Bei neuer Aktivität wird sie wieder aktiviert. Lange Netzwerkpausen können als Leerlauf gelten. Für unterbrechungsfreie Aufgaben eignet sich der Wachmodus.
+
+Der KI-Modus übernimmt deine Deckel- und Sperreinstellungen. Ist **Während der Arbeit entsperrt bleiben** aktiviert und dein Passwort gespeichert, kann Orexin bei erkannter Aktivität die Passwortabfrage beim Aufwachen für die Dauer der Arbeit automatisch deaktivieren.
 
 ## Funktionen
 
-- **Wachmodus und Normalmodus:** Der Wachmodus hält den Mac aktiv. Bildschirm, Deckel, Bildschirmschoner und entsperrtes Arbeiten lassen sich einstellen. Der Normalmodus hebt die Orexin-Wachhaltung auf.
+- **Manuelle Steuerung.** Der Wachmodus hält den Mac aktiv. Bildschirm, Deckel, Bildschirmschoner und entsperrtes Arbeiten lassen sich einstellen. Der Normalmodus hebt die Orexin-Wachhaltung auf.
 - **Bildschirmsteuerung:** Minimale oder normale Helligkeit wählen, den Systemzeitplan für die Anzeige verwenden oder den Bildschirm sofort ausschalten. Nach minimaler Helligkeit startet eine neue Wachsitzung mit normaler Helligkeit.
 - **Arbeitssitzungen:** Nach einer bestimmten Dauer, zu einer festgelegten Uhrzeit, beim Beenden einer App oder eines Prozesses oder nach Abschluss eines Downloads enden.
 - **Befehle und Ausführungspläne:** Befehle parallel ausführen und ihre Exit-Codes und Protokolle einsehen. Abhängigkeiten, Parallelitätsgrenzen und Verzweigungen für Fehlerfälle lassen sich in JSON definieren.
@@ -37,7 +49,7 @@ Enthält die drei Designs Tron, Zima Blue und Blade Runner 2049 und unterstützt
 Erfordert einen **Mac mit Apple Silicon und macOS 15 oder neuer**.
 
 1. Lade das Apple-Silicon-Paket (Dateiname endet auf `-arm64.zip`) von der [Release-Seite](https://github.com/Orxooo/Orexin/releases/latest) herunter, entpacke es und verschiebe `Orexin.app` in den Ordner „Programme“.
-2. Öffne die App und wähle einen Arbeitsmodus und eine Endbedingung. Für die Arbeit mit geschlossenem Deckel muss der Hilfsdienst in den „Einstellungen“ genehmigt werden.
+2. Wähle einen Arbeitsmodus. Für den Betrieb mit geschlossenem Deckel genehmige den Hilfsdienst in den Einstellungen und aktiviere **Bei geschlossenem Deckel weiterarbeiten**.
 3. Wenn du Systemmitteilungen erhalten möchtest, erlaube sie unter „Meldungen und Hinweise“ und sende eine Testmitteilung.
 
 Das Paket ist **mit Apple Development signiert und noch nicht mit Developer ID notarisiert**. Falls macOS den ersten Start blockiert, überprüfe die Downloadquelle und folge den Hinweisen unter „Datenschutz & Sicherheit“. SIP oder Gatekeeper müssen dafür nicht systemweit deaktiviert werden.
