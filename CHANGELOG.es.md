@@ -6,6 +6,13 @@
 
 Los paquetes de instalación y las instrucciones de actualización están en la [página de versiones](https://github.com/Orxooo/Orexin/releases).
 
+## V1.2.0 — 2026-12-15
+
+- En Modos de trabajo, selecciona **Modo IA** para ver qué agentes están abiertos y cuáles parecen estar trabajando. Orexin mantiene activo el Mac mientras trabajan Claude Code, Codex y otros agentes. Tras unos dos minutos sin actividad interactiva, el modo IA permite el reposo hasta que se reanude el trabajo. Otras tareas pueden seguir impidiendo el reposo.
+- Los comandos por lotes detectados, como `claude -p` y `codex exec`, mantienen activo el Mac hasta que terminan. Puedes añadir nombres de procesos o scripts para obtener el mismo comportamiento.
+- Una vez registrado y autorizado el núcleo en segundo plano, macOS puede reiniciarlo tras un fallo. Los ajustes explican los permisos de ubicación y Bluetooth independientes del núcleo.
+- Las reglas responden a eventos del sistema. Orexin evita reenviar datos sin cambios, reduce los eventos de energía duplicados y elimina los registros antiguos de tareas que ya no figuran en el historial.
+
 ## V1.1.2 — 2026-12-03
 
 - Menor uso de CPU y memoria mientras Orexin permanece en la barra de menús: las ventanas ocultas ya no se actualizan y la sincronización omite el historial y los avisos sin cambios.

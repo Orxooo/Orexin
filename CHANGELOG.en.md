@@ -6,6 +6,13 @@
 
 See [Releases](https://github.com/Orxooo/Orexin/releases) for downloads and upgrade instructions.
 
+## V1.2.0 — 2026-12-15
+
+- Select **AI Mode** in Work Modes to see which agents are running and which appear busy. Orexin keeps your Mac awake while agents such as Claude Code and Codex work. It releases the AI hold after about two minutes of inactivity and resumes it when work returns. Other tasks can still keep the Mac awake.
+- Recognized batch commands such as `claude -p` and `codex exec` keep the Mac awake until they exit. Add your own process or script names for the same behavior.
+- Once registered and allowed, the background core runs as a macOS launch agent. macOS can restart the core after a crash. Location and Bluetooth settings now make the core’s separate permissions clearer.
+- Automatic rules respond to system events. Orexin avoids sending unchanged status data, reduces duplicate power events in history and removes old task logs once their records are no longer retained.
+
 ## V1.1.2 — 2026-12-03
 
 - Lower CPU and memory use while Orexin sits in the menu bar: hidden windows no longer refresh, and status syncs skip unchanged history and notices.

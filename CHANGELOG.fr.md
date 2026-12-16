@@ -6,6 +6,13 @@
 
 Les paquets d’installation et les instructions de mise à niveau sont disponibles sur la [page des versions](https://github.com/Orxooo/Orexin/releases).
 
+## V1.2.0 — 2026-12-15
+
+- Dans Modes de travail, sélectionnez le **Mode IA** pour distinguer les agents ouverts de ceux qui semblent travailler. Orexin garde le Mac éveillé pendant le travail de Claude Code, de Codex et d’autres agents. Après environ deux minutes d’inactivité interactive, le mode IA autorise à nouveau la veille, puis la bloque dès la reprise. Les autres tâches peuvent toujours empêcher la veille.
+- Les commandes par lots reconnues, dont `claude -p` et `codex exec`, empêchent la veille jusqu’à leur arrêt. Ajoutez des noms de processus ou de scripts pour obtenir le même comportement.
+- Une fois le moteur d’arrière-plan enregistré et autorisé, macOS peut le relancer après un plantage. Les réglages précisent les autorisations de localisation et Bluetooth propres au moteur.
+- Les règles réagissent aux événements système. Orexin évite de renvoyer les données inchangées, réduit les doublons dans l’historique d’alimentation et supprime les anciens journaux des tâches sorties de l’historique.
+
 ## V1.1.2 — 2026-12-03
 
 - Consommation de processeur et de mémoire réduite lorsqu’Orexin reste dans la barre des menus : les fenêtres masquées ne se rafraîchissent plus et la synchronisation ignore l’historique et les messages inchangés.

@@ -6,6 +6,13 @@
 
 Installationspakete und Hinweise zum Aktualisieren findest du unter [Releases](https://github.com/Orxooo/Orexin/releases).
 
+## V1.2.0 — 2026-12-15
+
+- Unter „Arbeitsmodi“ zeigt der **KI-Modus**, welche Agenten laufen und welche gerade zu arbeiten scheinen. Während Claude Code, Codex oder andere Agenten arbeiten, bleibt der Mac wach. Nach etwa zwei Minuten ohne interaktive Aktivität gibt der KI-Modus den Ruhezustand wieder frei. Bei neuer Aktivität hält er den Mac erneut wach. Andere Aufgaben können den Ruhezustand weiterhin verhindern.
+- Erkannte Stapelbefehle wie `claude -p` und `codex exec` halten den Mac bis zum Prozessende wach. Das gilt auch für selbst hinzugefügte Prozess- und Skriptnamen.
+- Nach Registrierung und Freigabe kann macOS den Hintergrunddienst bei einem Absturz neu starten. Die Einstellungen erläutern die separaten Berechtigungen des Dienstes für Ortung und Bluetooth.
+- Regeln reagieren auf Systemereignisse. Orexin überspringt unveränderte Daten beim Abgleich, reduziert doppelte Energieereignisse und entfernt alte Protokolle von Aufgaben, die nicht mehr im Verlauf stehen.
+
 ## V1.1.2 — 2026-12-03
 
 - Geringerer CPU- und Speicherverbrauch, während Orexin in der Menüleiste läuft: Ausgeblendete Fenster werden nicht mehr aktualisiert, und der Abgleich überspringt unveränderte Verläufe und Mitteilungen.
