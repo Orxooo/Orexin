@@ -11,8 +11,6 @@ struct AboutSoftwareView: View {
     private var updateMessage: String { updates.message }
     private var releaseURL: URL? { updates.releaseURL }
 
-    private var build: String { Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "—" }
-
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
             appInformation
@@ -30,7 +28,7 @@ struct AboutSoftwareView: View {
                         repositoryActions.frame(maxWidth: .infinity, alignment: .trailing)
                     }
                 }
-                Text(L("Orexin 在工作时保持 Mac 唤醒，并在会话或任务结束后停止保活。"))
+                Text(L("AI 编程、构建和下载期间，Orexin 可以让 Mac 保持唤醒。选择 AI 模式可自动跟随任务活动，也可以设置合盖运行和结束条件。"))
                     .font(.system(size: 12)).foregroundStyle(TerminalStyle.muted)
                 Text(L("开源软件 · GPL-3.0-only · © 2026 Orxooo"))
                     .font(TerminalStyle.mono(10)).foregroundStyle(TerminalStyle.signal)
@@ -43,7 +41,7 @@ struct AboutSoftwareView: View {
             VStack(alignment: .leading, spacing: 5) {
                 Text("Orexin").font(.system(size: 28, weight: .semibold))
                 Text("POWER TERMINAL // macOS").font(TerminalStyle.mono(10)).foregroundStyle(TerminalStyle.accent)
-                Text("\(OrexinRelease.displayVersion) · #\(build)").font(TerminalStyle.mono(10)).foregroundStyle(TerminalStyle.muted)
+                Text(OrexinRelease.displayVersion).font(TerminalStyle.mono(10)).foregroundStyle(TerminalStyle.muted)
             }
         }.fixedSize(horizontal: true, vertical: false)
     }

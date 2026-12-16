@@ -1717,3 +1717,6 @@
 "根据进程和会话文件活动判断。交互任务静默 2 分钟后释放保活。" = "Se supervisan procesos y archivos de sesión. Las tareas interactivas permiten el reposo tras 2 minutos de inactividad.";
 "自定义进程或脚本运行期间持续保活。多个名称用逗号分隔。" = "Los procesos y scripts personalizados evitan el reposo hasta finalizar. Separa los nombres con comas.";
 "请输入独立的进程或脚本名称，避免路径和通用解释器。" = "Introduce un nombre de proceso o script único sin ruta ni intérprete genérico.";
+"AI 编程、构建和下载期间，Orexin 可以让 Mac 保持唤醒。选择 AI 模式可自动跟随任务活动，也可以设置合盖运行和结束条件。" = "Orexin mantiene el Mac activo durante la programación con IA, las compilaciones y las descargas. El modo IA detecta la actividad de los agentes. También puedes trabajar con la tapa cerrada y elegir cuándo permitir el reposo.";
+"自定义 AI" = "Personalizar";
+"允许在唤醒模式和 AI 模式保持唤醒时合盖运行。" = "Permite cerrar la tapa mientras el modo Activo o IA mantiene el Mac despierto.";

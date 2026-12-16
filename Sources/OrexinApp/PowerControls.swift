@@ -16,7 +16,7 @@ struct PowerControls: View {
                 Task { await model.setKeepsAwake(enabled) }
             }
             Rectangle().fill(WorkStyle.line.opacity(0.6)).frame(height: 1)
-            control("合盖继续运行", detail: "控制唤醒模式下的合盖行为。", icon: "laptopcomputer", enabled: model.clamshellOptionEnabled) { enabled in
+            control("合盖继续运行", detail: "允许在唤醒模式和 AI 模式保持唤醒时合盖运行。", icon: "laptopcomputer", enabled: model.clamshellOptionEnabled) { enabled in
                 Task { await model.setClamshellOption(enabled) }
             }.disabled(model.helperStatus != .enabled)
             HStack(spacing: 10) {

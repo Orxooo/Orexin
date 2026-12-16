@@ -192,7 +192,7 @@ struct PowerAssertionRows: View {
             TerminalPowerToggle(title: "保持唤醒", detail: "阻止闲置休眠，屏幕仍可自动关闭", icon: "sun.max", code: "KEEP_AWAKE",
                                 isOn: Binding(get: { model.keepsAwake }, set: { value in Task { await model.setKeepsAwake(value) } }), compact: compact)
                 .disabled(controlsDisabled)
-            TerminalPowerToggle(title: "合盖继续运行", detail: "控制唤醒模式下的合盖行为。", icon: "laptopcomputer", code: "CLAMSHELL",
+            TerminalPowerToggle(title: "合盖继续运行", detail: "允许在唤醒模式和 AI 模式保持唤醒时合盖运行。", icon: "laptopcomputer", code: "CLAMSHELL",
                                 isOn: Binding(get: { model.clamshellOptionEnabled }, set: { value in Task { await model.setClamshellOption(value) } }), compact: compact)
                 .disabled(controlsDisabled || model.helperStatus != .enabled)
             ForEach(WorkScreenBehavior.choices(for: model.active ?? .desk)) { behavior in
@@ -327,7 +327,7 @@ struct ModeRack: View {
                             }
                         }
                         Text(ai ? aiDetail : L(mode == .normal ? "释放保活，恢复系统自然休眠。" : "保持系统运行，按需设置屏幕、屏保、未锁定和合盖行为。"))
-                            .font(.system(size: 10)).foregroundStyle(TerminalStyle.muted).lineLimit(2).fixedSize(horizontal: false, vertical: true)
+                            .font(.system(size: 10)).foregroundStyle(TerminalStyle.muted).lineLimit(2, reservesSpace: true).fixedSize(horizontal: false, vertical: true)
                         Text(ai && scanning ? "SCANNING..." : selected ? "CURRENT ACTIVE" : "SELECT MODE").font(TerminalStyle.mono(9)).foregroundStyle(selected ? TerminalStyle.signal : TerminalStyle.muted)
                     }.frame(maxWidth: .infinity, minHeight: 105, alignment: .topLeading).padding(13)
                         .background(selected ? TerminalStyle.surface : TerminalStyle.recess)
@@ -344,7 +344,7 @@ struct ModeRack: View {
                             } label: {
                                 HStack(spacing: 5) {
                                     TerminalIcon(name: "sliders", size: 13)
-                                    Text(L("自定义")).font(.system(size: 11))
+                                    Text(L("自定义 AI")).font(.system(size: 11))
                                 }.foregroundStyle(TerminalStyle.accent).padding(12).padding(.bottom, 7)
                             }.buttonStyle(TerminalPlainButtonStyle()).workKeyboardFocus(radius: 0)
                         }

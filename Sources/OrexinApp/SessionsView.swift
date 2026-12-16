@@ -124,7 +124,7 @@ struct SessionsView: View {
     private var settingsPanel: some View {
         sessionPanel(number: "01", title: "会话设置", subtitle: "TARGET PRESETS", signal: TerminalStyle.accent) {
             VStack(alignment: .leading, spacing: 14) {
-                WorkToggle(title: "合盖继续运行", detail: "控制唤醒模式下的合盖行为。", icon: "laptopcomputer", isOn: Binding(get: { controller.defaultMode == .background }, set: { controller.defaultMode = $0 ? .background : .desk }))
+                WorkToggle(title: "合盖继续运行", detail: "允许在唤醒模式和 AI 模式保持唤醒时合盖运行。", icon: "laptopcomputer", isOn: Binding(get: { controller.defaultMode == .background }, set: { controller.defaultMode = $0 ? .background : .desk }))
                     .padding(12).background(TerminalStyle.recess)
                     .overlay(Rectangle().strokeBorder(TerminalStyle.line.opacity(0.4)))
                     .disabled(configurationLocked)

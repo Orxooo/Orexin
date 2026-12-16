@@ -22,7 +22,7 @@ Orexin 常驻 macOS 菜单栏。除了自动识别 AI 任务，你还可以让 M
 ## 1.2.0 新增 AI 模式
 
 1. 打开「工作模式」，点击 **AI 模式**。Orexin 会列出识别到的程序，并标出正在工作的 Agent。如果已有工作会话，请先结束会话。
-2. 使用自己的工具时，点击卡片右下角的 **自定义**，填写进程名或脚本名，例如 `my-agent, worker.py`，无需填写路径。自定义程序以及识别到的 `codex exec`、`claude -p` 等单次任务会持续保活，直到进程退出。
+2. 使用自己的工具时，点击卡片右下角的 **自定义 AI**，填写进程名或脚本名，例如 `my-agent, worker.py`，无需填写路径。自定义程序以及识别到的 `codex exec`、`claude -p` 等单次任务会持续保活，直到进程退出。
 3. 需要手动控制时，切换到「唤醒模式」。选择「正常模式」可结束 Orexin 的保活。关闭界面后，后台核心仍会继续监测。
 
 **内置支持**　Codex · Claude Code · Gemini CLI · Cursor Agent · Copilot CLI · OpenCode · Aider · Amp

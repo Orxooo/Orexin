@@ -31,12 +31,12 @@
 "A · 金属脆响" = "A · Metallic Click";
 "ACOUSTIC CHIME // 每次超温触发一次" = "ACOUSTIC CHIME // Trigger once each time exceeding the temperature limit.";
 "ACTION // 执行" = "ACTION // Action";
-"ASSERTION // 系统断言" = "ASSERTION // System Assertion";
+"ASSERTION // 系统断言" = "ASSERTION // Sleep prevention";
 "AppleScript 外部总线" = "AppleScript External Bus";
 "B · 机械扣响" = "B · Mechanical Click";
 "C · 电子点音" = "C · Electronic Tick";
 "COND // 条件" = "COND // Condition";
-"CONTROL MATRIX // 策略调控" = "CONTROL MATRIX // Strategic control";
+"CONTROL MATRIX // 策略调控" = "CONTROL MATRIX // Power settings";
 "CPU 使用率高于百分比" = "CPU usage rate is higher than the percentage";
 "CPU 采样 // LOAD" = "CPU sampling // LOAD";
 "CPU 需要两次有效采样；请稍后刷新。" = "The CPU needs two valid samples; please refresh later.";
@@ -46,7 +46,7 @@
 "EMERGENCY RELEASE // 依照所选阈值" = "EMERGENCY RELEASE // According to the selected threshold";
 "FAIL: 不休眠" = "FAIL: Not hibernating";
 "FALLBACK // 收尾" = "FALLBACK // On exit";
-"GitHub 主页" = "GitHub homepage";
+"GitHub 主页" = "View on GitHub";
 "LID // 合盖策略" = "LID // Lid policy";
 "MATCHED · 条件满足" = "MATCHED · Conditions met";
 "Mac 账户密码" = "Mac Account Password";
@@ -64,12 +64,12 @@
 "Orexin 测试通知：通知通道已触发。" = "Orexin Test Notification: Notification channel has been triggered.";
 "PAUSED · 已暂停" = "PAUSED · Has been paused";
 "REG BAY // 规则机架" = "REG BAY // Rule machine rack";
-"SESSION STATUS // 实时会话状态" = "SESSION STATUS // Real-time session status";
+"SESSION STATUS // 实时会话状态" = "SESSION STATUS // Live";
 "STANDBY · 等待条件" = "STANDBY · Waiting conditions";
 "STDIN: 非交互" = "STDIN: Non-interactive";
-"THERMAL // 温度压力" = "THERMAL // Temperature pressure";
+"THERMAL // 温度压力" = "THERMAL // Pressure";
 "UNKNOWN · 待核验" = "UNKNOWN · Pending verification";
-"UPTIME // 系统运行" = "UPTIME // System operation";
+"UPTIME // 系统运行" = "UPTIME // Since boot";
 "USB 设备" = "USB devices";
 "VPN 条件只检测 macOS 网络设置中名称含 Cisco、AnyConnect 或 Secure Client 的服务。客户端没有向系统公开连接状态时显示未知，规则不会匹配。耳机条件读取内置输出标识；USB 或蓝牙耳机请使用指定音频输出规则。" = "The VPN condition only detects services in the macOS network settings that have Cisco, AnyConnect, or Secure Client in the name. If the client does not display unknown connection status when it does not publicly show the connection status to the system, the rules will not match. Headphones condition reads the built-in output identifier; for USB or Bluetooth headphones, please use the specified audio output rules.";
 "VPN 状态 // TUNNEL" = "VPN Status // TUNNEL";
@@ -108,7 +108,7 @@
 "临时锁屏会话已失效。" = "The temporary lock policy lease expired.";
 "主题" = "Topic";
 "主题外观" = "Appearance";
-"了解 Orexin，查看更新与开源主页。" = "Learn about Orexin, check updates and open-source homepage.";
+"了解 Orexin，查看更新与开源主页。" = "Check for updates, explore the source code or report an issue.";
 "二" = "Two";
 "五" = "Five";
 "交给它一条命令，完成后安心休息。" = "Give it an order, and rest peacefully after completing it.";
@@ -204,7 +204,7 @@
 "倒计时" = "Countdown";
 "倒计时期间可以取消。接上电源自动撤销本次休眠；计时结束后恢复正常模式，再向系统请求休眠。" = "It can be canceled during the countdown period. When connected to power, the current sleep will automatically be terminated; after the timer ends, it will revert to normal mode and then request sleep again from the system.";
 "偏好设置" = "Preferences";
-"偏好设置…" = "Preferences settings...";
+"偏好设置…" = "Preferences…";
 "允许 / 阻止屏保" = "Allow / Block lock screen";
 "允许 / 阻止显示器休眠" = "Allow / Block display sleep";
 "允许合盖继续运行" = "Allow the lid to be closed and continue to operate";
@@ -286,12 +286,12 @@
 "合盖时暂停屏保延后" = "Screen saver delay paused while lid is closed";
 "合盖时暂停显示器保活" = "Display wake prevention paused while lid is closed";
 "合盖时暂停鼠标移动" = "Cursor movement paused while lid is closed";
-"合盖服务" = "Lid Service";
+"合盖服务" = "Lid Helper";
 "合盖服务响应超时；已断开连接以恢复休眠。" = "The lid service response timeout; the connection has been disconnected to restore sleep.";
 "合盖服务尚未授权。" = "The lid service is not yet authorized.";
 "合盖服务已安装" = "Lid Service Installed";
 "合盖服务已安装并已授权" = "The lid service has been installed and authorized.";
-"合盖服务已授权" = "The lid service has been authorized";
+"合盖服务已授权" = "Lid helper authorized";
 "合盖服务已授权，可以选择后台工作。" = "Lid service authorized. Background Work is available.";
 "合盖服务已移除。桌面工作仍可使用。" = "The lid service has been removed. Desktop work is still available.";
 "合盖服务等待批准" = "The lid service is waiting for approval.";
@@ -311,7 +311,7 @@
 "启用" = "Enable";
 "启用“防止闲时屏保”时此项暂停。" = "This feature is paused when \"Prevent Idle Screen Lock\" is enabled.";
 "启用「防止闲时屏保」时暂停；不会结束工作。" = "It will pause when \"Prevent Idle Screen Lock\" is enabled; it will not stop work.";
-"启用合盖服务" = "Enable closed-cover service";
+"启用合盖服务" = "Enable Helper";
 "启用合盖服务…" = "Enable closed-lid service...";
 "启用后会开始自动匹配条件。" = "Automatic matching conditions will start to be activated after activation.";
 "启用后，" = "When enabled: ";
@@ -465,7 +465,7 @@
 "已打开通知设置，请选择 Orexin 并允许通知。" = "Notification settings are already turned on, please select Orexin and allow notifications.";
 "已折叠" = "Folded";
 "已挂载指定磁盘" = "The specified disk has been mounted";
-"已授权" = "Authorized";
+"已授权" = "Ready";
 "已接电源" = "Connected to Power";
 "已断开电源" = "Power has been disconnected";
 "已有工作会话时不重复开始；采用所选锁屏策略。" = "Does not restart when there is a work session; uses the selected lock screen strategy.";
@@ -603,7 +603,7 @@
 "控件声音方案" = "Control Sound";
 "控件音量" = "Control Volume";
 "控件音量 // GAIN LEVEL" = "Control volume // GAIN LEVEL";
-"提交问题" = "Submit a question";
+"提交问题" = "Report an Issue";
 "提前 5% 提醒；取消后本次工作模式不重复触发，重新选择工作模式即可恢复保护。" = "A 5% advance reminder; after cancellation, this work mode will not trigger again, and you can restore protection by reselecting the work mode.";
 "提示音音量" = "Notification sound volume";
 "提醒间隔" = "Reminder interval";
@@ -683,7 +683,7 @@
 "未发现已连接的 Cisco VPN" = "Unidentified connected Cisco VPN";
 "未发现设备或应用" = "Unfound devices or applications";
 "未启用" = "Not enabled";
-"未授权" = "Not Authorized";
+"未授权" = "Off";
 "未满足" = "Not satisfied";
 "未知" = "Unknown";
 "未知操作" = "Unknown operation";
@@ -783,7 +783,7 @@
 "温度保护" = "Thermal Protection";
 "温度保护声音警报" = "Temperature protection sound alarm";
 "温度保护已就绪" = "Thermal Protection Ready";
-"温度保护已结束保活" = "Temperature protection has ended its life protection period.";
+"温度保护已结束保活" = "Thermal protection released the sleep hold.";
 "温度保护已结束保活，恢复正常休眠。降温后可重新开启工作。" = "Temperature protection has ended, and the system has resumed normal sleep. It can be restarted to work after the temperature has been lowered.";
 "温度保护已触发" = "Temperature protection has been triggered.";
 "温度保护紧急释放" = "Temperature protection emergency release";
@@ -856,7 +856,7 @@
 "窗口" = "Window";
 "立即休眠" = "Sleep Now";
 "立即关闭显示器，纯后台任务继续运行" = "Sleep the display now; non-GUI background tasks keep running.";
-"立即熄屏" = "Sleep Display Now";
+"立即熄屏" = "Sleep Display";
 "等待" = "Wait";
 "等待 %@ 退出" = "Waiting for %@ to quit";
 "等待 %@（PID %d）结束" = "Waiting for %@ (PID %d) to exit";
@@ -912,7 +912,7 @@
 "结束时间" = "End time";
 "结束时间必须晚于当前时间" = "The end time must be later than the current time.";
 "结束条件" = "End Condition";
-"结束条件 // TERMINATION" = "Termination conditions // TERMINATION";
+"结束条件 // TERMINATION" = "END CONDITION";
 "结束：" = "End:";
 "结束：%@" = "Ends: %@";
 "编译后" = "After compilation";
@@ -946,7 +946,7 @@
 "菜单栏显示结束时间" = "Show End Time in Menu Bar";
 "蓝牙控制器或设备列表不可用。" = "The Bluetooth controller or device list is unavailable.";
 "蓝牙设备" = "Bluetooth devices";
-"要求即时密码保护" = "Require Password Immediately";
+"要求即时密码保护" = "Password Required";
 "要运行的 zsh 命令" = "The zsh command to run";
 "覆盖仅在本规则控制工作模式时生效；系统锁定后亮屏与屏保保活会暂停，密码要求由所选锁屏策略决定。" = "This coverage is only effective when the work mode is controlled by this rule; the screen lock and screen protection will be suspended when the system is locked, and the password requirements will be determined by the selected lock screen strategy.";
 "观察文件增长与稳定" = "Monitor file growth and stability";
@@ -962,7 +962,7 @@
 "设备名称或蓝牙地址" = "Device name or Bluetooth address";
 "设置保持唤醒多久，或在应用退出、下载完成后自动结束。" = "Set how long to keep the screen awake, or automatically end it after the app closes or downloads are completed.";
 "设置定时 // ENGAGE" = "Set timer // ENGAGE";
-"设置结束条件" = "Set End Conditions";
+"设置结束条件" = "Set End Rule";
 "试听" = "Preview";
 "试听 " = "Trial listening";
 "语法检查未通过：\n" = "Grammar check failed:";
@@ -1072,10 +1072,10 @@
 "部分进程无法读取；未发现目标时无法确认进程已经退出。" = "Some processes cannot be read; when the target is not found, it is not possible to confirm that the process has exited.";
 "配置 macOS 菜单栏图标、时间格式与留白。" = "Configure macOS menu bar icons, time format, and spacing.";
 "配置模板" = "Configure Template";
-"释放保活，恢复系统自然休眠。" = "Release sleep inhibitors and restore normal system sleep.";
+"释放保活，恢复系统自然休眠。" = "Let your Mac sleep normally.";
 "重做" = "Redo";
 "重复提示音" = "Repeat notification sound";
-"重新核验" = "Re-verify";
+"重新核验" = "Verify Again";
 "重新检查" = "Recheck";
 "重新读取系统状态并检查温度保护阈值" = "Read the system status again and check the temperature protection threshold.";
 "银白仪器面板，克莱因蓝交互。" = "Silver-white panels with Klein blue controls.";
@@ -1467,7 +1467,7 @@
 "唤醒模式运行中" = "Awake mode is running";
 "开启唤醒模式" = "Start awake mode";
 "开启唤醒模式（备用）" = "Start awake mode (alternate)";
-"保持系统运行，按需设置屏幕、屏保、未锁定和合盖行为。" = "Keep the system running; configure display, screen saver, unlocked access and clamshell options as needed.";
+"保持系统运行，按需设置屏幕、屏保、未锁定和合盖行为。" = "Keep your Mac awake with your preferred settings.";
 "屏幕最暗时恢复原亮度，保留唤醒会话。" = "Restore brightness without ending the awake session.";
 "每次新工作需账户授权；结束后恢复即时密码保护。" = "Authorize each new work session; immediate password protection returns when work ends.";
 "屏幕：%@ · 屏保：%@ · 锁屏：%@ · 合盖：%@" = "Display: %@ · Screen saver: %@ · Lock: %@ · Lid: %@";
@@ -1478,7 +1478,7 @@
 "允许休眠" = "Allow sleep";
 "继续运行" = "Keep running";
 "mode 必须为 awake。" = "mode must be awake.";
-"唤醒选项已生效" = "Awake options are active";
+"唤醒选项已生效" = "Wake settings active";
 "正在核验唤醒选项" = "Verifying awake options";
 "屏保控制尚未通过系统核验。" = "Screen saver control has not passed system verification.";
 
@@ -1497,14 +1497,14 @@
 "其他任务仍要求屏幕保持工作。" = "Other tasks still require an active display.";
 "其他任务仍要求暂停屏保。" = "Other tasks still require screen saver prevention.";
 
-"唤醒配置" = "Wake Configuration";
+"唤醒配置" = "Wake Settings";
 "延长 1 小时" = "Extend 1 hour";
 
 "定位权限已授权，可读取 Wi-Fi 网络名称。" = "Location access granted. Wi-Fi network names are available.";
 "蓝牙权限已授权，可读取已连接设备。" = "Bluetooth access granted. Connected devices are available.";
 
 "设置定时" = "Set timer";
-"合盖服务尚未授权" = "The lid service is not yet authorized";
+"合盖服务尚未授权" = "Lid helper needs approval";
 
 "菜单栏主题" = "Menu bar theme";
 
@@ -1520,17 +1520,17 @@
 
 
 
-"即时保护" = "Immediate protection";
+"即时保护" = "On";
 
 
 
 "工作会话内生效" = "Applies during work sessions";
 
-"锁屏后立即要求密码" = "Password required after locking";
+"锁屏后立即要求密码" = "Immediately after lock";
 
 "使用系统锁屏策略" = "Uses system lock policy";
 
-"系统后台辅助服务" = "System background helper";
+"系统后台辅助服务" = "System service";
 
 "生效中" = "Active";
 
@@ -1634,7 +1634,7 @@
 
 "输入监控" = "Input Monitoring";
 
-"运行中" = "Running";
+"运行中" = "Active";
 
 "重启并升级核心" = "Restart and upgrade core";
 
@@ -1717,3 +1717,6 @@
 "根据进程和会话文件活动判断。交互任务静默 2 分钟后释放保活。" = "Process and session file activity signal work. Interactive agents release their hold after 2 quiet minutes.";
 "自定义进程或脚本运行期间持续保活。多个名称用逗号分隔。" = "Custom processes or scripts keep your Mac awake until they exit. Separate names with commas.";
 "请输入独立的进程或脚本名称，避免路径和通用解释器。" = "Enter a unique process or script name without a path or generic interpreter.";
+"AI 编程、构建和下载期间，Orexin 可以让 Mac 保持唤醒。选择 AI 模式可自动跟随任务活动，也可以设置合盖运行和结束条件。" = "Orexin keeps your Mac awake for AI coding, builds and downloads. AI Mode follows agent activity. You can also work with the lid closed and choose when to let your Mac sleep.";
+"自定义 AI" = "Customize";
+"允许在唤醒模式和 AI 模式保持唤醒时合盖运行。" = "Allow Awake Mode and AI Mode to keep your Mac running with the lid closed.";

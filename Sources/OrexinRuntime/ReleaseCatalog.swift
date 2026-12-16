@@ -6,9 +6,12 @@ package enum OrexinRelease {
     package static let repositoryURL = URL(string: "https://github.com/Orxooo/Orexin")!
     package static let releasesURL = repositoryURL.appendingPathComponent("releases")
     package static let issuesURL = repositoryURL.appendingPathComponent("issues/new")
-    static var version: String { Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "1.1.3" }
+    static var version: String { Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "1.2.0" }
     static var channel: String { Bundle.main.object(forInfoDictionaryKey: "OrexinReleaseChannel") as? String ?? "" }
-    package static var displayVersion: String { "V\(version)" + (channel.isEmpty ? "" : " \(channel)") }
+    package static var displayVersion: String {
+        let build = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String
+        return "V\(version)" + (channel.isEmpty ? "" : " \(channel)" + (build.map { "#" + $0 } ?? ""))
+    }
     static var versionTag: String { "v\(version)" + (channel.isEmpty ? "" : "-\(channel.lowercased().replacingOccurrences(of: " ", with: "."))") }
 }
 
