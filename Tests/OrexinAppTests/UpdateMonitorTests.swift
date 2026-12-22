@@ -6,6 +6,24 @@ import XCTest
     private func release(_ tag: String, preview: Bool = false, repository: String = "Orxooo/Orexin") -> GitHubRelease {
         .init(tagName: tag, htmlURL: "https://github.com/\(repository)/releases/tag/\(tag)", draft: false, prerelease: preview)
     }
+    func testDevSkipsStartupPeriodicAndManualChecksWithoutChangingStablePreferences() async {
+        let defaults = UserDefaults(suiteName: UUID().uuidString)!
+        defaults.set(true, forKey: "orexin.updates.automatic")
+        let notices = ClientNoticeCenter(preferences: defaults)
+        let monitor = UpdateMonitor(notices: notices, preferences: defaults, channel: "Dev", loader: {
+            XCTFail("Dev must not request releases")
+            return []
+        })
+        XCTAssertFalse(monitor.isAvailable)
+        XCTAssertFalse(monitor.automatic)
+        await monitor.check()
+        await monitor.check(now: Date().addingTimeInterval(86400))
+        await monitor.check(manual: true)
+        XCTAssertNil(defaults.object(forKey: "orexin.updates.lastAttempt"))
+        XCTAssertTrue(defaults.bool(forKey: "orexin.updates.automatic"))
+        XCTAssertTrue(notices.entries.isEmpty)
+    }
+
     func testNewVersionAnnouncedOnceAcrossChecksAndRestart() async {
         let defaults = UserDefaults(suiteName: UUID().uuidString)!
         let notices = ClientNoticeCenter(preferences: defaults)

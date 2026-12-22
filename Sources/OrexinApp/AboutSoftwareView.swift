@@ -15,7 +15,7 @@ struct AboutSoftwareView: View {
         VStack(alignment: .leading, spacing: 16) {
             appInformation
             communityInformation
-            updateSection
+            if updates.isAvailable { updateSection }
         }.frame(maxWidth: .infinity, alignment: .leading)
     }
 
@@ -89,8 +89,6 @@ struct AboutSoftwareView: View {
                     Button(L(checking ? "检查中…" : "检查更新")) { Task { await updates.check(manual: true) } }
                         .disabled(checking).workKeyboardFocus(radius: 0)
                 }.padding(.trailing, 12)
-                Text(L("启动后及每 6 小时自动检查更新，也可手动检查。Preview 版本会检查预发布更新。"))
-                    .font(.system(size: 11)).foregroundStyle(TerminalStyle.muted)
                 if !updateMessage.isEmpty {
                     Text(L(updateMessage)).font(.system(size: 11)).foregroundStyle(TerminalStyle.signal)
                         .fixedSize(horizontal: false, vertical: true)

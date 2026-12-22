@@ -4,6 +4,7 @@ import Combine
 import OrexinKit
 
 @MainActor package final class UpdateMonitor: ObservableObject {
+    package let isAvailable: Bool
     @Published package private(set) var checking = false
     @Published package private(set) var message = ""
     @Published package private(set) var releaseURL: URL?
@@ -16,15 +17,17 @@ import OrexinKit
     private let previews: Bool
     private let loader: () async throws -> [GitHubRelease]
     init(notices: ClientNoticeCenter, preferences: UserDefaults = .standard,
-         current: String = OrexinRelease.versionTag, previews: Bool = ReleaseVersion(OrexinRelease.versionTag)?.isPrerelease == true,
+         channel: String = OrexinRelease.channel, current: String = OrexinRelease.versionTag, previews: Bool = ReleaseVersion(OrexinRelease.versionTag)?.isPrerelease == true,
          loader: @escaping () async throws -> [GitHubRelease] = UpdateMonitor.fetch) {
         self.notices = notices; self.preferences = preferences; self.current = current
         self.previews = previews; self.loader = loader
-        automatic = preferences.object(forKey: "orexin.updates.automatic") as? Bool ?? true
+        isAvailable = channel.lowercased() != "dev"
+        guard isAvailable else { _automatic = Published(initialValue: false); return }
+        _automatic = Published(initialValue: preferences.object(forKey: "orexin.updates.automatic") as? Bool ?? true)
         releaseURL = notices.entries.first { $0.kind == .update }?.releaseURL
     }
     package func check(manual: Bool = false, now: Date = Date()) async {
-        guard !checking else { return }
+        guard isAvailable, !checking else { return }
         if !manual {
             guard automatic else { return }
             if let last = preferences.object(forKey: "orexin.updates.lastAttempt") as? Date,

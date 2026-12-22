@@ -85,7 +85,7 @@ private enum PreferencePage: String, CaseIterable {
         switch self { case .power: "sun.max"; case .sessions: "hourglass"; case .triggers: "bolt.badge.clock"; case .automation: "timer"; case .command: "terminal"; case .settings: "slider.horizontal.3"; case .thermal: "thermometer"; case .advanced: "paintbrush.pointed"; case .notices: "bell"; case .history: "clock.arrow.circlepath"; case .about: "info.circle" }
     }
     var code: String {
-        switch self { case .power: "MODES"; case .sessions: "SESS"; case .triggers: "TRIG"; case .automation: "TEAR"; case .command: "TASKS"; case .settings: "CONF"; case .thermal: "TEMP"; case .advanced: "STYLE"; case .notices: "ALERTS"; case .history: "LOGS"; case .about: "ABOUT & UPDATES" }
+        switch self { case .power: "MODES"; case .sessions: "SESS"; case .triggers: "TRIG"; case .automation: "TEAR"; case .command: "TASKS"; case .settings: "CONF"; case .thermal: "TEMP"; case .advanced: "STYLE"; case .notices: "ALERTS"; case .history: "LOGS"; case .about: "ABOUT" }
     }
     var number: String { String(format: "%02d", (Self.allCases.firstIndex(of: self) ?? 0) + 1) }
     var artworkModule: ConsoleArtworkModule {
@@ -108,7 +108,7 @@ private enum PreferencePage: String, CaseIterable {
         case .advanced: "CONSOLE STYLE MATRIX"
         case .notices: "MESSAGES & NOTIFICATIONS"
         case .history: "SYSTEM AUDIT & EVENT LOGS"
-        case .about: "ABOUT & UPDATES"
+        case .about: "ABOUT"
         }
     }
 }

@@ -164,7 +164,7 @@ import OrexinPower
                 let now = Date()
                 if now >= self.nextUpdateCheck {
                     self.nextUpdateCheck = now.addingTimeInterval(60)
-                    await self.model.updates.check()
+                    if self.model.updates.isAvailable { await self.model.updates.check() }
                 }
             }
         }
@@ -183,7 +183,7 @@ import OrexinPower
         }
         Task { await notifier.requestIfNeeded() }
         nextUpdateCheck = Date().addingTimeInterval(60)
-        Task { await model.updates.check() }
+        if model.updates.isAvailable { Task { await model.updates.check() } }
     }
     /// AppKit can restore a panel hidden on deactivation without ordering it in.
     private func restoreHostedContent() {
