@@ -5,26 +5,26 @@ import OrexinKit
 
 extension AppModel {
     func recoverPlans(from url: URL) throws {
-        planHistoryURL = url
+        planHistoryURL = url; savedPlanRuns = nil
         guard FileManager.default.fileExists(atPath: url.path) else { return }
         planRuns = try ControlCoding.decode([PlanRun].self, from: Data(contentsOf: url))
         for i in planRuns.indices { planRuns[i].recover(now: Date()) }
         try savePlans()
     }
     func savePlans() throws {
-        guard let url = planHistoryURL else { return }
+        // Copy-on-write keeps the last successful save cheap to compare before encoding.
+        guard let url = planHistoryURL, savedPlanRuns != planRuns else { return }
         let terminal = planRuns.filter { $0.state.terminal }.map(\.id)
         if terminal.count > 30 {
-            let kept = Set(terminal.suffix(30))
-            planRuns.removeAll { $0.state.terminal && !kept.contains($0.id) }
+            // A long-running plan can finish after 30 newer ones. Keep it through handle release.
+            let expired = Set(terminal.filter { planHandles[$0] == nil }.prefix(terminal.count - 30))
+            planRuns.removeAll { expired.contains($0.id) }
         }
         let data = try ControlCoding.encode(planRuns)
-        // advancePlans() runs on every service tick; an unchanged document is already on disk.
-        guard data != savedPlanPayload else { return }
         try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true, attributes: [.posixPermissions: 0o700])
         try data.write(to: url, options: .atomic)
         try FileManager.default.setAttributes([.posixPermissions: 0o600], ofItemAtPath: url.path)
-        savedPlanPayload = data
+        savedPlanRuns = planRuns
     }
     @discardableResult func startPlan(_ plan: ExecutionPlan, id: UUID = UUID(), requestSpec: WorkRequestSpec? = nil) async throws -> PlanRun {
         _ = try plan.validated()
@@ -61,24 +61,30 @@ extension AppModel {
         await advancePlans()
     }
     func cancelPendingPlans() {
-        for i in planRuns.indices { planRuns[i].cancel(now: Date()) }
+        for i in planRuns.indices where planRuns[i].state == .running { planRuns[i].cancel(now: Date()) }
         do { try savePlans() } catch { requestServiceMessage = "Plan history could not be saved: " + error.localizedDescription }
     }
     func advancePlans() async {
         guard !planAdvanceRunning, !busy, !requestReconcileRunning else { return }
+        // Handles remain until terminal cleanup. A failed save must retry even after cleanup.
+        guard !planHandles.isEmpty || (planHistoryURL != nil && savedPlanRuns != planRuns) else { return }
         planAdvanceRunning = true
         defer { planAdvanceRunning = false }
         var launches: [(UUID, PlanTask)] = []
-        for i in planRuns.indices where !planRuns[i].state.terminal {
-            if let request = workRequests.active.first(where: { $0.id == planRuns[i].id }), requestSatisfied(request.spec) {
-                // Protection still verified; dependencies may advance.
-            } else { planRuns[i].cancel(now: Date()) }
-            let ready = planRuns[i].schedule(now: Date())
-            for id in ready { if let task = planRuns[i].plan.tasks.first(where: { $0.id == id }) { launches.append((planRuns[i].id, task)) } }
+        let activeRequests = workRequests.active
+        for i in planRuns.indices where planRuns[i].state == .running {
+            var run = planRuns[i]
+            guard let request = activeRequests.first(where: { $0.id == run.id }), requestSatisfied(request.spec) else {
+                planRuns[i].cancel(now: Date())
+                continue
+            }
+            let ready = run.schedule(now: Date())
+            if run != planRuns[i] { planRuns[i] = run }
+            for id in ready { if let task = run.plan.tasks.first(where: { $0.id == id }) { launches.append((run.id, task)) } }
         }
         do { try savePlans() }
         catch {
-            for i in planRuns.indices { planRuns[i].cancel(now: Date()) }
+            for i in planRuns.indices where planRuns[i].state == .running { planRuns[i].cancel(now: Date()) }
             for (id, task) in launches {
                 if let i = planRuns.firstIndex(where: { $0.id == id }) { planRuns[i].finish(task.id, exitCode: 125, detail: "History write failed; command not started", now: Date()) }
             }
@@ -89,7 +95,8 @@ extension AppModel {
             runningCommandIDs.insert(id)
             Task { await self.executePlanTask(task, runID: id) }
         }
-        jobRunning = !runningCommandIDs.isEmpty
+        let hasRunningCommands = !runningCommandIDs.isEmpty
+        if jobRunning != hasRunningCommands { jobRunning = hasRunningCommands }
         for run in planRuns where run.state.terminal {
             guard let handle = planHandles.removeValue(forKey: run.id) else { continue }
             if run.state == .succeeded || run.state == .failed { try? await completeWork(handle, exitCode: run.state == .succeeded ? 0 : 1) }
@@ -116,7 +123,11 @@ extension AppModel {
         guard let i = planRuns.firstIndex(where: { $0.id == runID }) else { return }
         planRuns[i].finish(taskID, exitCode: code, detail: detail, now: Date())
         if !planRuns[i].tasks.contains(where: { $0.state == .running }) { runningCommandIDs.remove(runID) }
-        do { try savePlans() } catch { planRuns[i].cancel(now: Date()); requestServiceMessage = error.localizedDescription }
+        do { try savePlans() } catch {
+            // Retention may have shifted the indices before the write failed.
+            if let index = planRuns.firstIndex(where: { $0.id == runID }) { planRuns[index].cancel(now: Date()) }
+            requestServiceMessage = error.localizedDescription
+        }
         await advancePlans()
     }
     package func planLogURL(runID: UUID, taskID: String) -> URL {
