@@ -90,7 +90,7 @@ extension AppModel {
         defer { featureTickRunning = false }
         if !thermalAlreadyChecked, await protectFromThermalPressure() { return }
         await applyWorkScreenPolicy(now: date)
-        await idlePolicy.tick()
+        await idlePolicy.tick(consoleUnlocked: display.consoleUnlocked)
         guard !busy, pending == nil, date.timeIntervalSince(lastFeatureSample) >= 5 else { return }
         lastFeatureSample = date
         await sampleAI(now: date)
@@ -153,7 +153,7 @@ extension AppModel {
         } else { triggerSummary = matching.isEmpty ? triggers.status : "手动操作优先；等待规则条件解除" }
         let normalRevision = generation
         if active == .normal, !busy, pending == nil, !jobRunning,
-           await workScreen.normalSleepIsDue(state: DisplayState.read(), onBattery: reading?.onBattery == true, now: date),
+           await workScreen.normalSleepIsDue(state: display, onBattery: reading?.onBattery == true, now: date),
            generation == normalRevision, active == .normal, !busy, pending == nil {
             record("正常模式闲置时间已到，请求休眠与锁定。")
             await choose(.normal, sleep: true, automatic: true)

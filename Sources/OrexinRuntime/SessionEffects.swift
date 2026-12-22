@@ -16,6 +16,8 @@ package struct SessionEffectChoices: Equatable {
     var mouseIdleThresholdSeconds: Double = 60
     var mouseStopAfterIdleSeconds: Double? = nil
     var diskAccessIntervalSeconds: Double = 60
+    // Supplied only for the current policy pass. Standalone calls probe the session directly.
+    var display: DisplayState?
 }
 
 package enum SessionEffectTiming {
@@ -80,8 +82,8 @@ package struct SessionEffectReport: Equatable, Codable {
     package func update(working: Bool, choices: SessionEffectChoices, directories: [URL], now: Date) -> SessionEffectReport {
         guard working else { release(); return SessionEffectReport() }
         var report = SessionEffectReport()
-        let unlocked = !forcedLocked && unlockedProvider()
-        let lidClosed = lidClosedProvider() && !choices.preventDisplaySleep
+        let unlocked = !forcedLocked && (choices.display?.consoleUnlocked ?? unlockedProvider())
+        let lidClosed = !choices.preventDisplaySleep && (choices.display.map { $0.lidClosed == true } ?? lidClosedProvider())
         if !unlocked || lidClosed { releaseInteractiveEffects() }
         if choices.preventDisplaySleep && unlocked && !lidClosed {
             report.displayAssertionActive = acquireDisplay()
@@ -107,13 +109,14 @@ package struct SessionEffectReport: Equatable, Codable {
             report.screenSaverAssertionActive = (properties[kIOPMAssertionLevelKey] as? NSNumber)?.uint32Value == UInt32(kIOPMAssertionLevelOn)
         }
         if choices.moveCursor {
+            lazy var idle = self.idleSecondsProvider()
             if lidClosed { report.cursor = "合盖时暂停鼠标移动" }
             else if !unlocked { report.cursor = "已锁定或状态未知，鼠标移动已暂停" }
             else if screenSaverActiveProvider() != false { report.cursor = "屏保正在运行或状态未知，鼠标移动已暂停" }
             else if !accessibilityProvider() { report.cursor = "需要在系统设置中授予辅助功能权限" }
-            else if let stopAfter = choices.mouseStopAfterIdleSeconds, !Self.idleBelowStop(idleSecondsProvider(), stopAfter: stopAfter) {
+            else if let stopAfter = choices.mouseStopAfterIdleSeconds, !Self.idleBelowStop(idle, stopAfter: stopAfter) {
                 report.cursor = "达到停止移动的闲置时长，鼠标移动已暂停"
-            } else if choices.mouseOnlyWhenIdle && !SessionEffectTiming.idleEnough(idleSecondsProvider(), interval: choices.mouseIdleThresholdSeconds) {
+            } else if choices.mouseOnlyWhenIdle && !SessionEffectTiming.idleEnough(idle, interval: choices.mouseIdleThresholdSeconds) {
                 report.cursor = "等待连续闲置达到所设起始时长"
             } else if SessionEffectTiming.due(last: lastCursorPulse, now: now, interval: choices.mouseMovementIntervalSeconds) {
                 // Recheck the console session directly before the effect, including injected tests.
@@ -204,11 +207,7 @@ package struct SessionEffectReport: Equatable, Codable {
         return snapshot.isComplete ? false : nil
     }
     nonisolated static func isUnlocked() -> Bool {
-        guard let session = CGSessionCopyCurrentDictionary() as? [String: Any],
-              session[kCGSessionOnConsoleKey as String] as? Bool == true,
-              session[kCGSessionLoginDoneKey as String] as? Bool == true else { return false }
-        // macOS omits this flag for a normal unlocked console session.
-        return session["CGSSessionScreenIsLocked"] as? Bool != true
+        DisplayState.isConsoleUnlocked(CGSessionCopyCurrentDictionary() as? [String: Any])
     }
     @discardableResult static func requestAccessibility() -> Bool {
         // Invoked only by the user pressing the permission button, never by tick/start/tests.

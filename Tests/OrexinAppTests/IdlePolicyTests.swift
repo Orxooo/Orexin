@@ -7,6 +7,22 @@ import XCTest
 
 @MainActor final class IdlePolicyTests: XCTestCase {
     private func controller() -> IdlePolicyController { IdlePolicyController(preferences: UserDefaults(suiteName: "IdleTests." + UUID().uuidString)!) }
+    func testDisabledActionsSkipIdleProbesAndEnabledActionsRecheckAfterPreflight() async {
+        let c = controller()
+        var reads = 0, checks = 0
+        c.workingProvider = { true }
+        c.unlockedProvider = { checks += 1; return false }
+        c.idleProvider = { reads += 1; return 120 }
+        c.lockAction = { XCTFail("Console locked during preflight") }
+        await c.tick()
+        XCTAssertEqual(reads, 0)
+        XCTAssertEqual(checks, 0)
+        c.lockEnabled = true; c.lockMinutes = 1
+        await c.tick(consoleUnlocked: true)
+        XCTAssertEqual(reads, 1)
+        XCTAssertEqual(checks, 1)
+    }
+
     func testLockOnlyFiresWithVerifiedWorkAndUnlockedStateAndRearmsOnActivity() async {
         let c = controller(); var working = false, unlocked = true, idle = 120.0, locks = 0
         c.lockEnabled = true; c.lockMinutes = 1

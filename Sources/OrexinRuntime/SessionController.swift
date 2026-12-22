@@ -335,7 +335,7 @@ package struct SessionBehaviorOverride: Equatable, Codable {
         downloadStamp = nil; downloadStableSince = nil; downloadObservedProgress = false; downloadObservedURL = nil; downloadFinalBaseline = nil
     }
 
-    func tick(now: Date) async {
+    func tick(now: Date, readDisplay: (() -> DisplayState)? = nil) async {
         guard remoteStart == nil else { return }
         guard !stopped else { effects.release(); return }
         guard workingProvider?() == true || workVerificationPending?() == true else {
@@ -351,7 +351,7 @@ package struct SessionBehaviorOverride: Equatable, Codable {
             return
         }
         guard isActive, let plan else {
-            updateEffectReport(now: now)
+            updateEffectReport(now: now, display: readDisplay?())
             return
         }
         var finished = false
@@ -382,7 +382,7 @@ package struct SessionBehaviorOverride: Equatable, Codable {
             return
         }
         // Effects never substitute for the coordinator's verified system-sleep/lock contract.
-        updateEffectReport(now: now)
+        updateEffectReport(now: now, display: readDisplay?())
     }
 
     private func sessionStatus(now: Date) -> String {
@@ -512,10 +512,12 @@ package struct SessionBehaviorOverride: Equatable, Codable {
         if moveCursor { report.cursor = "等待进入工作模式" }
         return report
     }
-    private func updateEffectReport(now: Date) {
+    private func updateEffectReport(now: Date, display: DisplayState?) {
         let working = workingProvider?() == true
         guard working else { effects.release(); effectReport = inactiveEffectReport(); return }
-        var report = effects.update(working: true, choices: choices, directories: driveDirectories, now: now)
+        var selected = choices
+        selected.display = display
+        var report = effects.update(working: true, choices: selected, directories: driveDirectories, now: now)
         if moveCursor, screenPolicyPreventsSleep == false {
             report.cursor = "当前屏幕策略允许熄屏，鼠标移动已暂停"
         }

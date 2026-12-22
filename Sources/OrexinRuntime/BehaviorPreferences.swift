@@ -110,9 +110,7 @@ extension AppModel {
         await sessions.start()
     }
     func tickBehavior(now: Date) {
-        var ids = [CGDirectDisplayID](repeating: 0, count: 16), count: UInt32 = 0
-        let hasExternal = CGGetOnlineDisplayList(16, &ids, &count) == .success && ids.prefix(Int(count)).contains { CGDisplayIsBuiltin($0) == 0 }
-        let docked = battery?.onBattery == false && hasExternal
+        let docked = battery?.onBattery == false && display.externalDisplayWhileClosed
         for action in behavior.sample(working: verifiedWork, closed: runsWithLidClosed && display.lidClosed == true, docked: docked, now: now) {
             switch action {
             case .reminder: record("工作会话仍在运行：" + headline, notify: true)
