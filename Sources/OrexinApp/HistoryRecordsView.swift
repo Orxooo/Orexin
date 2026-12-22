@@ -21,10 +21,10 @@ struct HistoryRecordsView: View {
     init(model: AppModel, availableWidth: CGFloat) {
         self.model = model; self.availableWidth = availableWidth
         _presentation = StateObject(wrappedValue: RecordPresentation(history: model.history,
-            url: model.historyStore.url, twentyFourHour: model.appearance.twentyFourHour))
+            store: model.historyStore, twentyFourHour: model.appearance.twentyFourHour))
     }
 
-    private enum Category: String, CaseIterable {
+    enum Category: String, CaseIterable, Sendable {
         case all = "全部", request = "工作请求", rule = "自动规则", mode = "模式切换", screen = "显示器 / 电源", helper = "守护进程", alert = "异常告警"
         var token: String {
             switch self { case .all: "EVENT"; case .request: "REQUESTS"; case .rule: "RULES"; case .mode: "MODES"; case .screen: "HARDWARE"; case .helper: "DAEMON"; case .alert: "ALERTS" }
@@ -33,59 +33,111 @@ struct HistoryRecordsView: View {
             switch self { case .all, .request: TerminalStyle.accent; case .mode, .rule: TerminalStyle.secondary; case .screen: TerminalStyle.accent; case .helper: TerminalStyle.signal; case .alert: TerminalStyle.warning }
         }
     }
-    private struct StateTag {
-        let title: String
-        let color: Color
+    enum StateTag: String, Sendable {
+        case warning = "WARNING", cancelled = "CANCELLED", waiting = "WAITING", verified = "VERIFIED", recorded = "RECORDED"
+        var color: Color {
+            switch self {
+            case .warning: TerminalStyle.warning
+            case .waiting: TerminalStyle.amber
+            case .verified: TerminalStyle.signal
+            case .cancelled, .recorded: TerminalStyle.muted
+            }
+        }
     }
-    private struct PresentedEntry: Identifiable {
+    struct PresentedEntry: Identifiable, Sendable, Equatable {
         let entry: HistoryEntry
         let category: Category
         let state: StateTag
         let descriptor: String
         let subsystem: String
+        let localizedText: String
         let searchable: String
         let time: String
         let date: String
         var id: UUID { entry.id }
     }
+    /// One cache per formatting context. Never keep rows beyond the retained history.
+    actor EntryBuilder {
+        private var cache: [UUID: PresentedEntry] = [:]
+        private let timeFormatter = DateFormatter()
+        private let dateFormat: Date.FormatStyle
+        init(twentyFourHour: Bool) {
+            let locale = AppLanguage.selected.locale
+            timeFormatter.locale = locale
+            timeFormatter.timeZone = .current
+            timeFormatter.dateFormat = twentyFourHour ? "HH:mm:ss" : "h:mm:ss a"
+            dateFormat = .dateTime.locale(locale).year().month(.abbreviated).day()
+        }
+
+        func prepare(_ history: [HistoryEntry]) -> [PresentedEntry] {
+            var rows: [PresentedEntry] = []
+            rows.reserveCapacity(history.count)
+            for entry in history {
+                if Task.isCancelled { return [] }
+                if let previous = cache[entry.id], previous.entry == entry {
+                    rows.append(previous)
+                    continue
+                }
+                let inferred = HistoryRecordsView.category(entry.text)
+                let category = HistoryRecordsView.category(entry, inferred: inferred)
+                let state = HistoryRecordsView.stateTag(entry.text, inferred: inferred)
+                let descriptor = HistoryRecordsView.descriptor(entry, inferred: inferred)
+                let subsystem = HistoryRecordsView.subsystem(entry, inferred: inferred)
+                let localized = L(entry.text)
+                let searchable = [entry.text, localized, L(category.rawValue), category.token, state.rawValue,
+                                  descriptor, subsystem, entry.id.uuidString, entry.context?.searchable ?? ""].joined(separator: " ")
+                rows.append(PresentedEntry(entry: entry, category: category, state: state, descriptor: descriptor,
+                    subsystem: subsystem, localizedText: localized, searchable: searchable,
+                    time: timeFormatter.string(from: entry.date), date: entry.date.formatted(dateFormat)))
+            }
+            cache = Dictionary(rows.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+            return rows
+        }
+
+        func metadata(for store: HistoryStore) -> (size: String, modified: String) {
+            guard let url = store.url else { return ("仅内存", "未配置本机文件") }
+            store.flush()
+            guard let attributes = try? FileManager.default.attributesOfItem(atPath: url.path) else {
+                return FileManager.default.fileExists(atPath: url.path) ? ("暂无法读取", "暂无法读取") : ("尚未写入", "尚未写入文件")
+            }
+            let size = attributes[.size] as? NSNumber
+            let modified = attributes[.modificationDate] as? Date
+            return (size.map { ByteCountFormatter.string(fromByteCount: $0.int64Value, countStyle: .file) } ?? "未知",
+                    modified.map { $0.formatted(date: .abbreviated, time: .standard) } ?? "未知")
+        }
+    }
+
     @MainActor private final class RecordPresentation: ObservableObject {
         @Published private(set) var entries: [PresentedEntry] = []
         @Published private(set) var metadata: (size: String, modified: String) = ("", "")
         private var history: [HistoryEntry]
         private var presented: [PresentedEntry] = []
-        private let url: URL?
-        private let timeFormatter = DateFormatter()
+        private let store: HistoryStore
+        private var builder: EntryBuilder
+        private var preparation: Task<Void, Never>?
         private var twentyFourHour: Bool
         private var query = ""
         private var filter = Category.all
-        private var fileSize: NSNumber?
-        private var fileModified: Date?
-        private var storageFallback = (size: "未知", modified: "未知")
 
-        init(history: [HistoryEntry], url: URL?, twentyFourHour: Bool) {
-            self.history = history; self.url = url; self.twentyFourHour = twentyFourHour
-            configureFormatter()
+        init(history: [HistoryEntry], store: HistoryStore, twentyFourHour: Bool) {
+            self.history = history; self.store = store; self.twentyFourHour = twentyFourHour
+            builder = EntryBuilder(twentyFourHour: twentyFourHour)
             rebuildEntries()
-            refreshStorageMetadata()
         }
+        deinit { preparation?.cancel() }
         func update(history updated: [HistoryEntry]) {
-            guard history.count != updated.count || !zip(history, updated).allSatisfy({ pair in
-                pair.0.id == pair.1.id && pair.0.date == pair.1.date && pair.0.text == pair.1.text && pair.0.context == pair.1.context
-            }) else { return }
+            guard history != updated else { return }
             history = updated
             rebuildEntries()
-            refreshStorageMetadata()
         }
         func update(twentyFourHour updated: Bool) {
             guard twentyFourHour != updated else { return }
             twentyFourHour = updated
-            configureFormatter()
-            rebuildEntries()
+            updateFormatting()
         }
         func updateFormatting() {
-            configureFormatter()
+            builder = EntryBuilder(twentyFourHour: twentyFourHour)
             rebuildEntries()
-            formatStorageMetadata()
         }
         func refilter(search: String, category: Category) {
             query = search.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -94,55 +146,30 @@ struct HistoryRecordsView: View {
                 (filter == .all || $0.category == filter) && (query.isEmpty || $0.searchable.localizedCaseInsensitiveContains(query))
             }
         }
-        private func configureFormatter() {
-            timeFormatter.locale = AppLanguage.selected.locale
-            timeFormatter.timeZone = .current
-            timeFormatter.dateFormat = twentyFourHour ? "HH:mm:ss" : "h:mm:ss a"
-        }
         private func rebuildEntries() {
-            presented = history.map { entry in
-                let category = HistoryRecordsView.category(entry)
-                let state = HistoryRecordsView.stateTag(entry.text)
-                let descriptor = HistoryRecordsView.descriptor(entry)
-                let subsystem = HistoryRecordsView.subsystem(entry)
-                let searchable = entry.text + " " + L(entry.text) + " " + L(category.rawValue) + " " + category.token + " " + state.title + " " + descriptor + " " + subsystem + " " + entry.id.uuidString + " " + (entry.context?.searchable ?? "")
-                return PresentedEntry(entry: entry, category: category, state: state, descriptor: descriptor,
-                    subsystem: subsystem, searchable: searchable, time: timeFormatter.string(from: entry.date),
-                    date: entry.date.formatted(.dateTime.locale(AppLanguage.selected.locale).year().month(.abbreviated).day()))
+            preparation?.cancel()
+            preparation = Task { [weak self, builder, history, store] in
+                let rows = await builder.prepare(history)
+                guard !Task.isCancelled else { return }
+                let info = await builder.metadata(for: store)
+                guard let self, !Task.isCancelled else { return }
+                presented = rows
+                refilter(search: query, category: filter)
+                if metadata != info { metadata = info }
             }
-            refilter(search: query, category: filter)
-        }
-        private func refreshStorageMetadata() {
-            fileSize = nil; fileModified = nil
-            guard let url else {
-                storageFallback = ("仅内存", "未配置本机文件")
-                formatStorageMetadata(); return
-            }
-            guard let attributes = try? FileManager.default.attributesOfItem(atPath: url.path) else {
-                storageFallback = FileManager.default.fileExists(atPath: url.path) ? ("暂无法读取", "暂无法读取") : ("尚未写入", "尚未写入文件")
-                formatStorageMetadata(); return
-            }
-            storageFallback = ("未知", "未知")
-            fileSize = attributes[.size] as? NSNumber
-            fileModified = attributes[.modificationDate] as? Date
-            formatStorageMetadata()
-        }
-        private func formatStorageMetadata() {
-            metadata = (fileSize.map { ByteCountFormatter.string(fromByteCount: $0.int64Value, countStyle: .file) } ?? storageFallback.size,
-                fileModified.map { $0.formatted(date: .abbreviated, time: .standard) } ?? storageFallback.modified)
         }
     }
-    private static func category(_ entry: HistoryEntry) -> Category {
-        if category(entry.text) == .alert { return .alert }
+    nonisolated private static func category(_ entry: HistoryEntry, inferred: Category) -> Category {
+        if inferred == .alert { return .alert }
         switch entry.context?.kind {
         case .request: return .request
         case .rule: return .rule
         case .mode: return .mode
         case .sleepWake, .display, .lid, .powerSource, .powerAssertion, .protection: return .screen
-        default: return category(entry.text)
+        default: return inferred
         }
     }
-    private static func category(_ text: String) -> Category {
+    nonisolated private static func category(_ text: String) -> Category {
         if ["失败", "温度保护触发", "温度保护已结束保活", "低于", "未确认", "无法", "错误", "异常"].contains(where: text.contains) { return .alert }
         if text.contains("工作请求") || text.contains("命令任务") { return .request }
         if text.contains("自动触发") || text.contains("自动规则") { return .rule }
@@ -151,14 +178,24 @@ struct HistoryRecordsView: View {
         if ["模式", "切换", "会话", "定时"].contains(where: text.contains) { return .mode }
         return .all
     }
-    private static func stateTag(_ text: String) -> StateTag {
-        if Self.category(text) == .alert { return StateTag(title: "WARNING", color: TerminalStyle.warning) }
-        if text.contains("已取消") { return StateTag(title: "CANCELLED", color: TerminalStyle.muted) }
-        if ["等待", "正在", "倒计时"].contains(where: text.contains) { return StateTag(title: "WAITING", color: TerminalStyle.amber) }
-        if text.contains("已核验") { return StateTag(title: "VERIFIED", color: TerminalStyle.signal) }
-        return StateTag(title: "RECORDED", color: TerminalStyle.muted)
+    nonisolated private static func stateTag(_ text: String, inferred: Category) -> StateTag {
+        if inferred == .alert { return .warning }
+        if text.contains("已取消") { return .cancelled }
+        if ["等待", "正在", "倒计时"].contains(where: text.contains) { return .waiting }
+        if text.contains("已核验") { return .verified }
+        return .recorded
     }
-    private static func descriptor(_ text: String) -> String {
+    nonisolated private static func descriptor(_ entry: HistoryEntry, inferred: Category) -> String {
+        switch entry.context?.kind {
+        case .request: return "REQUEST_EVENT"
+        case .rule: return "RULE_EVENT"
+        case .sleepWake: return "SYSTEM_SLEEP_WAKE"
+        case .lid: return "LID_EVENT"
+        case .powerAssertion: return "POWER_ASSERTIONS"
+        case .powerSource: return "POWER_SOURCE"
+        default: break
+        }
+        let text = entry.text
         if text.contains("温度") { return "THERMAL_GUARD" }
         if text.contains("电量") { return "BATTERY_EVENT" }
         if text.contains("命令") { return "COMMAND_TASK" }
@@ -169,7 +206,7 @@ struct HistoryRecordsView: View {
         if text.contains("自动切换") || text.contains("自动触发") { return "AUTO_SWITCH" }
         if text.contains("切换") { return "MODE_SWITCH" }
         if text.contains("会话") { return "SESSION_EVENT" }
-        switch Self.category(text) {
+        switch inferred {
         case .request: return "REQUEST_EVENT"
         case .rule: return "RULE_EVENT"
         case .helper: return "DAEMON_EVENT"
@@ -179,22 +216,19 @@ struct HistoryRecordsView: View {
         case .all: return "APP_EVENT"
         }
     }
-    private static func descriptor(_ entry: HistoryEntry) -> String {
+    nonisolated private static func subsystem(_ entry: HistoryEntry, inferred: Category) -> String {
         switch entry.context?.kind {
-        case .request: return "REQUEST_EVENT"
-        case .rule: return "RULE_EVENT"
-        case .sleepWake: return "SYSTEM_SLEEP_WAKE"
-        case .lid: return "LID_EVENT"
-        case .powerAssertion: return "POWER_ASSERTIONS"
-        case .powerSource: return "POWER_SOURCE"
-        default: return descriptor(entry.text)
+        case .request: return "WORK_REQUESTS"
+        case .rule: return "AUTO_RULES"
+        case .powerAssertion: return "POWER_OBSERVER"
+        case .sleepWake, .display, .lid, .powerSource: return "SYSTEM_POWER"
+        default: break
         }
-    }
-    private static func subsystem(_ text: String) -> String {
+        let text = entry.text
         if text.contains("命令") { return "COMMAND_RUNNER" }
         if text.contains("温度") { return "THERMAL_GUARD" }
         if text.contains("电量") { return "POWER_DEFENSE" }
-        switch Self.category(text) {
+        switch inferred {
         case .request: return "WORK_REQUESTS"
         case .rule: return "AUTO_RULES"
         case .mode: return "MODE_CONTROL"
@@ -202,15 +236,6 @@ struct HistoryRecordsView: View {
         case .helper: return "DAEMON_SERVICE"
         case .alert: return "SAFETY_ALERT"
         case .all: return "APP_EVENT"
-        }
-    }
-    private static func subsystem(_ entry: HistoryEntry) -> String {
-        switch entry.context?.kind {
-        case .request: return "WORK_REQUESTS"
-        case .rule: return "AUTO_RULES"
-        case .powerAssertion: return "POWER_OBSERVER"
-        case .sleepWake, .display, .lid, .powerSource: return "SYSTEM_POWER"
-        default: return subsystem(entry.text)
         }
     }
     private var timestampWidth: CGFloat { min(130, max(94, (availableWidth - 62) * 0.15)) }
@@ -354,7 +379,7 @@ struct HistoryRecordsView: View {
                 .background(WorkStyle.surface)
             Rectangle().fill(WorkStyle.line).frame(height: 1)
             tableHeader
-            if presentation.entries.isEmpty {
+            if presentation.entries.isEmpty && !presentation.metadata.size.isEmpty {
                 Text(L(model.history.isEmpty ? "还没有运行记录；切换模式后会显示在这里。" : "没有匹配的运行记录。"))
                     .font(WorkType.body).foregroundStyle(WorkStyle.muted)
                     .frame(maxWidth: .infinity, alignment: .leading).padding(30)
@@ -411,7 +436,7 @@ struct HistoryRecordsView: View {
             }.frame(width: descriptorWidth, alignment: .leading)
                 .accessibilityLabel(LF("根据记录内容分类的事件：%@", row.descriptor))
             VStack(alignment: .leading, spacing: 7) {
-                Text(L(entry.text)).font(.system(size: 12)).textSelection(.enabled)
+                Text(row.localizedText).font(.system(size: 12)).textSelection(.enabled)
                     .fixedSize(horizontal: false, vertical: true)
                 if let context = entry.context {
                     contextLabels(context)
@@ -422,9 +447,9 @@ struct HistoryRecordsView: View {
                     .padding(.horizontal, 6).padding(.vertical, 3).background(TerminalStyle.silver, in: PanelShape())
                     .overlay(alignment: .leading) { if !TerminalStyle.isGlass { Rectangle().fill(category.color).frame(width: 2) } }
                     .lineLimit(1).minimumScaleFactor(0.65)
-                Text(state.title).font(TerminalStyle.mono(8)).foregroundStyle(state.color)
+                Text(state.rawValue).font(TerminalStyle.mono(8)).foregroundStyle(state.color)
             }.frame(width: subsystemWidth, alignment: .trailing)
-                .accessibilityLabel(LF("根据记录内容分类的状态：%@", state.title))
+                .accessibilityLabel(LF("根据记录内容分类的状态：%@", state.rawValue))
         }.padding(.horizontal, 16).padding(.vertical, 16)
     }
 
