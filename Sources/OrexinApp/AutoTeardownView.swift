@@ -55,7 +55,9 @@ struct AutoTeardownView: View {
                 } else if !canSchedule {
                     WorkNote(text: "先在工作模式页开启保持唤醒，再设置恢复时间。")
                 }
-                if canSchedule && date <= model.now { WorkNote(text: "所选时间已过去，请重新选择时长或钟点。") }
+                ClockReadout(clock: model.clock) {
+                    if canSchedule && date <= model.now { WorkNote(text: "所选时间已过去，请重新选择时长或钟点。") }
+                }
             }
             batteryPanel
         }
@@ -102,9 +104,11 @@ struct AutoTeardownView: View {
         }.fixedSize(horizontal: true, vertical: false)
     }
     private var scheduleButton: some View {
-        Button { model.scheduleRestore(at: date) } label: { TerminalLabel("设置定时", systemImage: "arrow.right") }
-            .buttonStyle(TerminalButtonStyle(prominent: true)).workKeyboardFocus(radius: 0)
-            .disabled(!canSchedule || date <= model.now)
+        ClockReadout(clock: model.clock) {
+            Button { model.scheduleRestore(at: date) } label: { TerminalLabel("设置定时", systemImage: "arrow.right") }
+                .buttonStyle(TerminalButtonStyle(prominent: true)).workKeyboardFocus(radius: 0)
+                .disabled(!canSchedule || date <= model.now)
+        }
     }
 
     private var batteryPanel: some View {
@@ -161,7 +165,9 @@ struct AutoTeardownView: View {
                         .font(.system(size: 12, weight: .semibold))
                         .foregroundStyle(model.thermalProtectionRequired ? TerminalStyle.warning : TerminalStyle.signal)
                 }.padding(10).frame(maxWidth: .infinity, alignment: .leading).background(TerminalStyle.recess, in: PanelShape())
-                if let countdown = model.countdownText { Text(countdown).font(TerminalStyle.mono(12)).foregroundStyle(TerminalStyle.accent) }
+                ClockReadout(clock: model.clock) {
+                    if let countdown = model.countdownText { Text(countdown).font(TerminalStyle.mono(12)).foregroundStyle(TerminalStyle.accent) }
+                }
                 HStack(spacing: 8) {
                     TerminalSignal(color: model.verifiedWork ? TerminalStyle.signal : TerminalStyle.line)
                     Text(TerminalStyle.isEnglishGlass ? (model.verifiedWork ? "Active" : "Standby") : (model.verifiedWork ? "WORK ENGAGED" : "STANDBY")).font(TerminalStyle.mono(10)).foregroundStyle(TerminalStyle.accent)

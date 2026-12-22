@@ -221,8 +221,8 @@ package enum BuiltInBrightness {
     }
     func observeServiceDimState(paused: Bool?, needsAccess: Bool?) {
         guard !runtimeEnabled else { return }
-        if let paused { dimPausedForInteraction = paused }
-        if let needsAccess { dimExitNeedsInputAccess = needsAccess }
+        if let paused, dimPausedForInteraction != paused { dimPausedForInteraction = paused }
+        if let needsAccess, dimExitNeedsInputAccess != needsAccess { dimExitNeedsInputAccess = needsAccess }
         if dimPausedForInteraction { setStatus("正常亮度 · 显示器会话保留") }
     }
     var dimmingPaused: Bool { dimPausedForInteraction }

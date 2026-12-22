@@ -19,6 +19,12 @@ extension WorkMode {
     }
 }
 
+/// The timer is shared, but only views that show time subscribe to it.
+@MainActor package final class RuntimeClock: ObservableObject {
+    @Published package var now = Date()
+    package var thermalLastSampled: Date?
+}
+
 @MainActor package final class AppModel: ObservableObject {
     let backend: any ModeBackend
     package let preferences: UserDefaults
@@ -65,7 +71,12 @@ extension WorkMode {
     var serviceTimelinePayload: Data?
     var serviceNoticePayload: Data?
     @Published package var automation = AutomationPolicy()
-    @Published package var now = Date()
+    package let clock = RuntimeClock()
+    package var now: Date {
+        get { clock.now }
+        set { clock.now = newValue }
+    }
+    var coreProvidesBattery = false
     @Published package var battery: BatteryReading?
     @Published package var menuLabelEnabled = true
     @Published package private(set) var requiresImmediateLock = true
@@ -142,7 +153,7 @@ extension WorkMode {
         controller.onUpdate = { [weak self] in self?.onUpdate?() }
         return controller
     }()
-    package var triggerOwnedMode: WorkMode?
+    @Published package var triggerOwnedMode: WorkMode?
     var triggerOwnedRuleID: UUID?
     var appliedTriggerBehavior: SessionBehaviorOverride?
     var triggerRuntimeMode: WorkMode?
@@ -154,7 +165,7 @@ extension WorkMode {
     var requestHistoryURL: URL?
     var isTaskService = false
     var serviceStopping = false
-    package var serviceInfo: TaskServiceInfo?
+    @Published package var serviceInfo: TaskServiceInfo?
     var connectedServiceInstanceID: UUID?
     var requestUnlockedWorkPassword: @MainActor () throws -> Data = { try UnlockedWorkAuthorization.requestPassword() }
     var disableUnlockedWorkScreenLock: @Sendable (Data) async throws -> Void = { password in
@@ -206,7 +217,7 @@ extension WorkMode {
     var savedPlanPayload: Data?
     var planAdvanceRunning = false
     var planCommandRunner: @Sendable (String, String, URL) throws -> CommandJobResult = { try CommandJob.run(command: $0, directory: $1, logURL: $2) }
-    var remoteTaskStatus: [UUID: ControlTaskStatus] = [:]
+    @Published var remoteTaskStatus: [UUID: ControlTaskStatus] = [:]
 
     @Published package var aiReading: AgentReading?
     var aiMonitor: AgentMonitor?
@@ -223,8 +234,8 @@ extension WorkMode {
     var deferredTransitions = DeferredTransitions()
     var queuedUserStop: Bool { deferredTransitions.stop }
     var commandHandles: [UUID: WorkRequestHandle] = [:]
-    package var runningCommandIDs: Set<UUID> = []
-    package var commandLogs: [UUID: URL] = [:]
+    @Published package var runningCommandIDs: Set<UUID> = []
+    @Published package var commandLogs: [UUID: URL] = [:]
     @Published package var jobRunning = false
     @Published package var jobStatus = "尚未启动命令"
     @Published package var jobLogURL: URL?
@@ -239,7 +250,10 @@ extension WorkMode {
         set { if thermalGuard.cleanupPending != newValue { thermalGuard.cleanupPending = newValue } }
     }
     @Published package var thermalObservedState: ProcessInfo.ThermalState?
-    @Published package var thermalLastSampled: Date?
+    package var thermalLastSampled: Date? {
+        get { clock.thermalLastSampled }
+        set { clock.thermalLastSampled = newValue }
+    }
     package var thermalNotificationHandler: ((String, Bool) -> Void)?
     package var finalBatteryReading: (() -> BatteryReading?)?
     package var notificationHandler: ((String) -> Void)?

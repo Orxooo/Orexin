@@ -76,4 +76,51 @@ import OrexinKit
         gui.adoptServiceReply(settled)
         XCTAssertEqual(gui.workRequests.records.map(\.state), [.succeeded, .succeeded, .active])
     }
+
+    func testSteadyPollOnlyPublishesClockAndAdoptsCoreBattery() async throws {
+        let service = await core()
+        let path = "/tmp/orxp-" + UUID().uuidString.prefix(8) + "/control.sock"
+        let server = try LocalControlServer(path: path) { await service.handleTaskControl($0) }
+        defer { server.stop() }
+        let gui = AppModel(backend: AutomationBackend(), preferences: UserDefaults(suiteName: "IncrementalStatus." + UUID().uuidString)!)
+        gui.serviceSocket = path
+        service.battery = BatteryReading(percent: 75, onBattery: false)
+        await gui.tick(battery: nil)
+        XCTAssertEqual(gui.battery, service.battery)
+        XCTAssertNil(gui.powerAnalysis.snapshot)
+        var updates = 0, ticks = 0, menuUpdates = 0
+        let subscriptions = [gui.objectWillChange, gui.sessions.objectWillChange,
+                             gui.workScreen.objectWillChange, gui.behavior.objectWillChange].map {
+            $0.sink { updates += 1 }
+        }
+        let clock = gui.clock.$now.dropFirst().sink { _ in ticks += 1 }
+        defer { subscriptions.forEach { $0.cancel() }; clock.cancel() }
+        gui.onUpdate = { menuUpdates += 1 }
+        await gui.tick(battery: nil)
+        XCTAssertEqual(updates, 0)
+        XCTAssertEqual(ticks, 1)
+        XCTAssertEqual(menuUpdates, 1)
+        service.battery = BatteryReading(percent: 74, onBattery: true)
+        await gui.tick(battery: nil)
+        XCTAssertEqual(updates, 1)
+        XCTAssertEqual(gui.battery, service.battery)
+        service.battery = nil
+        await gui.tick(battery: nil)
+        XCTAssertNil(gui.battery)
+    }
+
+    func testSettledDeltaRepopulatesLookupAfterTransportLoss() async throws {
+        let service = await core()
+        await finish(service, try await register(service, "done"))
+        let gui = AppModel(backend: AutomationBackend(), preferences: UserDefaults(suiteName: "IncrementalStatus." + UUID().uuidString)!)
+        gui.adoptServiceReply(service.taskControlReply())
+        let previous = gui.remoteTaskStatus
+        gui.remoteTaskStatus = [:]
+        let delta = service.taskControlReply(known: gui.heldRevisions)
+        XCTAssertEqual(delta.tasksArePartial, true)
+        XCTAssertTrue(delta.tasks.isEmpty)
+        gui.adoptServiceReply(delta)
+        XCTAssertEqual(gui.remoteTaskStatus, previous)
+        XCTAssertEqual(gui.remoteTaskStatus.count, 1)
+    }
 }

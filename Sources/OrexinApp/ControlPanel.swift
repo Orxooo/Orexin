@@ -143,9 +143,12 @@ struct ControlPanel: View {
                     VStack(alignment: .leading, spacing: 3) {
                         HStack { Text(timeCaption); Spacer(minLength: 0); Text(model.keepsAwake ? "RUNNING" : "IDLE").foregroundStyle(MenuHUD.accent) }
                             .font(MenuHUD.serif(9, bold: true)).foregroundStyle(MenuHUD.muted)
-                        HStack(alignment: .firstTextBaseline, spacing: 0) {
-                            Text(String(missionTime.dropLast(2))).foregroundStyle(MenuHUD.ink)
-                            Text(String(missionTime.suffix(2))).foregroundStyle(model.keepsAwake ? MenuHUD.signal : MenuHUD.muted)
+                        ClockReadout(clock: model.clock) {
+                            let time = missionTime
+                            HStack(alignment: .firstTextBaseline, spacing: 0) {
+                                Text(String(time.dropLast(2))).foregroundStyle(MenuHUD.ink)
+                                Text(String(time.suffix(2))).foregroundStyle(model.keepsAwake ? MenuHUD.signal : MenuHUD.muted)
+                            }
                         }.font(MenuHUD.serif(30, bold: true)).monospacedDigit().lineLimit(1).minimumScaleFactor(0.7)
                     }.padding(7).frame(maxWidth: .infinity, alignment: .leading).background(MenuHUD.recess, in: PanelShape())
                     HStack(spacing: 5) {
@@ -327,7 +330,7 @@ struct ControlPanel: View {
                     if !compact, let pid = model.serviceInfo?.pid { Text("PID \(pid)").font(MenuHUD.mono(7)).padding(.horizontal, 3).background(MenuHUD.silver, in: PanelShape()) }
                 }
                 HStack(alignment: .firstTextBaseline, spacing: 5) {
-                    Text(missionTime).font(.system(size: compact ? 18 : 21, weight: .semibold, design: .monospaced)).tracking(0.5)
+                    ClockReadout(clock: model.clock) { Text(missionTime) }.font(.system(size: compact ? 18 : 21, weight: .semibold, design: .monospaced)).tracking(0.5)
                     if !compact { Text(deadline != nil ? "REMAINING" : "ELAPSED").font(MenuHUD.mono(6)).foregroundStyle(MenuHUD.muted) }
                 }
             }.frame(width: compact ? 118 : 170, alignment: .leading)

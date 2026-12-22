@@ -128,8 +128,9 @@ struct ThermalProtectionView: View {
     private var sampleInfo: some View {
         VStack(alignment: .leading, spacing: 5) {
             Text(TerminalStyle.isEnglishGlass ? "Last updated" : "LAST SAMPLE").font(TerminalStyle.mono(8)).foregroundStyle(TerminalStyle.muted)
-            Text(model.thermalLastSampled?.formatted(date: .omitted, time: .standard) ?? L("等待采样"))
-                .font(TerminalStyle.mono(10)).foregroundStyle(TerminalStyle.ink)
+            ClockReadout(clock: model.clock) {
+                Text(model.thermalLastSampled?.formatted(date: .omitted, time: .standard) ?? L("等待采样"))
+            }.font(TerminalStyle.mono(10)).foregroundStyle(TerminalStyle.ink)
         }
     }
     private var moon: some View {

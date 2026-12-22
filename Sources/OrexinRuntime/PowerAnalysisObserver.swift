@@ -27,6 +27,7 @@ package enum PowerAssertionSource {
 }
 
 @MainActor package final class PowerAnalysisObserver: ObservableObject {
+    package var isPresented = false
     static let sampleInterval: TimeInterval = 30
     @Published package private(set) var snapshot: PowerAssertionSnapshot?
     @Published package private(set) var refreshing = false

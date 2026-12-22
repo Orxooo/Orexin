@@ -84,7 +84,9 @@ import AppKit
         if statisticsEnabled != source.statisticsEnabled { statisticsEnabled = source.statisticsEnabled }
     }
     func observeStatistics(_ value: CoreStatisticsSnapshot) {
-        awakeSeconds = value.awakeSeconds; lidSeconds = value.lidSeconds; activations = value.activations
+        if awakeSeconds != value.awakeSeconds { awakeSeconds = value.awakeSeconds }
+        if lidSeconds != value.lidSeconds { lidSeconds = value.lidSeconds }
+        if activations != value.activations { activations = value.activations }
     }
     func saveStatistics() {
         preferences.set(awakeSeconds, forKey: "orexin.statistics.awakeSeconds"); preferences.set(lidSeconds, forKey: "orexin.statistics.lidSeconds")

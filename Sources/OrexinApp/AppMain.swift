@@ -49,7 +49,7 @@ import OrexinPower
     var item: NSStatusItem!
     var panel: ConsoleWindow!
     var quickPanel: ConsoleMenuPanel!
-    var timer: Timer?
+    private var nextUpdateCheck = Date.distantPast
     var allowExit = false
     var preferencesWindow: ConsoleWindow?
     var automationTimer: Timer?
@@ -147,7 +147,7 @@ import OrexinPower
                 Task { @MainActor in
                     guard let self else { return }
                     self.model.record(text)
-                    if name == NSWorkspace.didWakeNotification { await self.model.powerAnalysis.refresh(force: true) }
+                    if name == NSWorkspace.didWakeNotification, self.model.powerAnalysis.isPresented { await self.model.powerAnalysis.refresh(force: true) }
                     if name == NSWorkspace.screensDidWakeNotification {
                         self.model.workScreen.resumeAfterDisplayWake()
                         await self.model.applyWorkScreenPolicy(now: Date())
@@ -156,9 +156,24 @@ import OrexinPower
                 }
             })
         }
-        automationTimer = Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { [weak self] _ in
-            Task { @MainActor in await self?.model.tick(battery: BatterySource.read()) }
+        // A single poll stays current during control tracking as well as normal use.
+        let poll = Timer(timeInterval: 1, repeats: true) { [weak self] _ in
+            Task { @MainActor in
+                guard let self else { return }
+                await self.model.tick(battery: nil)
+                let now = Date()
+                if now >= self.nextUpdateCheck {
+                    self.nextUpdateCheck = now.addingTimeInterval(60)
+                    await self.model.updates.check()
+                }
+            }
         }
+        poll.fireDate = Date().addingTimeInterval(1)
+        automationTimer = poll
+        RunLoop.main.add(poll, forMode: .common)
+        observers.append(NotificationCenter.default.addObserver(forName: NSApplication.didChangeScreenParametersNotification, object: nil, queue: .main) { [weak self] _ in
+            MainActor.assumeIsolated { self?.updatePanelAppearance() }
+        })
         model.record("界面启动；连接后台任务服务，保留正在运行的任务。")
         updateMenu()
         if !model.preferences.bool(forKey: "orexin.HasConfiguredMode") { showPreferences() }
@@ -167,16 +182,8 @@ import OrexinPower
             if model.behavior.startAtLaunch { await model.beginDefaultSession() }
         }
         Task { await notifier.requestIfNeeded() }
+        nextUpdateCheck = Date().addingTimeInterval(60)
         Task { await model.updates.check() }
-        timer = Timer(timeInterval: 10, repeats: true) { [weak self] _ in
-            Task { @MainActor in
-                await self?.model.refresh()
-                await self?.model.updates.check()
-            }
-        }
-        // Keep readback fresh while controls track. The backend's independent
-        // loop renews its lease even when a readback command or UI is delayed.
-        if let timer { RunLoop.main.add(timer, forMode: .common) }
     }
     /// AppKit can restore a panel hidden on deactivation without ordering it in.
     private func restoreHostedContent() {
@@ -185,7 +192,7 @@ import OrexinPower
         if let preferencesWindow { preferencesWindow.hostedContent?.restore(in: preferencesWindow) }
     }
     func applicationWillTerminate(_ notification: Notification) {
-        dimExitKeys.stop(); automationTimer?.invalidate(); timer?.invalidate()
+        dimExitKeys.stop(); automationTimer?.invalidate()
     }
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool { showPreferences(); return true }
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
@@ -256,7 +263,11 @@ import OrexinPower
         let anotherVisible = [preferencesWindow, panel].compactMap { $0 }.contains { $0 !== closing && $0.isVisible }
         if !anotherVisible { NSApp.setActivationPolicy(.accessory) }
     }
-    func updateMenu() {
+    private var panelTheme: AppearanceController.Theme?
+    private var panelLayout: AppearanceController.MenuLayout?
+    private func updatePanelAppearance() {
+        panelTheme = model.appearance.theme
+        panelLayout = model.appearance.menuLayout
         let quickSize = model.appearance.menuLayout.size(available: NSScreen.main?.visibleFrame.size ?? CGSize(width: 1280, height: 800))
         for window in [panel, quickPanel].compactMap({ $0 }) where window.frame.size != quickSize {
             window.setContentSize(quickSize)
@@ -268,10 +279,39 @@ import OrexinPower
         for window in [preferencesWindow, panel, quickPanel].compactMap({ $0 }) where window.appearance != appearance {
             window.appearance = appearance
         }
+    }
+    private struct MenuInput: Equatable {
+        let active, pending: WorkMode?
+        let busy, error: Bool
+        let image: ObjectIdentifier
+        let language: AppLanguage
+        let label: Bool
+        let end: Date?
+        let minutes: Int?
+        let use24Hours: Bool
+        let zone: TimeZone?
+    }
+    private var previousMenuInput: MenuInput?
+    func updateMenu() {
+        if panelTheme != model.appearance.theme || panelLayout != model.appearance.menuLayout {
+            updatePanelAppearance()
+        }
         let image = model.appearance.menuImage()
+        let label = model.menuLabelEnabled
+        let end = label ? model.menuDeadline : nil
+        let input = MenuInput(active: model.active, pending: model.pending, busy: model.busy, error: model.error,
+                              image: ObjectIdentifier(image), language: AppLanguage.selected, label: label,
+                              end: end, minutes: model.appearance.showEndTime ? nil : end.map(model.remainingMinutes),
+                              use24Hours: model.appearance.twentyFourHour, zone: end == nil ? nil : .current)
+        guard input != previousMenuInput else { return }
+        previousMenuInput = input
         if item.button?.image !== image { item.button?.image = image }
-        let title = model.menuText.isEmpty ? "" : " " + model.menuText
-        if item.button?.title != title { item.button?.title = title }
+        let text = model.menuText
+        let title = text.isEmpty ? "" : " " + text
+        if item.button?.title != title {
+            item.button?.title = title
+            if quickPanel?.isVisible == true { positionQuickPanel() }
+        }
         if item.button?.font?.pointSize != 11 { item.button?.font = .systemFont(ofSize: 11, weight: .medium) }
         let toolTip = "Orexin · " + model.headline
         if item.button?.toolTip != toolTip { item.button?.toolTip = toolTip }

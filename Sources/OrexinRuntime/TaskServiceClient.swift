@@ -57,7 +57,7 @@ extension AppModel {
         }
         return merged
     }
-    package func adoptServiceReply(_ reply: ControlReply) {
+    package func adoptServiceReply(_ reply: ControlReply, updateMenu: Bool = true) {
         if reply.displayDimmingPaused == true, !busy, triggerOwnedMode == nil, interfaceHandle != nil, interfaceSpec?.screen == .dim,
            let mode = reply.mode, mode != .normal, workScreen.ownBehavior(for: mode) == .dim {
             workScreen.select(.normalBrightness, for: mode)
@@ -68,9 +68,11 @@ extension AppModel {
                 interfaceHandle = nil; interfaceSpec = nil
             }
             connectedServiceInstanceID = service.instanceID
-            serviceInfo = service
-            coreUpgradeRequired = reply.capabilities?.contains("independent-core-v1") != true
-            sessions.screenSaverControlAvailable = reply.capabilities?.contains("session-effects-v1") == true
+            if serviceInfo?.instanceID != service.instanceID { serviceInfo = service }
+            let needsUpgrade = reply.capabilities?.contains("independent-core-v1") != true
+            if coreUpgradeRequired != needsUpgrade { coreUpgradeRequired = needsUpgrade }
+            let hasEffects = reply.capabilities?.contains("session-effects-v1") == true
+            if sessions.screenSaverControlAvailable != hasEffects { sessions.screenSaverControlAvailable = hasEffects }
             let supported = reply.capabilities?.contains("notices-v1") == true
             if !supported {
                 notices.post(.serviceUpgradeRequired, title: "后台提醒尚未完整启用",
@@ -79,40 +81,68 @@ extension AppModel {
             } else if serviceNoticeSupport == false {
                 notices.post(.serviceRecovery, title: "后台事件提醒已启用", body: "已连接支持消息提醒的后台服务。")
             }
-            serviceNoticeSupport = supported
+            if serviceNoticeSupport != supported { serviceNoticeSupport = supported }
         }
         if let data = reply.coreRuntime, let core = try? ControlCoding.decode(CoreRuntimeSnapshot.self, from: data) {
             if let statistics = core.statistics { behavior.observeStatistics(statistics) }
             workScreen.reloadConfiguration()
-            workScreen.runtimeBehavior = core.screenBehavior
+            coreProvidesBattery = core.batterySampled == true
+            if coreProvidesBattery { observeBattery(core.battery) }
+            if workScreen.runtimeBehavior != core.screenBehavior { workScreen.runtimeBehavior = core.screenBehavior }
             sessions.observeRuntime(core.session)
             manualWorkMode = core.manualMode; sessionWorkMode = core.sessionMode
-            triggerOwnedMode = core.triggerMode; triggerOwnedRuleID = core.triggerRuleID
-            aiReading = core.aiReading; aiDemand = core.aiDemand
-            triggerSummary = core.triggerSummary; automation.deadline = core.timer
-        }
+            if triggerOwnedMode != core.triggerMode { triggerOwnedMode = core.triggerMode }
+            triggerOwnedRuleID = core.triggerRuleID
+            if aiReading != core.aiReading { aiReading = core.aiReading }
+            aiDemand = core.aiDemand
+            if triggerSummary != core.triggerSummary { triggerSummary = core.triggerSummary }
+            if automation.deadline != core.timer { automation.deadline = core.timer }
+        } else { coreProvidesBattery = false }
         profiles.reload(); triggers.reload()
-        let statuses = mergedTaskStatuses(reply)
-        heldTaskStatuses = statuses; heldRevisions = reply.revisions
-        if workRequests.records != statuses.map(\.request) { workRequests = WorkRequestLedger(observing: statuses.map(\.request)) }
-        remoteTaskStatus = Dictionary(uniqueKeysWithValues: statuses.map { ($0.request.id, $0) })
-        runningCommandIDs = Set(statuses.filter(\.commandRunning).map { $0.request.id })
-        commandLogs = reply.commandLogs?.mapValues { URL(fileURLWithPath: $0) } ?? [:]
-        jobRunning = !runningCommandIDs.isEmpty; servicePlans = reply.plans ?? []
-        snapshot = reply.snapshot; active = reply.mode; serviceSleepAt = reply.sleepAt
+        // An empty delta keeps the held ledger. A reconnect after an outage must
+        // also restore the lookup table even when every request has settled.
+        let emptyDelta = reply.tasksArePartial == true && reply.tasks.isEmpty &&
+            heldTaskStatuses != nil && remoteTaskStatus.count == heldTaskStatuses?.count
+        if !emptyDelta {
+            let statuses = mergedTaskStatuses(reply)
+            if statuses != heldTaskStatuses || remoteTaskStatus.count != statuses.count {
+                heldTaskStatuses = statuses
+                let records = statuses.map(\.request)
+                if workRequests.records != records { workRequests = WorkRequestLedger(observing: records) }
+                remoteTaskStatus = Dictionary(uniqueKeysWithValues: statuses.map { ($0.request.id, $0) })
+                let running = Set(statuses.filter(\.commandRunning).map { $0.request.id })
+                if runningCommandIDs != running { runningCommandIDs = running }
+                if jobRunning != !running.isEmpty { jobRunning = !running.isEmpty }
+            }
+        }
+        heldRevisions = reply.revisions
+        let logs = reply.commandLogs ?? [:]
+        if logs.count != commandLogs.count || logs.contains(where: { commandLogs[$0.key]?.path != $0.value }) {
+            commandLogs = logs.mapValues { URL(fileURLWithPath: $0) }
+        }
+        let plans = reply.plans ?? []
+        if servicePlans != plans { servicePlans = plans }
+        if snapshot != reply.snapshot { snapshot = reply.snapshot }
+        if active != reply.mode { active = reply.mode }
+        if serviceSleepAt != reply.sleepAt { serviceSleepAt = reply.sleepAt }
         // Status polls repeat these payloads unchanged; ingesting them again is a no-op.
         if let data = reply.notices, data != serviceNoticePayload, let remote = try? ControlCoding.decode([ClientNotice].self, from: data) {
             serviceNoticePayload = data
             notices.ingest(remote)
         }
-        automation.observeServiceCountdowns(battery: reply.batterySleepAt, job: reply.sleepAt)
+        if automation.batterySleepAt != reply.batterySleepAt || automation.jobSleepAt != reply.sleepAt {
+            automation.observeServiceCountdowns(battery: reply.batterySleepAt, job: reply.sleepAt)
+        }
         if let data = reply.timeline, data != serviceTimelinePayload, let events = try? ControlCoding.decode([HistoryEntry].self, from: data) {
             serviceTimelinePayload = data
             serviceTimeline = events
             history = visibleHistory()
         }
-        if let service = reply.service { requestServiceMessage = LF("后台服务运行中 · PID %d", service.pid) }
-        onUpdate?()
+        if let service = reply.service {
+            let status = LF("后台服务运行中 · PID %d", service.pid)
+            if requestServiceMessage != status { requestServiceMessage = status }
+        }
+        if updateMenu { onUpdate?() }
     }
     package func connectTaskService() async {
         corePaused = false
@@ -155,7 +185,7 @@ extension AppModel {
                 reply = try await launchTaskService(executable, serviceSocket ?? TaskServiceLauncher.socketPath)
             }
             guard generation == observedGeneration, workStopEpoch == stopEpoch else { return }
-            adoptServiceReply(reply)
+            adoptServiceReply(reply, updateMenu: !renew)
             if serviceReconnect.connected() { error = false; message = "已重新连接后台任务服务。" }
             // The service snapshot is authoritative. Reconnect never replays a UI intent.
             if previousInstance != nil && previousInstance != connectedServiceInstanceID {

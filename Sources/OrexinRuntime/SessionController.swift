@@ -108,13 +108,20 @@ package struct SessionBehaviorOverride: Equatable, Codable {
         return extend(minutes: minutes)
     }
     func observeRuntime(_ value: CoreSessionSnapshot) {
-        isActive = value.active; isStarting = value.starting; status = value.status
-        deadline = value.deadline; effectReport = value.effects
-        downloadProgressPercent = value.downloadProgress
-        _moveCursor = Published(initialValue: value.cursor)
-        effectOverrides = value.overrides
-        screenPolicyPreventsSleep = value.preventDisplay
-        requestedScreenSaverPrevention = value.preventSaver
+        if isActive != value.active { isActive = value.active }
+        if isStarting != value.starting { isStarting = value.starting }
+        if status != value.status { status = value.status }
+        if deadline != value.deadline { deadline = value.deadline }
+        if effectReport != value.effects { effectReport = value.effects }
+        if downloadProgressPercent != value.downloadProgress { downloadProgressPercent = value.downloadProgress }
+        if effectOverrides != value.overrides { effectOverrides = value.overrides }
+        if moveCursor != value.cursor || screenPolicyPreventsSleep != value.preventDisplay ||
+            requestedScreenSaverPrevention != value.preventSaver {
+            objectWillChange.send()
+            if moveCursor != value.cursor { _moveCursor = Published(initialValue: value.cursor) }
+            screenPolicyPreventsSleep = value.preventDisplay
+            requestedScreenSaverPrevention = value.preventSaver
+        }
     }
     func reloadConfiguration() {
         let source = SessionController(preferences: preferences, effects: effects)

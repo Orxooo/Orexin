@@ -3,7 +3,7 @@
 
 import Foundation
 
-public struct BatteryReading: Equatable, Sendable {
+public struct BatteryReading: Equatable, Sendable, Codable {
     public let percent: Int
     public let onBattery: Bool
     public init(percent: Int, onBattery: Bool) { self.percent = percent; self.onBattery = onBattery }

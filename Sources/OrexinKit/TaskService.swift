@@ -13,7 +13,7 @@ public struct TaskServiceInfo: Codable, Sendable {
         protocolVersion = 1; self.instanceID = instanceID; self.pid = pid; self.startedAt = startedAt; self.stateDirectory = stateDirectory
     }
 }
-public struct PlanRunSummary: Codable, Sendable, Identifiable {
+public struct PlanRunSummary: Codable, Sendable, Identifiable, Equatable {
     public let id: UUID
     public let title: String
     public let state: PlanRunState

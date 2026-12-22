@@ -11,23 +11,30 @@ import OrexinKit
 
 extension AppModel {
     package var countdownText: String? {
-        guard let end = [automation.nextDeadline, sessions.deadline, serviceSleepAt].compactMap({ $0 }).min() else { return nil }
+        guard let end = menuDeadline else { return nil }
         let seconds = max(0, Int(ceil(end.timeIntervalSince(now))))
         if automation.batterySleepAt == end { return String(format: L("低电量：%d 秒后休眠"), seconds) }
         if automation.jobSleepAt == end || serviceSleepAt == end { return String(format: L("任务已完成：%d 秒后休眠"), seconds) }
         return String(format: L("%d 分钟后休眠并锁定"), max(1, Int(ceil(Double(seconds) / 60))))
     }
+    package var menuDeadline: Date? {
+        [automation.nextDeadline, sessions.deadline, serviceSleepAt].compactMap { $0 }.min()
+    }
+    package func remainingMinutes(until end: Date) -> Int {
+        max(1, Int(ceil(end.timeIntervalSince(now) / 60)))
+    }
     package var menuText: String {
         guard menuLabelEnabled else { return "" }
         guard let active else { return "" }
         let name = active == .normal ? L("正常") : L("唤醒")
-        guard let end = [automation.nextDeadline, sessions.deadline, serviceSleepAt].compactMap({ $0 }).min() else { return name }
+        guard let end = menuDeadline else { return name }
         if appearance.showEndTime {
-            let formatter = DateFormatter(); formatter.locale = AppLanguage.selected.locale
+            let formatter = DateFormatter()
+            formatter.locale = AppLanguage.selected.locale
             formatter.dateFormat = appearance.twentyFourHour ? "HH:mm" : "h:mm a"
             return name + " · " + formatter.string(from: end)
         }
-        return name + " · \(max(1, Int(ceil(end.timeIntervalSince(now) / 60))))m"
+        return name + " · \(remainingMinutes(until: end))m"
     }
     func historyContext(kind: HistoryEventKind) -> HistoryContext {
         .init(kind: kind, requestIDs: workRequests.active.map(\.id), ruleID: triggerOwnedRuleID, mode: active?.rawValue)
@@ -96,23 +103,34 @@ extension AppModel {
     package func setMenuLabel(_ enabled: Bool) {
         menuLabelEnabled = enabled; preferences.set(enabled, forKey: "orexin.MenuLabel"); onUpdate?()
     }
-    package func tick(now date: Date = Date(), battery reading: BatteryReading?) async {
-        if serviceSocket != nil { await refreshTaskService(renew: true) }
-        now = date
-        checkSessionEndingNotice(now: date)
-        if battery?.onBattery != reading?.onBattery {
+    func observeBattery(_ reading: BatteryReading?) {
+        if serviceSocket == nil, battery?.onBattery != reading?.onBattery {
             record(reading.map { $0.onBattery ? "电源来源：电池" : "电源来源：外接电源" } ?? "电源来源：未知", context: historyContext(kind: .powerSource))
         }
         if battery != reading { battery = reading }
-        if backend is MacBackend || serviceSocket != nil { await powerAnalysis.refresh(now: date) }
-        if !hooksMayRun { policyHooks.cancelAll() }
-        onUpdate?()
+    }
+    package func tick(now date: Date = Date(), battery reading: BatteryReading?) async {
         if serviceSocket != nil {
+            await refreshTaskService(renew: true)
+            if !coreProvidesBattery || corePaused || serviceConnectionFailed {
+                observeBattery(reading ?? BatterySource.read())
+            }
+            checkSessionEndingNotice(now: date)
             sampleThermalPressure(at: date)
+            now = date
+            if powerAnalysis.isPresented { await powerAnalysis.refresh(now: date) }
+            if !hooksMayRun { policyHooks.cancelAll() }
+            onUpdate?()
             return
         }
+        now = date
+        checkSessionEndingNotice(now: date)
+        observeBattery(reading)
+        if backend is MacBackend { await powerAnalysis.refresh(now: date) }
+        if !hooksMayRun { policyHooks.cancelAll() }
+        onUpdate?()
         if await protectFromThermalPressure() { return }
-        if serviceSocket == nil { await reapWorkRequests(now: date) }
+        await reapWorkRequests(now: date)
         guard !busy else { return }
         let actions = automation.evaluate(now: date, mode: active, battery: reading)
         for action in actions {

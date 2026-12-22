@@ -79,7 +79,7 @@ struct SessionsView: View {
                         Spacer(minLength: 0)
                         TerminalSignal(color: controller.isActive ? TerminalStyle.signal : TerminalStyle.line)
                     }
-                    Text(remaining).font(TerminalStyle.mono(34)).foregroundStyle(TerminalStyle.accent)
+                    ClockReadout(clock: model.clock) { Text(remaining) }.font(TerminalStyle.mono(34)).foregroundStyle(TerminalStyle.accent)
                         .lineLimit(1).minimumScaleFactor(0.7)
                     HStack(spacing: 8) {
                         Button { _ = controller.extend(minutes: 15); model.onUpdate?() } label: {

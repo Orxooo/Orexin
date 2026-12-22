@@ -32,6 +32,8 @@ package struct CoreRuntimeSnapshot: Codable {
     var timer: Date?
     var screenBehavior: WorkScreenBehavior?
     var statistics: CoreStatisticsSnapshot?
+    var battery: BatteryReading?
+    var batterySampled: Bool?
 }
 /// Explicit UI intents are never persisted or replayed after reconnecting.
 package struct CoreControlIntent: Codable {
@@ -82,7 +84,8 @@ extension AppModel {
               manualMode: manualWorkMode, sessionMode: sessionWorkMode, triggerMode: triggerOwnedMode,
               triggerRuleID: triggerOwnedRuleID, aiReading: aiReading, aiDemand: aiDemand, triggerSummary: triggerSummary, timer: automation.deadline,
               screenBehavior: active.flatMap { $0 == .normal ? nil : workScreen.behavior(for: $0) },
-              statistics: .init(awakeSeconds: behavior.awakeSeconds, lidSeconds: behavior.lidSeconds, activations: behavior.activations))
+              statistics: .init(awakeSeconds: behavior.awakeSeconds, lidSeconds: behavior.lidSeconds, activations: behavior.activations),
+              battery: battery, batterySampled: true)
     }
     @discardableResult func mutateCore(_ operation: String, mode: WorkMode? = nil, enabled: Bool? = nil,
                                       minutes: Double? = nil, intent: CoreControlIntent? = nil) async -> Bool {

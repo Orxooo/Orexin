@@ -6,6 +6,14 @@ import SwiftUI
 import OrexinKit
 import OrexinRuntime
 
+/// Keep one-second invalidations inside the time-dependent controls.
+struct ClockReadout<Content: View>: View {
+    @ObservedObject var clock: RuntimeClock
+    @ViewBuilder var content: () -> Content
+
+    var body: some View { content() }
+}
+
 struct PowerHomeView: View {
     @ObservedObject var model: AppModel
     @ObservedObject var sessions: SessionController
@@ -94,7 +102,9 @@ struct PowerHomeView: View {
             HStack(spacing: 8) {
                 OrbitalReadout(label: "THERMAL // 温度压力", value: model.thermalSummary, color: model.thermalProtectionRequired ? TerminalStyle.warning : TerminalStyle.signal)
                 OrbitalReadout(label: "ASSERTION // 系统断言", value: idleSleep)
-                OrbitalReadout(label: "UPTIME // 系统运行", value: systemUptime, color: TerminalStyle.signal)
+                ClockReadout(clock: model.clock) {
+                    OrbitalReadout(label: "UPTIME // 系统运行", value: systemUptime, color: TerminalStyle.signal)
+                }
             }
             termination
         }.frame(maxWidth: .infinity, alignment: .leading)
@@ -139,7 +149,10 @@ struct PowerHomeView: View {
         HStack(spacing: 8) {
             VStack(alignment: .leading, spacing: 5) {
                 Text(L("结束条件 // TERMINATION")).font(TerminalStyle.mono(TerminalStyle.isEnglishGlass ? 11 : 9)).foregroundStyle(TerminalStyle.muted)
-                Text(L(endSummary)).font(.system(size: 11)).lineLimit(2).help(L(endSummary))
+                ClockReadout(clock: model.clock) {
+                    let text = L(endSummary)
+                    Text(text).font(.system(size: 11)).lineLimit(2).help(text)
+                }
             }.frame(maxWidth: .infinity, alignment: .leading)
             if sessions.deadline != nil {
                 Button(L("+15 分钟")) { Task { _ = await sessions.extendRemotely(minutes: 15); model.onUpdate?() } }

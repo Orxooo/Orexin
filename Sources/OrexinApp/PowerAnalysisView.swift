@@ -98,6 +98,8 @@ struct PowerAnalysisView: View {
             }
         }.frame(maxWidth: .infinity, alignment: .leading)
             .padding(16).background(WorkStyle.surface, in: PanelShape()).overlay(PanelShape().strokeBorder(WorkStyle.line))
+            .onAppear { observer.isPresented = true }
+            .onDisappear { observer.isPresented = false }
             .task { await observer.refresh() }
     }
 
