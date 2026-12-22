@@ -22,6 +22,7 @@ import OrexinPower
         alert.addButton(withTitle: L(notice.releaseURL == nil ? "查看消息" : "查看发布页"))
         alert.addButton(withTitle: L("稍后"))
         alert.addButton(withTitle: L("全部标为已读"))
+        alert.applyOrexinButtonShape()
         // A sheet leaves the run loop and all safety/lease work responsive.
         alert.beginSheetModal(for: window) { [weak self] response in
             self?.isShowing = false
@@ -233,7 +234,8 @@ import OrexinPower
             window.title = "Orexin"; window.isReleasedWhenClosed = false
             window.appearance = model.appearance.theme.appearance
             window.delegate = self
-            window.backgroundColor = .windowBackgroundColor
+            window.isOpaque = false
+            window.backgroundColor = .clear
             let host = NSHostingView(rootView: PreferencesView(model: model, hotkeys: hotkeys, notifier: notifier))
             host.sizingOptions = []
             window.contentView = host

@@ -226,7 +226,7 @@ struct HistoryRecordsView: View {
             auditFeed(fileSize: metadata.size)
             HStack(spacing: 12) {
                 TerminalIcon(name: "terminal", size: 14).foregroundStyle(WorkStyle.ink)
-                Text("LOCAL EVENT STREAM // JSON · UTF-8").font(TerminalStyle.mono(9)).foregroundStyle(WorkStyle.muted)
+                Text(TerminalStyle.isEnglishGlass ? "Local log · JSON · UTF-8" : "LOCAL EVENT STREAM // JSON · UTF-8").font(TerminalStyle.mono(9)).foregroundStyle(WorkStyle.muted)
                 Spacer(minLength: 0)
                 Text(L("文件更新：") + metadata.modified).font(TerminalStyle.mono(9)).foregroundStyle(WorkStyle.muted)
             }.padding(.horizontal, 6)
@@ -263,25 +263,25 @@ struct HistoryRecordsView: View {
                 }
                 Button { searchFocused = true } label: {
                     Text("⌘ K").font(TerminalStyle.mono(9)).foregroundStyle(WorkStyle.muted)
-                        .padding(3).background(TerminalStyle.silver)
+                        .padding(3).background(TerminalStyle.silver, in: PanelShape())
                 }.buttonStyle(TerminalPlainButtonStyle()).workKeyboardFocus(radius: 0)
                     .keyboardShortcut("k", modifiers: .command).accessibilityLabel("聚焦日志搜索")
             }.padding(.horizontal, 12).frame(width: min(325, max(240, availableWidth - 34)), height: 38)
-                .background(TerminalStyle.recess).overlay(Rectangle().strokeBorder(WorkStyle.line))
+                .background(TerminalStyle.recess, in: PanelShape()).overlay(PanelShape().strokeBorder(WorkStyle.line))
             if !operationMessage.isEmpty {
                 HStack(alignment: .top, spacing: 8) {
                     TerminalIcon(name: operationFailed ? "exclamationmark.triangle" : "info.circle", size: 13)
                     Text(L(operationMessage)).fixedSize(horizontal: false, vertical: true)
                 }.font(WorkType.caption).foregroundStyle(operationFailed ? TerminalStyle.warning : WorkStyle.muted)
             }
-        }.padding(16).background(TerminalStyle.recess)
-            .overlay(Rectangle().strokeBorder(WorkStyle.line.opacity(0.75)))
+        }.padding(16).background(TerminalStyle.recess, in: PanelShape())
+            .overlay(PanelShape().strokeBorder(WorkStyle.line.opacity(0.75)))
     }
 
     private var storageLocation: some View {
         HStack(spacing: 10) {
             TerminalIcon(name: "internaldrive", size: 18)
-                .frame(width: 32, height: 32).background(TerminalStyle.silver)
+                .frame(width: 32, height: 32).background(TerminalStyle.silver, in: PanelShape())
             VStack(alignment: .leading, spacing: 4) {
                 Text(L("仅保存在这台 Mac")).font(WorkType.controlLabel.weight(.semibold))
                 Text(model.historyStore.url?.path ?? L("未配置本机日志文件"))
@@ -319,7 +319,7 @@ struct HistoryRecordsView: View {
                     .buttonStyle(WorkButtonStyle()).workKeyboardFocus(radius: 0)
             }
         }.padding(15).frame(maxWidth: .infinity, alignment: .leading)
-            .background(WorkStyle.surface).overlay(Rectangle().strokeBorder(TerminalStyle.warning.opacity(0.7)))
+            .background(WorkStyle.surface, in: PanelShape()).overlay(PanelShape().strokeBorder(TerminalStyle.warning.opacity(0.7)))
     }
 
     private func categoryButton(_ category: Category) -> some View {
@@ -341,9 +341,9 @@ struct HistoryRecordsView: View {
             HStack(spacing: 10) {
                 Rectangle().fill(TerminalStyle.accent).frame(width: 9, height: 9)
                     .shadow(color: TerminalStyle.accent.opacity(0.5), radius: 5)
-                Text("AVIONICS AUDIT FEED").foregroundStyle(TerminalStyle.accent)
+                Text(TerminalStyle.isEnglishGlass ? "Activity" : "AVIONICS AUDIT FEED").foregroundStyle(TerminalStyle.accent)
                 Rectangle().fill(WorkStyle.line).frame(width: 1, height: 18)
-                Text("LOCAL EVENT OBSERVER").foregroundStyle(WorkStyle.muted).lineLimit(1).minimumScaleFactor(0.7)
+                Text(TerminalStyle.isEnglishGlass ? "This Mac" : "LOCAL EVENT OBSERVER").foregroundStyle(WorkStyle.muted).lineLimit(1).minimumScaleFactor(0.7)
                 Spacer()
                 Text("ENCODING: UTF-8").foregroundStyle(WorkStyle.muted)
                 HStack(spacing: 5) {
@@ -366,22 +366,23 @@ struct HistoryRecordsView: View {
                 }
             }
             HStack(spacing: 10) {
-                Text("LOG JOURNAL: \(HistoryStore.maximumEntries) ENTRIES MAX")
+                Text("LOG JOURNAL: \(HistoryStore.totalCapacity) ENTRIES MAX")
                 Spacer(minLength: 0)
                 Text(LF("显示 %d / %d", presentation.entries.count, model.history.count))
                 Text("// STORAGE: " + fileSize).foregroundStyle(TerminalStyle.accent)
             }.font(TerminalStyle.mono(9)).foregroundStyle(WorkStyle.muted)
                 .padding(.horizontal, 16).frame(height: 38).background(WorkStyle.surface)
         }.background(TerminalStyle.recess)
-            .overlay(Rectangle().strokeBorder(WorkStyle.line))
+            .clipShape(PanelShape())
+            .overlay(PanelShape().strokeBorder(WorkStyle.line))
     }
 
     private var tableHeader: some View {
         HStack(spacing: 10) {
-            Text("TIMESTAMP").frame(width: timestampWidth, alignment: .leading)
-            Text("EVENT DESCRIPTOR").frame(width: descriptorWidth, alignment: .leading)
-            Text("PAYLOAD & RUNTIME STATE").frame(maxWidth: .infinity, alignment: .leading)
-            Text("SUBSYSTEM TOKEN").frame(width: subsystemWidth, alignment: .trailing)
+            Text(TerminalStyle.isEnglishGlass ? "Time" : "TIMESTAMP").frame(width: timestampWidth, alignment: .leading)
+            Text(TerminalStyle.isEnglishGlass ? "Event" : "EVENT DESCRIPTOR").frame(width: descriptorWidth, alignment: .leading)
+            Text(TerminalStyle.isEnglishGlass ? "Details" : "PAYLOAD & RUNTIME STATE").frame(maxWidth: .infinity, alignment: .leading)
+            Text(TerminalStyle.isEnglishGlass ? "Source" : "SUBSYSTEM TOKEN").frame(width: subsystemWidth, alignment: .trailing)
         }.font(TerminalStyle.mono(8)).foregroundStyle(WorkStyle.muted).lineLimit(1).minimumScaleFactor(0.7)
             .padding(.horizontal, 16).frame(height: 29).background(WorkStyle.surface.opacity(0.65))
             .overlay(alignment: .bottom) { Rectangle().fill(WorkStyle.line).frame(height: 1) }
@@ -404,7 +405,7 @@ struct HistoryRecordsView: View {
                     Rectangle().fill(category.color).frame(width: 6, height: 6)
                     Text(row.descriptor).font(TerminalStyle.mono(9)).foregroundStyle(category.color)
                         .lineLimit(1).minimumScaleFactor(0.7)
-                }.padding(.horizontal, 5).padding(.vertical, 3).background(TerminalStyle.silver)
+                }.padding(.horizontal, 5).padding(.vertical, 3).background(TerminalStyle.silver, in: PanelShape())
                 Text("ID: " + entry.id.uuidString.prefix(8)).font(TerminalStyle.mono(8)).foregroundStyle(WorkStyle.muted)
                     .textSelection(.enabled)
             }.frame(width: descriptorWidth, alignment: .leading)
@@ -418,8 +419,8 @@ struct HistoryRecordsView: View {
             }.frame(maxWidth: .infinity, alignment: .leading)
             VStack(alignment: .trailing, spacing: 7) {
                 Text(row.subsystem).font(TerminalStyle.mono(8)).foregroundStyle(category.color)
-                    .padding(.horizontal, 6).padding(.vertical, 3).background(TerminalStyle.silver)
-                    .overlay(alignment: .leading) { Rectangle().fill(category.color).frame(width: 2) }
+                    .padding(.horizontal, 6).padding(.vertical, 3).background(TerminalStyle.silver, in: PanelShape())
+                    .overlay(alignment: .leading) { if !TerminalStyle.isGlass { Rectangle().fill(category.color).frame(width: 2) } }
                     .lineLimit(1).minimumScaleFactor(0.65)
                 Text(state.title).font(TerminalStyle.mono(8)).foregroundStyle(state.color)
             }.frame(width: subsystemWidth, alignment: .trailing)

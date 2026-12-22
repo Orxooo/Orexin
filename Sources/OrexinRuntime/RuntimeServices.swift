@@ -18,6 +18,7 @@ package struct HistoryEntry: Codable, Identifiable {
     /// Power-assertion changes have a separate allowance so they never displace
     /// mode, session, rule and task events.
     static let maximumAssertionEntries = 50
+    package static let totalCapacity = maximumEntries + maximumAssertionEntries
     package let url: URL?
     var entries: [HistoryEntry]
     init(url: URL?) {

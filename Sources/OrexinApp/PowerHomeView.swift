@@ -13,6 +13,11 @@ struct PowerHomeView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     private var working: Bool { model.active == .background || model.active == .desk || model.keepsAwake || model.runsWithLidClosed }
     private var statusColor: Color { model.error ? TerminalStyle.warning : model.awakeOptionsVerified ? TerminalStyle.signal : TerminalStyle.amber }
+    private var idleSleep: String {
+        guard model.snapshot != nil else { return "待核验" }
+        if AppLanguage.selected == .english { return model.keepsAwake ? "Prevented" : "Allowed" }
+        return model.keepsAwake ? "NoIdleSleep" : "None"
+    }
     private var status: String {
         if model.busy { return "正在切换" }
         if model.pending != nil { return "等待设置" }
@@ -70,17 +75,17 @@ struct PowerHomeView: View {
             if model.helperStatus != .enabled && !model.helperMessage.isEmpty {
                 WorkNote(text: model.helperMessage)
             }
-        }.padding(18).background(TerminalStyle.recess).overlay(CRTLines()).terminalSurface()
+        }.padding(18).background(TerminalStyle.recess, in: PanelShape()).overlay(CRTLines()).terminalSurface()
     }
     private var heroReadout: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(alignment: .center, spacing: 12) {
                 Text(L(model.aiReading != nil ? "AI 模式" : model.active == .background || model.active == .desk ? "唤醒模式运行中" : model.active?.title ?? "等待核验"))
-                    .font(TerminalStyle.display(32)).lineLimit(1).minimumScaleFactor(0.7).accessibilityAddTraits(.isHeader)
+                    .font(TerminalStyle.display(TerminalStyle.isEnglishGlass ? 27 : 32)).lineLimit(1).minimumScaleFactor(0.7).accessibilityAddTraits(.isHeader)
                 HStack(spacing: 7) {
                     TerminalSignal(color: statusColor)
-                    Text(L(status)).font(.system(size: 10, weight: .semibold)).foregroundStyle(statusColor)
-                }.padding(6).background(TerminalStyle.surface)
+                    Text(L(status)).font(.system(size: TerminalStyle.isEnglishGlass ? 11 : 10, weight: .semibold)).foregroundStyle(statusColor).fixedSize(horizontal: true, vertical: false)
+                }.padding(6).background(TerminalStyle.surface, in: PanelShape())
                 if model.busy { ProgressView().controlSize(.small) }
             }
             if let reading = model.aiReading {
@@ -88,7 +93,7 @@ struct PowerHomeView: View {
             }
             HStack(spacing: 8) {
                 OrbitalReadout(label: "THERMAL // 温度压力", value: model.thermalSummary, color: model.thermalProtectionRequired ? TerminalStyle.warning : TerminalStyle.signal)
-                OrbitalReadout(label: "ASSERTION // 系统断言", value: model.snapshot == nil ? "待核验" : model.keepsAwake ? "NoIdleSleep" : "None")
+                OrbitalReadout(label: "ASSERTION // 系统断言", value: idleSleep)
                 OrbitalReadout(label: "UPTIME // 系统运行", value: systemUptime, color: TerminalStyle.signal)
             }
             termination
@@ -96,10 +101,11 @@ struct PowerHomeView: View {
     }
     private var heroMetadata: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text(L("SESSION STATUS // 实时会话状态")).font(TerminalStyle.mono(10)).tracking(0.8).foregroundStyle(TerminalStyle.muted)
+            if !TerminalStyle.isGlass { Text(L("SESSION STATUS // 实时会话状态")).font(TerminalStyle.mono(10)).tracking(0.8).foregroundStyle(TerminalStyle.muted)
+            }
             HStack(spacing: 6) {
                 TerminalIcon(name: "checkmark.shield", size: 13)
-                Text(L(model.helperStatus == .enabled ? "合盖服务已授权" : "合盖服务尚未授权")).font(.system(size: 10))
+                Text(L(model.helperStatus == .enabled ? "合盖服务已授权" : "合盖服务尚未授权")).font(.system(size: TerminalStyle.isEnglishGlass ? 12 : 10))
             }.foregroundStyle(model.helperStatus == .enabled ? TerminalStyle.signal : TerminalStyle.amber)
         }
     }
@@ -125,15 +131,15 @@ struct PowerHomeView: View {
                 terminationSummary
                 terminationActions
             }
-        }.padding(12).background(TerminalStyle.surface)
-            .overlay(Rectangle().strokeBorder(TerminalStyle.line.opacity(0.6)))
+        }.padding(12).background(TerminalStyle.surface, in: PanelShape())
+            .overlay(PanelShape().strokeBorder(TerminalStyle.line.opacity(0.6)))
             .padding(.top, 16)
     }
     private var terminationSummary: some View {
         HStack(spacing: 8) {
             VStack(alignment: .leading, spacing: 5) {
-                Text(L("结束条件 // TERMINATION")).font(TerminalStyle.mono(9)).foregroundStyle(TerminalStyle.muted)
-                Text(L(endSummary)).font(.system(size: 11)).lineLimit(2).help(endSummary)
+                Text(L("结束条件 // TERMINATION")).font(TerminalStyle.mono(TerminalStyle.isEnglishGlass ? 11 : 9)).foregroundStyle(TerminalStyle.muted)
+                Text(L(endSummary)).font(.system(size: 11)).lineLimit(2).help(L(endSummary))
             }.frame(maxWidth: .infinity, alignment: .leading)
             if sessions.deadline != nil {
                 Button(L("+15 分钟")) { Task { _ = await sessions.extendRemotely(minutes: 15); model.onUpdate?() } }
@@ -164,9 +170,9 @@ struct PowerHomeView: View {
     }
     private var controls: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text(L("CONTROL MATRIX // 策略调控")).font(TerminalStyle.mono(10)).foregroundStyle(TerminalStyle.muted).padding(.top, 16).padding(.bottom, 12)
+            Text(L(TerminalStyle.isEnglishGlass ? "唤醒选项" : TerminalStyle.isGlass ? "唤醒配置" : "CONTROL MATRIX // 策略调控")).font(TerminalStyle.isEnglishGlass ? .headline : TerminalStyle.mono(10)).foregroundStyle(TerminalStyle.muted).padding(.top, 16).padding(.bottom, 12)
             PowerAssertionRows(model: model, sessions: sessions).padding(.bottom, 16)
-        }.padding(.horizontal, 18).background(TerminalStyle.surface)
+        }.padding(.horizontal, 18).background(TerminalStyle.surface, in: PanelShape())
     }
 }
 
@@ -248,11 +254,13 @@ struct TerminalPowerToggle: View {
     var body: some View {
         HStack(spacing: 12) {
             TerminalIcon(name: icon, size: 21).foregroundStyle(TerminalStyle.accent).frame(width: 32, height: 32)
-                .background(TerminalStyle.recess).overlay(Rectangle().strokeBorder(TerminalStyle.line))
+                .background(TerminalStyle.recess, in: PanelShape()).overlay(PanelShape().strokeBorder(TerminalStyle.line))
             VStack(alignment: .leading, spacing: 5) {
+                if TerminalStyle.isGlass { heading } else {
                 ViewThatFits(in: .horizontal) {
                     HStack(spacing: 8) { heading; codeBadge }
                     VStack(alignment: .leading, spacing: 4) { heading; codeBadge }
+                }
                 }
                 if let detail {
                     Text(L(detail)).font(.system(size: 10)).foregroundStyle(TerminalStyle.muted)
@@ -263,16 +271,16 @@ struct TerminalPowerToggle: View {
             Toggle(L(title), isOn: $isOn).labelsHidden().toggleStyle(TerminalSwitchStyle())
         }.frame(minHeight: compact ? 40 : 46)
             .padding(.vertical, compact ? 8 : 12).padding(.horizontal, 12)
-            .background(isOn ? TerminalStyle.selection.opacity(0.25) : TerminalStyle.recess.opacity(0.5))
-            .overlay(Rectangle().strokeBorder(TerminalStyle.line.opacity(0.45)))
-            .overlay(alignment: .leading) { Rectangle().fill(isOn ? TerminalStyle.accent : TerminalStyle.line).frame(width: 2) }
+            .background(isOn ? TerminalStyle.selection.opacity(0.25) : TerminalStyle.recess.opacity(0.5), in: PanelShape())
+            .overlay(PanelShape().strokeBorder(TerminalStyle.line.opacity(0.45)))
+            .overlay(alignment: .leading) { if !TerminalStyle.isGlass { Rectangle().fill(isOn ? TerminalStyle.accent : TerminalStyle.line).frame(width: 2) } }
     }
     private var heading: some View {
         Text(L(title)).font(.system(size: compact ? 12 : 13, weight: .semibold)).fixedSize(horizontal: false, vertical: true)
     }
     private var codeBadge: some View {
         Text(code).font(TerminalStyle.mono(8)).foregroundStyle(TerminalStyle.signal)
-            .padding(.horizontal, 5).padding(.vertical, 3).background(TerminalStyle.silver.opacity(0.65))
+            .padding(.horizontal, 5).padding(.vertical, 3).background(TerminalStyle.silver.opacity(0.65), in: PanelShape())
     }
 }
 
@@ -293,6 +301,57 @@ struct ModeRack: View {
     @State private var configuring = false
     @State private var names = ""
     @State private var scanning = false
+
+    private func openAISettings() {
+        names = model.customAgents.joined(separator: ", ")
+        configuring = true
+    }
+
+    @ViewBuilder private var customizeAIButton: some View {
+        if TerminalStyle.isGlass {
+            Button(action: openAISettings) {
+                HStack(spacing: 7) {
+                    TerminalIcon(name: "gearshape", size: 16)
+                    Text(L("自定义 AI"))
+                }
+            }
+            .buttonStyle(TerminalButtonStyle(width: 112))
+            .workKeyboardFocus(radius: 11)
+            .padding(.trailing, 10).padding(.bottom, 9)
+        } else {
+            Button(action: openAISettings) {
+                HStack(spacing: 5) {
+                    TerminalIcon(name: "sliders", size: 13)
+                    Text(L("自定义 AI")).font(.system(size: 11))
+                }.foregroundStyle(TerminalStyle.accent).padding(12).padding(.bottom, 7)
+            }.buttonStyle(TerminalPlainButtonStyle()).workKeyboardFocus(radius: 0)
+        }
+    }
+
+    private func glassMode(ai: Bool, mode: WorkMode, selected: Bool) -> some View {
+        HStack(spacing: 10) {
+            TerminalIcon(name: ai ? "cpu" : mode == .normal ? "moon.zzz" : "sun.max", size: 22)
+                .font(.title2).foregroundStyle(Color.accentColor)
+            Text(ai ? L("AI 模式") : mode.title).font(.headline)
+            Spacer(minLength: 0)
+            if ai && scanning { ProgressView().controlSize(.small) }
+        }.padding(16)
+            .frame(maxWidth: .infinity, minHeight: model.sessions.isActive || model.sessions.isStarting ? 114 : 88, alignment: .topLeading)
+            .overlay(alignment: .bottomLeading) {
+                if ai && (model.sessions.isActive || model.sessions.isStarting) {
+                    Text(L("请先结束当前会话。")).font(.caption2).padding(.horizontal, 12).padding(.bottom, 49)
+                }
+            }
+            .background {
+                let shape = RoundedRectangle(cornerRadius: 18)
+                if #available(macOS 26, *) {
+                    shape.fill(.clear).glassEffect(.regular.tint(selected ? Color.accentColor.opacity(0.22) : nil).interactive(), in: shape)
+                } else {
+                    shape.fill(selected ? TerminalStyle.selection : TerminalStyle.surface)
+                }
+            }
+            .glassSelection(selected, radius: 18)
+    }
     var body: some View {
         HStack(alignment: .top, spacing: 10) {
             ForEach(0..<3, id: \.self) { index in
@@ -307,6 +366,9 @@ struct ModeRack: View {
                         Task { await model.selectAI(); scanning = false }
                     } else { Task { await model.selectWorkPreset(mode) } }
                 } label: {
+                    if TerminalStyle.isGlass {
+                        glassMode(ai: ai, mode: mode, selected: selected)
+                    } else {
                     VStack(alignment: .leading, spacing: 12) {
                         HStack {
                             Text("RACK \(String(format: "%02d", index + 1))").font(TerminalStyle.mono(9))
@@ -327,33 +389,26 @@ struct ModeRack: View {
                         Text(ai && scanning ? "SCANNING..." : selected ? "CURRENT ACTIVE" : "SELECT MODE").font(TerminalStyle.mono(9)).foregroundStyle(selected ? TerminalStyle.signal : TerminalStyle.muted)
                     }.frame(maxWidth: .infinity, minHeight: 84, alignment: .topLeading).padding(13)
                         .background(selected ? TerminalStyle.surface : TerminalStyle.recess)
-                        .overlay(Rectangle().strokeBorder(TerminalStyle.line.opacity(0.65)))
+                        .overlay(PanelShape().strokeBorder(TerminalStyle.line.opacity(0.65)))
                         .overlay(alignment: .top) { Rectangle().fill(selected ? TerminalStyle.accent : TerminalStyle.line).frame(height: 2) }
+                    }
                 }.buttonStyle(TerminalPlainButtonStyle()).workKeyboardFocus(radius: 0)
                     .disabled(model.busy || scanning || (ai && (model.pending != nil || model.sessions.isActive || model.sessions.isStarting)))
                     .accessibilityAddTraits(selected ? [.isSelected] : [])
                     .overlay(alignment: .bottomTrailing) {
-                        if ai {
-                            Button {
-                                names = model.customAgents.joined(separator: ", ")
-                                configuring = true
-                            } label: {
-                                HStack(spacing: 5) {
-                                    TerminalIcon(name: "sliders", size: 13)
-                                    Text(L("自定义 AI")).font(.system(size: 11))
-                                }.foregroundStyle(TerminalStyle.accent).padding(12).padding(.bottom, 7)
-                            }.buttonStyle(TerminalPlainButtonStyle()).workKeyboardFocus(radius: 0)
-                        }
+                        if ai { customizeAIButton }
                     }
             }
         }.animation(reduceMotion ? nil : .easeInOut(duration: 0.2), value: model.active)
-        .terminalPopup(isPresented: $configuring, width: 480) {
+        .terminalPopup(isPresented: $configuring, width: 480, centered: TerminalStyle.isGlass) {
             VStack(alignment: .leading, spacing: 14) {
                 Text(L("AI 模式")).font(TerminalStyle.display(19))
                 Text("Codex · Claude Code · Gemini CLI · Cursor Agent · Copilot CLI · OpenCode · Aider · Amp").font(TerminalStyle.mono(12))
                 Text(L("根据进程和会话文件活动判断。交互任务静默 2 分钟后释放保活。"))
                 Text(L("自定义进程或脚本运行期间持续保活。多个名称用逗号分隔。"))
                 TextField("my-agent, worker.py", text: $names)
+                    .textFieldStyle(TerminalTextFieldStyle(height: 36))
+                    .workKeyboardFocus(radius: 11)
                 if AppModel.parsedAgents(names) == nil {
                     Text(L("请输入独立的进程或脚本名称，避免路径和通用解释器。")).foregroundStyle(TerminalStyle.warning)
                 }
@@ -365,10 +420,13 @@ struct ModeRack: View {
                         configuring = false
                         model.customAgents = items
                         if model.aiReading != nil { Task { await model.selectAI(items) } }
-                    }.disabled(AppModel.parsedAgents(names) == nil)
+                    }.buttonStyle(TerminalButtonStyle(prominent: TerminalStyle.isGlass))
+                        .disabled(AppModel.parsedAgents(names) == nil)
                 }
             }.font(.system(size: 13)).foregroundStyle(TerminalStyle.ink).padding(22)
-                .background(TerminalStyle.surface).buttonStyle(TerminalButtonStyle())
+                .background(TerminalStyle.surface, in: PanelShape(22))
+                .overlay(PanelShape(22).strokeBorder(TerminalStyle.line).allowsHitTesting(false))
+                .buttonStyle(TerminalButtonStyle())
         }
     }
 }

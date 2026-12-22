@@ -68,9 +68,9 @@ struct TaskIntegrationsView: View {
     private func codeExample(_ text: String) -> some View {
         ScrollView(.horizontal) {
             Text(text).font(TerminalStyle.mono(10)).textSelection(.enabled).fixedSize(horizontal: true, vertical: false)
-                .padding(12)
+                .padding(12).background(GlassScroller())
         }.frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-            .background(TerminalStyle.recess).gridCellUnsizedAxes(.horizontal)
+            .background(TerminalStyle.recess, in: PanelShape()).gridCellUnsizedAxes(.horizontal)
     }
     private var cliCopy: some View {
         HStack {

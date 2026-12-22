@@ -42,8 +42,8 @@ struct AutoTeardownView: View {
                         scheduleField
                         scheduleButton.frame(maxWidth: .infinity, alignment: .trailing)
                     }
-                }.padding(12).background(TerminalStyle.recess)
-                    .overlay(Rectangle().strokeBorder(TerminalStyle.line.opacity(0.5)))
+                }.padding(12).background(TerminalStyle.recess, in: PanelShape())
+                    .overlay(PanelShape().strokeBorder(TerminalStyle.line.opacity(0.5)))
                 if let end = model.automation.deadline {
                     HStack(spacing: 12) {
                         Text(end.formatted(Date.FormatStyle(date: .abbreviated, time: .shortened).locale(AppLanguage.selected.locale)) + L(" 请求休眠并锁定"))
@@ -51,7 +51,7 @@ struct AutoTeardownView: View {
                             .fixedSize(horizontal: false, vertical: true)
                         Spacer(minLength: 0)
                         Button(L("取消定时"), action: model.cancelTimer)
-                    }.padding(10).background(TerminalStyle.selection.opacity(0.3))
+                    }.padding(10).background(TerminalStyle.selection.opacity(0.3), in: PanelShape())
                 } else if !canSchedule {
                     WorkNote(text: "先在工作模式页开启保持唤醒，再设置恢复时间。")
                 }
@@ -68,24 +68,28 @@ struct AutoTeardownView: View {
             date = Date().addingTimeInterval(Double(minutes * 60))
         } label: {
             VStack(alignment: .leading, spacing: 10) {
-                HStack {
-                    Text("SLOT::0\(minutes == 30 ? 1 : minutes == 60 ? 2 : 3)").font(TerminalStyle.mono(9))
-                    Spacer(minLength: 0)
-                    TerminalSignal(color: selected ? TerminalStyle.accent : TerminalStyle.line)
-                }.foregroundStyle(selected ? TerminalStyle.accent : TerminalStyle.muted)
+                if !TerminalStyle.isEnglishGlass {
+                    HStack {
+                        Text("SLOT::0\(minutes == 30 ? 1 : minutes == 60 ? 2 : 3)").font(TerminalStyle.mono(9))
+                        Spacer(minLength: 0)
+                        TerminalSignal(color: selected ? TerminalStyle.accent : TerminalStyle.line)
+                    }.foregroundStyle(selected ? TerminalStyle.accent : TerminalStyle.muted)
+                }
                 HStack(alignment: .firstTextBaseline, spacing: 4) {
                     Text(minutes == 30 ? "30" : "\(minutes / 60)").font(TerminalStyle.mono(29))
                     Text(L(minutes == 30 ? "分钟后" : "小时后")).font(.system(size: 11))
                 }.foregroundStyle(TerminalStyle.ink)
-                Rectangle().fill(selected ? TerminalStyle.accent.opacity(0.5) : TerminalStyle.line).frame(height: 1)
-                HStack {
-                    Text("TGT_SPAN")
-                    Spacer(minLength: 0)
-                    Text(minutes == 30 ? "+30M" : "+\(minutes / 60).0H")
-                }.font(TerminalStyle.mono(8)).foregroundStyle(selected ? TerminalStyle.accent : TerminalStyle.muted)
-            }.frame(maxWidth: .infinity, minHeight: 80, alignment: .leading).padding(12)
-                .background(selected ? TerminalStyle.selection.opacity(0.4) : TerminalStyle.recess)
-                .overlay(Rectangle().strokeBorder(selected ? TerminalStyle.accent : TerminalStyle.line, lineWidth: selected ? 2 : 1))
+                if !TerminalStyle.isEnglishGlass {
+                    Rectangle().fill(selected ? TerminalStyle.accent.opacity(0.5) : TerminalStyle.line).frame(height: 1)
+                    HStack {
+                        Text("TGT_SPAN")
+                        Spacer(minLength: 0)
+                        Text(minutes == 30 ? "+30M" : "+\(minutes / 60).0H")
+                    }.font(TerminalStyle.mono(8)).foregroundStyle(selected ? TerminalStyle.accent : TerminalStyle.muted)
+                }
+            }.frame(maxWidth: .infinity, minHeight: TerminalStyle.isEnglishGlass ? 42 : 80, alignment: TerminalStyle.isEnglishGlass ? .center : .leading).padding(12)
+                .background(selected ? TerminalStyle.selection.opacity(0.4) : TerminalStyle.recess, in: PanelShape())
+                .overlay(PanelShape().strokeBorder(selected ? TerminalStyle.accent : TerminalStyle.line, lineWidth: selected ? 2 : 1))
         }.buttonStyle(TerminalPlainButtonStyle()).workKeyboardFocus(radius: 0)
             .accessibilityLabel(LF("%d 分钟后休眠并锁定", minutes))
             .accessibilityAddTraits(selected ? [.isSelected] : [])
@@ -107,8 +111,8 @@ struct AutoTeardownView: View {
         WorkCard(title: "低电量保护 // BATTERY SAFEGUARD") {
             WorkToggle(title: "电池供电时自动保护", icon: "bolt.fill",
                        isOn: Binding(get: { model.automation.batteryEnabled }, set: { model.setBatteryProtection(enabled: $0, threshold: model.automation.batteryThreshold) }))
-                .padding(12).background(TerminalStyle.recess)
-                .overlay(Rectangle().strokeBorder(TerminalStyle.line.opacity(0.5)))
+                .padding(12).background(TerminalStyle.recess, in: PanelShape())
+                .overlay(PanelShape().strokeBorder(TerminalStyle.line.opacity(0.5)))
             HStack(spacing: 12) {
                 VStack(alignment: .leading, spacing: 5) {
                     Text(L("休眠电量阈值 // CRITICAL THRESHOLD")).font(.system(size: 12, weight: .semibold))
@@ -117,8 +121,8 @@ struct AutoTeardownView: View {
                 TerminalStepper(value: Binding(get: { model.automation.batteryThreshold }, set: { model.setBatteryProtection(enabled: model.automation.batteryEnabled, threshold: $0) }), in: 5...50, step: 5) {
                     Text("\(model.automation.batteryThreshold)%").font(TerminalStyle.mono(27)).foregroundStyle(TerminalStyle.signal)
                 }.fixedSize().accessibilityLabel("休眠电量")
-            }.padding(12).background(TerminalStyle.recess)
-                .overlay(Rectangle().strokeBorder(TerminalStyle.line.opacity(0.5)))
+            }.padding(12).background(TerminalStyle.recess, in: PanelShape())
+                .overlay(PanelShape().strokeBorder(TerminalStyle.line.opacity(0.5)))
             VStack(alignment: .leading, spacing: 12) {
                 HStack {
                     TerminalLabel("低电量休眠倒计时", systemImage: "checkmark.shield")
@@ -137,8 +141,8 @@ struct AutoTeardownView: View {
                     Spacer(minLength: 0)
                     Text(L(model.battery.map { $0.onBattery ? "电池供电" : "已接电源" } ?? "电源未知"))
                 }.font(TerminalStyle.mono(10)).foregroundStyle(TerminalStyle.muted)
-            }.padding(12).background(TerminalStyle.recess.opacity(0.5))
-                .overlay(Rectangle().strokeBorder(TerminalStyle.line.opacity(0.6)))
+            }.padding(12).background(TerminalStyle.recess.opacity(0.5), in: PanelShape())
+                .overlay(PanelShape().strokeBorder(TerminalStyle.line.opacity(0.6)))
             Text(L("提前 5% 提醒；取消后本次工作模式不重复触发，重新选择工作模式即可恢复保护。"))
                 .font(.system(size: 11)).foregroundStyle(TerminalStyle.muted).fixedSize(horizontal: false, vertical: true)
             if model.automation.batterySleepAt != nil || model.automation.jobSleepAt != nil {
@@ -156,11 +160,11 @@ struct AutoTeardownView: View {
                     Text(model.thermalProtectionRequired ? L("温度保护已触发") : LF("系统温度压力：%@", L(model.thermalSummary)))
                         .font(.system(size: 12, weight: .semibold))
                         .foregroundStyle(model.thermalProtectionRequired ? TerminalStyle.warning : TerminalStyle.signal)
-                }.padding(10).frame(maxWidth: .infinity, alignment: .leading).background(TerminalStyle.recess)
+                }.padding(10).frame(maxWidth: .infinity, alignment: .leading).background(TerminalStyle.recess, in: PanelShape())
                 if let countdown = model.countdownText { Text(countdown).font(TerminalStyle.mono(12)).foregroundStyle(TerminalStyle.accent) }
                 HStack(spacing: 8) {
                     TerminalSignal(color: model.verifiedWork ? TerminalStyle.signal : TerminalStyle.line)
-                    Text(model.verifiedWork ? "WORK ENGAGED" : "STANDBY").font(TerminalStyle.mono(10)).foregroundStyle(TerminalStyle.accent)
+                    Text(TerminalStyle.isEnglishGlass ? (model.verifiedWork ? "Active" : "Standby") : (model.verifiedWork ? "WORK ENGAGED" : "STANDBY")).font(TerminalStyle.mono(10)).foregroundStyle(TerminalStyle.accent)
                     Spacer(minLength: 8)
                     Button(L("温度保护")) { NotificationCenter.default.post(name: .orexinOpenTemperature, object: nil) }
                         .buttonStyle(TerminalButtonStyle()).workKeyboardFocus(radius: 0)

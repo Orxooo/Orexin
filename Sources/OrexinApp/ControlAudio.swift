@@ -47,6 +47,10 @@ struct ControlPressFeedback: ViewModifier {
     @State private var revision = 0
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     func body(content: Content) -> some View {
+        if TerminalStyle.isGlass { content }
+        else { terminalFeedback(content) }
+    }
+    private func terminalFeedback(_ content: Content) -> some View {
         content
             .overlay { Rectangle().fill(TerminalStyle.accent.opacity(flash ? 0.12 : 0)).allowsHitTesting(false) }
             .shadow(color: TerminalStyle.accent.opacity(flash ? 0.35 : 0), radius: 8)

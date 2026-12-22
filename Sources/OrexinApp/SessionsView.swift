@@ -65,17 +65,17 @@ struct SessionsView: View {
             VStack(spacing: 14) {
                 HStack(spacing: 7) {
                     TerminalSignal(color: TerminalStyle.accent)
-                    Text("OREXIN // LUNA.CORE").font(TerminalStyle.mono(11))
+                    Text(TerminalStyle.isEnglishGlass ? "Session Status" : "OREXIN // LUNA.CORE").font(TerminalStyle.mono(11))
                     Spacer(minLength: 0)
                     Rectangle().fill(model.verifiedWork ? TerminalStyle.signal : TerminalStyle.line).frame(width: 5, height: 5)
                 }
                 Rectangle().fill(TerminalStyle.line.opacity(0.6)).frame(height: 1)
                 OrbitalMoon(phase: model.active?.rawValue ?? "unknown", labels: false)
-                    .frame(height: 250).background(TerminalStyle.recess)
-                    .overlay(Rectangle().strokeBorder(TerminalStyle.line.opacity(0.5)))
+                    .frame(height: 250).background(TerminalStyle.recess, in: PanelShape())
+                    .overlay(PanelShape().strokeBorder(TerminalStyle.line.opacity(0.5)))
                 VStack(spacing: 14) {
                     HStack {
-                        Text("REMAINING CYCLE").font(TerminalStyle.mono(9)).foregroundStyle(TerminalStyle.muted)
+                        Text(TerminalStyle.isEnglishGlass ? "Time Remaining" : "REMAINING CYCLE").font(TerminalStyle.mono(9)).foregroundStyle(TerminalStyle.muted)
                         Spacer(minLength: 0)
                         TerminalSignal(color: controller.isActive ? TerminalStyle.signal : TerminalStyle.line)
                     }
@@ -89,15 +89,15 @@ struct SessionsView: View {
                             Text(L("延长 1 小时")).lineLimit(1).minimumScaleFactor(0.7).frame(maxWidth: .infinity, minHeight: 36)
                         }
                     }.buttonStyle(TerminalButtonStyle(width: nil)).disabled(!model.verifiedWork || controller.deadline == nil)
-                }.padding(12).background(TerminalStyle.recess)
-                    .overlay(Rectangle().strokeBorder(TerminalStyle.line.opacity(0.5)))
+                }.padding(12).background(TerminalStyle.recess, in: PanelShape())
+                    .overlay(PanelShape().strokeBorder(TerminalStyle.line.opacity(0.5)))
             }.padding(16).terminalSurface()
             VStack(alignment: .leading, spacing: 12) {
                 HStack(spacing: 7) {
                     TerminalIcon(name: "terminal", size: 13).foregroundStyle(TerminalStyle.signal)
                     Text(L("会话记录")).font(.system(size: 11, weight: .medium))
                     Spacer(minLength: 0)
-                    Text("EVENT STREAM").font(TerminalStyle.mono(8)).foregroundStyle(TerminalStyle.muted)
+                    if !TerminalStyle.isEnglishGlass { Text("EVENT STREAM").font(TerminalStyle.mono(8)).foregroundStyle(TerminalStyle.muted) }
                 }
                 Rectangle().fill(TerminalStyle.line.opacity(0.6)).frame(height: 1)
                 ScrollView {
@@ -110,7 +110,7 @@ struct SessionsView: View {
                                     .frame(maxWidth: .infinity, alignment: .leading)
                             }.font(TerminalStyle.mono(9))
                         }
-                    }.frame(maxWidth: .infinity, alignment: .topLeading)
+                    }.frame(maxWidth: .infinity, alignment: .topLeading).background(GlassScroller())
                 }.frame(height: availableWidth >= 920 ? 570 : 240)
             }.padding(16).frame(maxWidth: .infinity, alignment: .topLeading).terminalSurface()
         }.buttonStyle(TerminalButtonStyle())
@@ -125,8 +125,8 @@ struct SessionsView: View {
         sessionPanel(number: "01", title: "会话设置", subtitle: "TARGET PRESETS", signal: TerminalStyle.accent) {
             VStack(alignment: .leading, spacing: 14) {
                 WorkToggle(title: "合盖继续运行", icon: "laptopcomputer", isOn: Binding(get: { controller.defaultMode == .background }, set: { controller.defaultMode = $0 ? .background : .desk }))
-                    .padding(12).background(TerminalStyle.recess)
-                    .overlay(Rectangle().strokeBorder(TerminalStyle.line.opacity(0.4)))
+                    .padding(12).background(TerminalStyle.recess, in: PanelShape())
+                    .overlay(PanelShape().strokeBorder(TerminalStyle.line.opacity(0.4)))
                     .disabled(configurationLocked)
 
                 VStack(alignment: .leading, spacing: 8) {
@@ -182,9 +182,9 @@ struct SessionsView: View {
                     Text(L("∞ 无限")).font(TerminalStyle.mono(11))
                         .frame(maxWidth: .infinity, minHeight: 34)
                         .foregroundStyle(WorkStyle.ink)
-                        .background(controller.endCondition == .indefinite ? TerminalStyle.silver : TerminalStyle.recess)
-                        .overlay(Rectangle().strokeBorder(TerminalStyle.line.opacity(0.45)))
-                        .overlay(alignment: .top) { selectionBar(controller.endCondition == .indefinite) }
+                        .background(controller.endCondition == .indefinite ? TerminalStyle.silver : TerminalStyle.recess, in: PanelShape())
+                        .overlay(PanelShape().strokeBorder(TerminalStyle.line.opacity(0.45)))
+                        .selectionStyle(controller.endCondition == .indefinite)
                         .contentShape(Rectangle())
                 }.buttonStyle(TerminalPlainButtonStyle()).workKeyboardFocus(radius: 0)
                     .accessibilityLabel("不限时，手动结束")
@@ -211,9 +211,9 @@ struct SessionsView: View {
         } label: {
             Text(L(title)).font(TerminalStyle.mono(11)).frame(maxWidth: .infinity, minHeight: 34)
                 .foregroundStyle(WorkStyle.ink)
-                .background(selected ? TerminalStyle.silver : TerminalStyle.recess)
-                .overlay(Rectangle().strokeBorder(TerminalStyle.line.opacity(0.45)))
-                .overlay(alignment: .top) { selectionBar(selected) }
+                .background(selected ? TerminalStyle.silver : TerminalStyle.recess, in: PanelShape())
+                .overlay(PanelShape().strokeBorder(TerminalStyle.line.opacity(0.45)))
+                .selectionStyle(selected)
                 .contentShape(Rectangle())
         }.buttonStyle(TerminalPlainButtonStyle()).workKeyboardFocus(radius: 0)
             .accessibilityLabel(LF("持续 %@ 分钟", minutes.formatted()))
@@ -227,8 +227,8 @@ struct SessionsView: View {
                 sessionStatus
                 sessionButton.frame(maxWidth: .infinity, alignment: .trailing)
             }
-        }.padding(12).background(TerminalStyle.recess)
-            .overlay(Rectangle().strokeBorder(TerminalStyle.accent.opacity(0.45)))
+        }.padding(12).background(TerminalStyle.recess, in: PanelShape())
+            .overlay(PanelShape().strokeBorder(TerminalStyle.accent.opacity(0.45)))
     }
     private var sessionStatus: some View {
         HStack(alignment: .top, spacing: 8) {
@@ -252,9 +252,9 @@ struct SessionsView: View {
                 TerminalIcon(name: controller.isActive ? "stop.fill" : "play", size: 15)
                 Text(L(controller.isStarting ? "正在核验…" : controller.isActive ? "结束会话" : "开始会话"))
                     .font(.system(size: 16, weight: .semibold))
-                Text(controller.isActive ? "END_SESSION" : "ENGAGE_SESSION").font(TerminalStyle.mono(11))
-            }.frame(minWidth: 210, minHeight: 42)
-        }.buttonStyle(WorkButtonStyle(prominent: true, width: 240)).workKeyboardFocus(radius: 0)
+                if !TerminalStyle.isEnglishGlass { Text(controller.isActive ? "END_SESSION" : "ENGAGE_SESSION").font(TerminalStyle.mono(11)) }
+            }.frame(minWidth: TerminalStyle.isEnglishGlass ? 120 : 210, minHeight: TerminalStyle.isEnglishGlass ? 36 : 42)
+        }.buttonStyle(WorkButtonStyle(prominent: true, width: TerminalStyle.isEnglishGlass ? 160 : 240)).workKeyboardFocus(radius: 0)
             .disabled(controller.isStarting)
     }
 
@@ -353,14 +353,16 @@ struct SessionsView: View {
                                           @ViewBuilder controls: () -> Content) -> some View {
         VStack(alignment: .leading, spacing: 9) {
             HStack(alignment: .center, spacing: 10) {
-                Text("[" + code + "]").font(TerminalStyle.mono(9))
-                    .foregroundStyle(isOn.wrappedValue ? TerminalStyle.accent : WorkStyle.muted)
-                    .frame(width: 63, alignment: .leading)
+                if !TerminalStyle.isEnglishGlass {
+                    Text("[" + code + "]").font(TerminalStyle.mono(9))
+                        .foregroundStyle(isOn.wrappedValue ? TerminalStyle.accent : WorkStyle.muted)
+                        .frame(width: 63, alignment: .leading)
+                }
                 VStack(alignment: .leading, spacing: 5) {
                     ViewThatFits(in: .horizontal) {
                         HStack(spacing: 7) {
                             Text(L(title)).font(.system(size: 13, weight: .semibold))
-                            Text(descriptor).font(TerminalStyle.mono(8)).foregroundStyle(WorkStyle.muted)
+                            if !TerminalStyle.isEnglishGlass { Text(descriptor).font(TerminalStyle.mono(8)).foregroundStyle(WorkStyle.muted) }
                         }
                         Text(L(title)).font(.system(size: 13, weight: .semibold))
                     }
@@ -381,39 +383,37 @@ struct SessionsView: View {
                 }
             }
             controls()
-        }.padding(12).background(TerminalStyle.recess).help(L(report))
-            .overlay(Rectangle().strokeBorder(WorkStyle.line.opacity(0.3)))
+        }.padding(12).background(TerminalStyle.recess, in: PanelShape()).help(L(report))
+            .overlay(PanelShape().strokeBorder(WorkStyle.line.opacity(0.3)))
     }
 
     private func conditionCard(_ condition: SessionEndCondition, title: String, detail: String, index: String) -> some View {
         let selected = controller.endCondition == condition
         return Button { controller.endCondition = condition } label: {
             VStack(alignment: .leading, spacing: 6) {
-                HStack {
-                    Text("COND " + index + " //").font(TerminalStyle.mono(9)).foregroundStyle(selected ? TerminalStyle.accent : WorkStyle.muted)
-                    Spacer(minLength: 0)
-                    TerminalSignal(color: selected ? TerminalStyle.accent : TerminalStyle.line)
+                if !TerminalStyle.isEnglishGlass {
+                    HStack {
+                        Text("COND " + index + " //").font(TerminalStyle.mono(9)).foregroundStyle(selected ? TerminalStyle.accent : WorkStyle.muted)
+                        Spacer(minLength: 0)
+                        if !TerminalStyle.isGlass { TerminalSignal(color: selected ? TerminalStyle.accent : TerminalStyle.line) }
+                }
                 }
                 Text(L(title)).font(.system(size: 14, weight: .semibold)).fixedSize(horizontal: false, vertical: true)
-            }.frame(maxWidth: .infinity, minHeight: 42, alignment: .topLeading).padding(12)
+            }.frame(maxWidth: .infinity, minHeight: TerminalStyle.isEnglishGlass ? 26 : 42, alignment: TerminalStyle.isEnglishGlass ? .leading : .topLeading).padding(12)
                 .foregroundStyle(WorkStyle.ink)
-                .background(selected ? TerminalStyle.silver : TerminalStyle.recess)
-                .overlay(Rectangle().strokeBorder(selected ? TerminalStyle.accent.opacity(0.8) : TerminalStyle.line.opacity(0.45)))
-                .overlay(alignment: .top) { selectionBar(selected) }
+                .background(selected ? TerminalStyle.silver : TerminalStyle.recess, in: PanelShape())
+                .overlay(PanelShape().strokeBorder(selected ? TerminalStyle.accent.opacity(0.8) : TerminalStyle.line.opacity(0.45)))
+                .selectionStyle(selected)
                 .contentShape(Rectangle())
         }.buttonStyle(TerminalPlainButtonStyle()).workKeyboardFocus(radius: 0)
             .accessibilityLabel(title + "，" + detail)
             .accessibilityAddTraits(selected ? [.isSelected] : [])
     }
 
-    private func selectionBar(_ selected: Bool) -> some View {
-        Rectangle().fill(TerminalStyle.accent).frame(height: 2).opacity(selected ? 1 : 0).allowsHitTesting(false)
-    }
-
     private func fieldHeading(_ title: String, subtitle: String) -> some View {
         HStack(spacing: 8) {
             Text(L(title)).font(WorkType.controlLabel)
-            Text("// " + subtitle).font(TerminalStyle.mono(10)).foregroundStyle(WorkStyle.muted)
+            if !TerminalStyle.isEnglishGlass { Text("// " + subtitle).font(TerminalStyle.mono(10)).foregroundStyle(WorkStyle.muted) }
         }
     }
 

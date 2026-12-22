@@ -7,7 +7,12 @@ import UniformTypeIdentifiers
 import OrexinKit
 import OrexinRuntime
 
+extension EnvironmentValues {
+    @Entry var editorWindowHeight: CGFloat = 780
+}
+
 struct TriggersView: View {
+    @Environment(\.editorWindowHeight) private var editorWindowHeight
     @ObservedObject var controller: TriggerController
     @State private var editing: TriggerRule?
     @State private var diagnostics = TriggerSnapshot()
@@ -25,15 +30,17 @@ struct TriggersView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
-            masterBus.terminalPopup(isPresented: Binding(get: { editing != nil }, set: { if !$0 { editing = nil } }), width: 650) {
+            masterBus.terminalPopup(isPresented: Binding(get: { editing != nil }, set: { if !$0 { editing = nil } }), width: 650, centered: TerminalStyle.isGlass) {
                 if let rule = editing {
-                    TriggerRuleEditor(rule: rule, controller: controller) { editing = nil }.id(rule.id)
+                    TriggerRuleEditor(rule: rule, controller: controller) { editing = nil }
+                        .environment(\.editorWindowHeight, editorWindowHeight).id(rule.id)
                 }
             }
             HStack {
                 Text(L("REG BAY // 规则机架")).font(TerminalStyle.mono(10)).foregroundStyle(TerminalStyle.muted)
                 Spacer()
-                Text(controller.rules.isEmpty ? "DRAFT TEMPLATES · " + L("尚未配置规则") : "\(controller.rules.count) CONFIGURED PROFILES")
+                Text(TerminalStyle.isEnglishGlass ? (controller.rules.isEmpty ? "Templates" : String(controller.rules.count)) :
+                    (controller.rules.isEmpty ? "DRAFT TEMPLATES · " + L("尚未配置规则") : "\(controller.rules.count) CONFIGURED PROFILES"))
                     .font(TerminalStyle.mono(9)).foregroundStyle(TerminalStyle.muted)
             }
             ViewThatFits(in: .horizontal) {
@@ -75,14 +82,14 @@ struct TriggersView: View {
     private var masterSummary: some View {
         HStack(alignment: .center, spacing: 14) {
             TerminalIcon(name: "bolt.fill", size: 25).foregroundStyle(TerminalStyle.accent)
-                .frame(width: 42, height: 48).background(TerminalStyle.recess)
-                .overlay(Rectangle().strokeBorder(TerminalStyle.line))
+                .frame(width: 42, height: 48).background(TerminalStyle.recess, in: PanelShape())
+                .overlay(PanelShape().strokeBorder(TerminalStyle.line))
             VStack(alignment: .leading, spacing: 7) {
                 HStack(spacing: 8) {
                     Text(L("启用自动触发")).font(.system(size: 17, weight: .semibold)).accessibilityAddTraits(.isHeader)
-                    Text(controller.enabled ? "BUS::ARMED" : "BUS::PAUSED").font(TerminalStyle.mono(9))
+                    Text(TerminalStyle.isEnglishGlass ? (controller.enabled ? "On" : "Off") : (controller.enabled ? "BUS::ARMED" : "BUS::PAUSED")).font(TerminalStyle.mono(9))
                         .foregroundStyle(controller.enabled ? TerminalStyle.signal : TerminalStyle.muted)
-                        .padding(.horizontal, 5).padding(.vertical, 3).background(TerminalStyle.recess)
+                        .padding(.horizontal, 5).padding(.vertical, 3).background(TerminalStyle.recess, in: PanelShape())
                 }
                 Text(LF("%d 条启用 · %d 条暂停", controller.rules.filter(\.enabled).count, controller.rules.filter { !$0.enabled }.count))
                     .font(TerminalStyle.mono(9)).foregroundStyle(TerminalStyle.signal)
@@ -92,10 +99,10 @@ struct TriggersView: View {
     private var masterActions: some View {
         HStack(alignment: .center, spacing: 14) {
             HStack(spacing: 12) {
-                Text("MASTER_BUS").font(TerminalStyle.mono(8)).foregroundStyle(TerminalStyle.muted)
+                if !TerminalStyle.isEnglishGlass { Text("MASTER_BUS").font(TerminalStyle.mono(8)).foregroundStyle(TerminalStyle.muted) }
                 Toggle(L("启用自动触发"), isOn: $controller.enabled).labelsHidden().toggleStyle(TerminalSwitchStyle())
-            }.padding(.horizontal, 12).frame(height: 36).background(TerminalStyle.recess)
-                .overlay(Rectangle().strokeBorder(TerminalStyle.line.opacity(0.7)))
+            }.padding(.horizontal, 12).frame(height: 36).background(TerminalStyle.recess, in: PanelShape())
+                .overlay(PanelShape().strokeBorder(TerminalStyle.line.opacity(0.7)))
             Button { editing = TriggerRule() } label: {
                 TerminalLabel("新建规则", systemImage: "plus")
             }.workKeyboardFocus(radius: 0)
@@ -120,7 +127,7 @@ struct TriggersView: View {
             rackRow("LID // 合盖策略", rule.mode == .background ? "允许合盖继续运行" : "合盖后允许休眠", color: TerminalStyle.signal)
             rackRow("PRIORITY // 优先级", "\(rule.priority) · 持续 \(rule.sustainedMatchSeconds.formatted()) 秒 · 冷却 \(rule.cooldownSeconds.formatted()) 秒")
             rackRow("FALLBACK // 收尾", "条件解除后恢复正常模式")
-        }.padding(10).background(TerminalStyle.recess)
+        }.padding(10).background(TerminalStyle.recess, in: PanelShape())
     }
 
     private func ruleControls(_ rule: TriggerRule) -> some View {
@@ -176,7 +183,7 @@ struct TriggersView: View {
                 rackRow("ACTION // 执行", "启动唤醒模式并设置合盖行为")
                 rackRow("LID // 合盖策略", "跟随所选工作模式")
                 rackRow("FALLBACK // 收尾", "条件解除后恢复正常模式")
-            }.padding(10).background(TerminalStyle.recess)
+            }.padding(10).background(TerminalStyle.recess, in: PanelShape())
             HStack {
                 Text(L("未配置 · 不会自动执行")).font(.system(size: 9)).foregroundStyle(TerminalStyle.muted)
                 Spacer(minLength: 0)
@@ -189,7 +196,7 @@ struct TriggersView: View {
     private func cardHeading(name: String, icon: String, number: Int, identifier: String, status: String, color: Color) -> some View {
         HStack(alignment: .top, spacing: 9) {
             TerminalIcon(name: icon, size: 19).foregroundStyle(TerminalStyle.accent).frame(width: 28, height: 31)
-                .background(TerminalStyle.recess).overlay(Rectangle().strokeBorder(TerminalStyle.line))
+                .background(TerminalStyle.recess, in: PanelShape()).overlay(PanelShape().strokeBorder(TerminalStyle.line))
             VStack(alignment: .leading, spacing: 5) {
                 Text(L(name)).font(.system(size: 13, weight: .semibold))
                     .lineLimit(2).fixedSize(horizontal: false, vertical: true)
@@ -197,10 +204,10 @@ struct TriggersView: View {
             }
             Spacer(minLength: 0)
             VStack(alignment: .trailing, spacing: 6) {
-                Text(String(format: "RACK_%02d", number)).font(TerminalStyle.mono(8)).foregroundStyle(TerminalStyle.accent)
+                if !TerminalStyle.isEnglishGlass { Text(String(format: "RACK_%02d", number)).font(TerminalStyle.mono(8)).foregroundStyle(TerminalStyle.accent) }
                 Text(L(status)).font(.system(size: 9)).foregroundStyle(color).fixedSize(horizontal: false, vertical: true)
-                    .padding(.horizontal, 6).padding(.vertical, 4).background(TerminalStyle.recess)
-                    .overlay(Rectangle().strokeBorder(color.opacity(0.45)))
+                    .padding(.horizontal, 6).padding(.vertical, 4).background(TerminalStyle.recess, in: PanelShape())
+                    .overlay(PanelShape().strokeBorder(color.opacity(0.45)))
             }
         }.frame(minHeight: 42, alignment: .top)
     }
@@ -236,7 +243,7 @@ struct TriggersView: View {
                 Text("OBSERVED // " + date.formatted(date: .omitted, time: .standard)).font(TerminalStyle.mono(8)).foregroundStyle(TerminalStyle.muted)
             }
             WorkNote(text: "VPN 条件只检测 macOS 网络设置中名称含 Cisco、AnyConnect 或 Secure Client 的服务。客户端没有向系统公开连接状态时显示未知，规则不会匹配。耳机条件读取内置输出标识；USB 或蓝牙耳机请使用指定音频输出规则。")
-                .padding(10).background(TerminalStyle.recess)
+                .padding(10).background(TerminalStyle.recess, in: PanelShape())
             disclosureEntry("更多观测与权限", expanded: showingMore) { showingMore.toggle() }
             if showingMore {
                 additionalObservations.transition(reduceMotion ? .identity : .opacity.combined(with: .offset(y: -6)))
@@ -278,7 +285,7 @@ struct TriggersView: View {
                 }.frame(height: 3).accessibilityHidden(true)
             }
         }.frame(maxWidth: .infinity, alignment: .leading).frame(height: 124).padding(12)
-            .background(TerminalStyle.recess).overlay(Rectangle().strokeBorder(TerminalStyle.line.opacity(0.7)))
+            .background(TerminalStyle.recess, in: PanelShape()).overlay(PanelShape().strokeBorder(TerminalStyle.line.opacity(0.7)))
     }
 
     private var additionalObservations: some View {
@@ -314,8 +321,8 @@ struct TriggersView: View {
                 Spacer(minLength: 12)
                 Text(L(expanded ? "收起" : "展开")).font(TerminalStyle.mono(10)).foregroundStyle(TerminalStyle.accent)
             }.padding(.horizontal, 14).frame(maxWidth: .infinity, minHeight: 46)
-                .background(expanded ? TerminalStyle.selection.opacity(0.5) : TerminalStyle.recess)
-                .overlay(Rectangle().strokeBorder(TerminalStyle.line.opacity(0.7)))
+                .background(expanded ? TerminalStyle.selection.opacity(0.5) : TerminalStyle.recess, in: PanelShape())
+                .overlay(PanelShape().strokeBorder(TerminalStyle.line.opacity(0.7)))
                 .contentShape(Rectangle())
         }.buttonStyle(TerminalPlainButtonStyle()).workKeyboardFocus(radius: 0)
             .accessibilityLabel(L(title)).accessibilityValue(L(expanded ? "已展开" : "已折叠"))
@@ -389,17 +396,17 @@ struct TriggersView: View {
                 Button(L("打开权限设置")) { NotificationCenter.default.post(name: .orexinOpenCorePreferences, object: nil) }
                     .buttonStyle(WorkButtonStyle()).workKeyboardFocus(radius: 0)
             }.frame(minHeight: 36)
-        }.padding(14).frame(maxWidth: .infinity, alignment: .leading).background(TerminalStyle.recess)
-            .overlay(Rectangle().strokeBorder(TerminalStyle.line.opacity(0.6)))
+        }.padding(14).frame(maxWidth: .infinity, alignment: .leading).background(TerminalStyle.recess, in: PanelShape())
+            .overlay(PanelShape().strokeBorder(TerminalStyle.line.opacity(0.6)))
     }
 }
 
 private struct TriggerRackSurface: ViewModifier {
     var active: Bool
     func body(content: Content) -> some View {
-        content.frame(maxWidth: .infinity, alignment: .leading).background(TerminalStyle.surface)
-            .overlay(Rectangle().strokeBorder(TerminalStyle.line.opacity(0.7)))
-            .overlay(alignment: .top) { Rectangle().fill(active ? TerminalStyle.accent : .clear).frame(height: 2) }
+        content.frame(maxWidth: .infinity, alignment: .leading).background(TerminalStyle.surface, in: PanelShape())
+            .overlay(PanelShape().strokeBorder(TerminalStyle.line.opacity(0.7)))
+            .selectionStyle(active)
             .overlay(TerminalBrackets().stroke(TerminalStyle.line, lineWidth: 0.7).padding(5).allowsHitTesting(false))
     }
 }
@@ -430,7 +437,11 @@ struct TriggerRuleEditor: View {
     @State private var trial: TriggerEvaluationReport?
     @State private var trying = false
     @State private var showingAdvanced = false
-    private var editorHeight: CGFloat { min(740, max(440, (NSScreen.main?.visibleFrame.height ?? 836) - 96)) }
+    @Environment(\.editorWindowHeight) private var editorWindowHeight
+    private var editorHeight: CGFloat {
+        let limit = TerminalStyle.isGlass ? editorWindowHeight - 40 : (NSScreen.main?.visibleFrame.height ?? 836) - 96
+        return min(740, max(440, limit))
+    }
     private var expression: Binding<TriggerExpression> {
         Binding(get: { rule.effectiveExpression }, set: { rule.expression = $0; trial = nil })
     }
@@ -455,10 +466,13 @@ struct TriggerRuleEditor: View {
                         WorkNote(text: "自动触发总开关已关闭，保存后仍需开启自动触发。")
                     }
                 }.padding(22).frame(maxWidth: .infinity, alignment: .leading)
-            }.frame(maxWidth: .infinity, maxHeight: .infinity)
+            }.modifier(GlassScrollIndicator()).frame(maxWidth: .infinity, maxHeight: .infinity)
             separator
             editorFooter
-        }.frame(width: 650, height: editorHeight).background(WorkStyle.canvas).foregroundStyle(WorkStyle.ink)
+        }.frame(width: 650, height: editorHeight).background(WorkStyle.canvas)
+            .clipShape(PanelShape(22))
+            .overlay(PanelShape(22).strokeBorder(TerminalStyle.isGlass ? WorkStyle.line : .clear))
+            .foregroundStyle(WorkStyle.ink)
             .font(.system(size: 12)).tint(WorkStyle.blue)
             .buttonStyle(WorkButtonStyle()).focusEffectDisabled().textFieldStyle(TerminalTextFieldStyle())
             .task(id: rule.allConditions.map(\.kind)) { await refreshPreview() }
@@ -538,7 +552,7 @@ struct TriggerRuleEditor: View {
                 Text("\(rule.priority) · \(rule.sustainedMatchSeconds.formatted())s · \(rule.cooldownSeconds.formatted())s")
                     .font(TerminalStyle.mono(10)).foregroundStyle(WorkStyle.muted)
             }
-        }.padding(12).background(TerminalStyle.surface)
+        }.padding(12).background(TerminalStyle.surface, in: PanelShape())
     }
     private var trialControls: some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -571,7 +585,7 @@ struct TriggerRuleEditor: View {
                             }
                         }.font(.system(size: 10)).fixedSize(horizontal: false, vertical: true).padding(.top, 6)
                     }
-                }.padding(12).background(TerminalStyle.surface)
+                }.padding(12).background(TerminalStyle.surface, in: PanelShape())
             }
         }
     }
@@ -761,9 +775,12 @@ private struct TriggerExpressionEditor: View {
                 }
             }
         }.padding(depth == 0 ? 0 : 12).frame(maxWidth: .infinity, alignment: .leading)
-            .background(depth == 0 ? Color.clear : TerminalStyle.surface)
+            .background(depth == 0 ? Color.clear : TerminalStyle.surface, in: PanelShape())
             .overlay(alignment: .leading) {
-                if depth > 0 { Rectangle().fill(WorkStyle.line.opacity(0.6)).frame(width: 2) }
+                if depth > 0 {
+                    if TerminalStyle.isGlass { PanelShape().strokeBorder(WorkStyle.line.opacity(0.6)) }
+                    else { Rectangle().fill(WorkStyle.line.opacity(0.6)).frame(width: 2) }
+                }
             }
     }
     @ViewBuilder private var removeButton: some View {

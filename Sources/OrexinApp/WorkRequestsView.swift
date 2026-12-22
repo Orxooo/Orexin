@@ -49,8 +49,8 @@ struct WorkRequestsView: View {
                 .font(WorkType.caption).foregroundStyle(TerminalStyle.muted).fixedSize(horizontal: false, vertical: true)
             Rectangle().fill(WorkStyle.line).frame(height: 1)
             WorkToggle(title: "显示最近结束的请求", compact: true, isOn: $showHistory)
-                .padding(12).background(TerminalStyle.recess)
-                .overlay(Rectangle().strokeBorder(WorkStyle.line.opacity(0.3)))
+                .padding(12).background(TerminalStyle.recess, in: PanelShape())
+                .overlay(PanelShape().strokeBorder(WorkStyle.line.opacity(0.3)))
             if visible.isEmpty {
                 VStack(alignment: .leading, spacing: 12) {
                     Text(L(showHistory ? "暂无工作请求" : "当前没有活跃任务")).font(WorkType.controlLabel.weight(.semibold))
@@ -58,7 +58,7 @@ struct WorkRequestsView: View {
                         Button(L("运行命令"), action: onRunCommand).buttonStyle(TerminalButtonStyle(prominent: true))
                         Button(L("外部接入"), action: onConnect).buttonStyle(WorkButtonStyle())
                     }.workKeyboardFocus(radius: 0)
-                }.frame(maxWidth: .infinity, alignment: .leading).padding(24).background(TerminalStyle.recess)
+                }.frame(maxWidth: .infinity, alignment: .leading).padding(24).background(TerminalStyle.recess, in: PanelShape())
             }
             LazyVStack(spacing: 10) {
                 ForEach(visible) { request in requestRow(request) }
@@ -119,8 +119,8 @@ struct WorkRequestsView: View {
                 Text(reason).font(WorkType.compactCaption).foregroundStyle(WorkStyle.muted).textSelection(.enabled)
                     .fixedSize(horizontal: false, vertical: true)
             }
-        }.padding(12).background(TerminalStyle.recess)
-            .overlay(Rectangle().strokeBorder(WorkStyle.line.opacity(0.3)))
+        }.padding(12).background(TerminalStyle.recess, in: PanelShape())
+            .overlay(PanelShape().strokeBorder(WorkStyle.line.opacity(0.3)))
     }
     private func actionButton(_ title: String, role: ButtonRole? = nil, action: @escaping () -> Void) -> some View {
         Button(role: role, action: action) {

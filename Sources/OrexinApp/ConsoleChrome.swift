@@ -57,7 +57,7 @@ final class ConsoleMenuPanel: NSPanel {
 struct ApplicationBadge: View {
     var body: some View {
         if let image = ConsoleAssets.appIcon {
-            Image(nsImage: image).resizable().scaledToFit().accessibilityHidden(true)
+            Image(nsImage: image).resizable().scaledToFit().clipShape(PanelShape()).accessibilityHidden(true)
         }
     }
 }
@@ -74,6 +74,7 @@ enum ConsoleAssets {
         case .dark, .system: orbitalCore
         case .light: orbitalZima
         case .amber: orbital2049
+        case .glass: appIcon
         }
     }
     private static func load(_ name: String, extension fileExtension: String) -> NSImage? {
@@ -85,16 +86,16 @@ struct ConsoleWindowControls: View {
     @State private var windowAnchor = NSView()
     var body: some View {
         HStack(spacing: 6) {
-            control("关闭窗口", symbol: "xmark", color: TerminalStyle.warning) { windowAnchor.window?.performClose(nil) }
-            control("最小化窗口", symbol: "minus", color: TerminalStyle.amber) { windowAnchor.window?.miniaturize(nil) }
-            control("缩放窗口", symbol: "arrow.up.left.and.arrow.down.right", color: TerminalStyle.signal) { windowAnchor.window?.zoom(nil) }
+            control("关闭窗口", symbol: "xmark", color: TerminalStyle.isGlass ? .red : TerminalStyle.warning) { windowAnchor.window?.performClose(nil) }
+            control("最小化窗口", symbol: "minus", color: TerminalStyle.isGlass ? .yellow : TerminalStyle.amber) { windowAnchor.window?.miniaturize(nil) }
+            control("缩放窗口", symbol: "arrow.up.left.and.arrow.down.right", color: TerminalStyle.isGlass ? .green : TerminalStyle.signal) { windowAnchor.window?.zoom(nil) }
         }
         .background(ConsoleWindowAnchor(view: windowAnchor).frame(width: 0, height: 0))
     }
     private func control(_ label: String, symbol: String, color: Color, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Image(systemName: symbol).font(.system(size: 7, weight: .bold)).foregroundStyle(TerminalStyle.recess)
-                .frame(width: 13, height: 13).background(color)
+                .frame(width: 13, height: 13).background(color).clipShape(RoundedRectangle(cornerRadius: TerminalStyle.isGlass ? 4 : 0))
         }.buttonStyle(TerminalPlainButtonStyle()).accessibilityLabel(L(label)).help(L(label)).workKeyboardFocus(radius: 0)
     }
 }

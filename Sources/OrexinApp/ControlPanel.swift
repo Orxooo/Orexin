@@ -66,9 +66,16 @@ struct ControlPanel: View {
 
     var body: some View {
         Group { if appearance.menuLayout == .deck { deck } else { band } }
+            .id(appearance.theme)
             .frame(width: size.width, height: size.height)
             .environment(\.locale, (AppLanguage(rawValue: languageID) ?? .simplifiedChinese).locale)
-            .background(appearance.menuLayout == .band ? Color.clear : MenuHUD.paper)
+            .background {
+                if appearance.theme == .glass {
+                    WorkGlassBackground(radius: 24)
+                        .overlay(MenuHUD.paper.opacity(0.50))
+                        .clipShape(RoundedRectangle(cornerRadius: 24))
+                } else if appearance.menuLayout == .deck { MenuHUD.paper }
+            }
             .foregroundStyle(MenuHUD.ink).tint(MenuHUD.accent).font(.system(size: 11))
             .preferredColorScheme(appearance.theme.colorScheme).focusEffectDisabled()
             .onExitCommand { if !standalone { closePopover?() } }
@@ -89,14 +96,24 @@ struct ControlPanel: View {
     private var deckHeader: some View {
         HStack(spacing: 12) {
             if standalone { ConsoleWindowControls() }
+            if appearance.theme == .glass {
+                ApplicationBadge().frame(width: 32, height: 32)
+                Text("Orexin").font(.title3.bold())
+            } else {
             MenuLight(color: MenuHUD.accent, size: 8)
             Text("OREXIN //\nSYS.ORBITAL").font(MenuHUD.serif(17, bold: true))
                 .foregroundStyle(MenuHUD.accent).lineSpacing(0)
+            }
             if standalone { WindowDragRegion().frame(maxWidth: .infinity, maxHeight: .infinity) }
             else { Spacer(minLength: 0) }
+            if appearance.theme == .glass {
+                Text(OrexinRelease.displayVersion).foregroundStyle(.secondary)
+                Text(assertion).foregroundStyle(signal)
+            } else {
             headerReading("AVIONICS", value: "HUD / " + OrexinRelease.displayVersion, color: MenuHUD.muted)
             headerReading("IOPM:", value: model.snapshot == nil ? "READING" : model.keepsAwake ? "ASSERTED" : "RELEASED", color: signal)
             headerReading("SYSTEM //", value: "\(ProcessInfo.processInfo.activeProcessorCount) CPU / \(Int(ProcessInfo.processInfo.physicalMemory / 1_073_741_824)) GB", color: MenuHUD.secondary)
+            }
             moreMenu
         }.padding(.horizontal, 14).frame(height: 54).background(MenuHUD.surface, in: MenuCutShape(cut: 14))
     }
@@ -115,8 +132,10 @@ struct ControlPanel: View {
                 VStack(alignment: .leading, spacing: 5) {
                     Button(action: cycleMode) {
                         HStack(spacing: 6) {
+                            if appearance.theme != .glass {
                             Text(model.keepsAwake ? "AWAKE.VEC" : "NORMAL.VEC").font(MenuHUD.serif(10, bold: true))
                                 .padding(.horizontal, 6).padding(.vertical, 3).background(MenuHUD.accent).foregroundStyle(MenuHUD.onAccent)
+                            }
                             Text(L(model.keepsAwake ? "唤醒模式运行中" : title)).font(MenuHUD.song(16)).foregroundStyle(signal)
                                 .lineLimit(1).minimumScaleFactor(0.7)
                         }.frame(maxWidth: .infinity, alignment: .leading)
@@ -128,7 +147,7 @@ struct ControlPanel: View {
                             Text(String(missionTime.dropLast(2))).foregroundStyle(MenuHUD.ink)
                             Text(String(missionTime.suffix(2))).foregroundStyle(model.keepsAwake ? MenuHUD.signal : MenuHUD.muted)
                         }.font(MenuHUD.serif(30, bold: true)).monospacedDigit().lineLimit(1).minimumScaleFactor(0.7)
-                    }.padding(7).frame(maxWidth: .infinity, alignment: .leading).background(MenuHUD.recess)
+                    }.padding(7).frame(maxWidth: .infinity, alignment: .leading).background(MenuHUD.recess, in: PanelShape())
                     HStack(spacing: 5) {
                         metric("ASSERTION", value: assertion, color: MenuHUD.ink)
                         metric("POWER", value: model.battery.map { "\($0.percent)%" } ?? "—", color: MenuHUD.signal)
@@ -140,20 +159,20 @@ struct ControlPanel: View {
                     .font(MenuHUD.serif(9)).foregroundStyle(MenuHUD.muted).lineLimit(1).minimumScaleFactor(0.7)
                 Spacer(minLength: 0)
                 ForEach(0..<7) { index in Rectangle().fill(model.keepsAwake && index < 5 ? index == 4 ? MenuHUD.signal : MenuHUD.accent : MenuHUD.line).frame(width: 7, height: 10) }
-            }.padding(.horizontal, 3).padding(.vertical, 3).background(MenuHUD.recess)
-        }.padding(14).frame(height: 234).background { MenuHUD.surface; MenuDeckGrid() }
+            }.padding(.horizontal, 3).padding(.vertical, 3).background(MenuHUD.recess, in: PanelShape())
+        }.padding(14).frame(height: 234).background { MenuHUD.surface; if appearance.theme != .glass { MenuDeckGrid() } }
             .clipShape(MenuCutShape(cut: 20))
     }
     private func metric(_ label: String, value: String, color: Color) -> some View {
         VStack(alignment: .leading, spacing: 2) {
             Text(label).font(MenuHUD.serif(9)).foregroundStyle(MenuHUD.muted)
             Text(value).font(MenuHUD.serif(10, bold: true)).foregroundStyle(color).lineLimit(1).minimumScaleFactor(0.7)
-        }.frame(maxWidth: .infinity, alignment: .leading).padding(5).background(MenuHUD.silver)
+        }.frame(maxWidth: .infinity, alignment: .leading).padding(5).background(MenuHUD.silver, in: PanelShape())
     }
     private func sector(_ number: String, title: String, color: Color) -> some View {
         HStack(spacing: 7) {
-            Image(systemName: number == "01" ? "scope" : "slider.horizontal.3").font(.system(size: 15))
-            Text("SECTOR." + number + " // " + title).font(MenuHUD.serif(13, bold: true)).tracking(0.3)
+            InterfaceIcon(name: number == "01" ? "scope" : "slider.horizontal.3", size: 16).font(.system(size: 15))
+            Text(appearance.theme == .glass ? L(number == "01" ? "工作模式" : "唤醒配置") : "SECTOR." + number + " // " + title).font(MenuHUD.serif(13, bold: true)).tracking(0.3)
                 .lineLimit(1).minimumScaleFactor(0.7)
             Spacer(minLength: 0)
         }.foregroundStyle(color)
@@ -179,11 +198,13 @@ struct ControlPanel: View {
     }
     private func interlock(_ number: String, title: String, code: String, binding: Binding<Bool>, effective: Bool) -> some View {
         HStack(spacing: 9) {
+            if appearance.theme != .glass {
             Text("PWR." + number).font(MenuHUD.serif(10, bold: true)).foregroundStyle(binding.wrappedValue ? MenuHUD.accent : MenuHUD.muted)
                 .lineLimit(1).fixedSize(horizontal: true, vertical: false).frame(width: 40, alignment: .leading)
+            }
             VStack(alignment: .leading, spacing: 2) {
                 Text(L(title)).font(MenuHUD.song(14.5)).foregroundStyle(MenuHUD.ink).lineLimit(1).minimumScaleFactor(0.7)
-                Text(code).font(MenuHUD.serif(10)).foregroundStyle(MenuHUD.muted).lineLimit(1).minimumScaleFactor(0.65)
+                if appearance.theme != .glass { Text(code).font(MenuHUD.serif(10)).foregroundStyle(MenuHUD.muted).lineLimit(1).minimumScaleFactor(0.65) }
             }.frame(maxWidth: .infinity, alignment: .leading)
             Toggle(L(title), isOn: binding).labelsHidden().toggleStyle(MenuDeckSwitchStyle(title: L(title), effective: effective))
         }.padding(.horizontal, 10).frame(height: 42)
@@ -193,20 +214,20 @@ struct ControlPanel: View {
         VStack(spacing: 10) {
             thermalDeck.frame(height: 106)
             VStack(alignment: .leading, spacing: 5) {
-                HStack { Text("MISSION PRESET"); Spacer(minLength: 0); Text("DIAL").foregroundStyle(MenuHUD.accent) }
+                HStack { Text(appearance.theme == .glass ? L("开始默认会话") : "MISSION PRESET"); Spacer(minLength: 0); if appearance.theme != .glass { Text("DIAL").foregroundStyle(MenuHUD.accent) } }
                     .font(MenuHUD.serif(11, bold: true)).padding(.bottom, 8)
                 ForEach([15, 30, 60, 120], id: \.self) { minutes in preset(minutes) }
                 Button { engage(nil) } label: {
-                    HStack { Text("∞ INFINITY"); Spacer(minLength: 0); Text("ORBIT").font(MenuHUD.serif(8)) }
+                    HStack { Text(appearance.theme == .glass ? L("开始无限期会话") : "∞ INFINITY").lineLimit(1).minimumScaleFactor(0.5); Spacer(minLength: 0); if appearance.theme != .glass { Text("ORBIT").font(MenuHUD.serif(8)) } }
                         .font(MenuHUD.serif(20, bold: true)).foregroundStyle(MenuHUD.secondary)
                         .padding(.horizontal, 10).frame(height: 38).background(MenuHUD.recess, in: MenuCutShape(cut: 10))
                 }.buttonStyle(MenuActionStyle(cut: 10)).disabled(disabled || model.jobRunning || sessions.isActive)
                 Spacer(minLength: 12)
                 Button { Task { await model.sleepDisplayNow() } } label: {
-                    HStack { Image(systemName: "display").font(.system(size: 16)); Text(L("立即熄屏")); Spacer(minLength: 0); Text("DISP.OFF").font(MenuHUD.serif(8)) }
+                    HStack { InterfaceIcon(name: "display", size: 16).font(.system(size: 16)); Text(L("立即熄屏")); Spacer(minLength: 0); Text("DISP.OFF").font(MenuHUD.serif(8)) }
                 }.buttonStyle(MenuDeckButtonStyle()).disabled(disabled || !model.verifiedWork || model.otherTasksRequireDisplay)
                 Button(role: .destructive) { Task { await model.choose(.normal, sleep: true) } } label: {
-                    HStack { Image(systemName: "power").font(.system(size: 17)); Text(L("立即休眠")); Spacer(minLength: 0); Text("SLEEP").font(MenuHUD.serif(8)) }
+                    HStack { InterfaceIcon(name: "power", size: 17).font(.system(size: 17)); Text(L("立即休眠")); Spacer(minLength: 0); Text("SLEEP").font(MenuHUD.serif(8)) }
                 }.buttonStyle(MenuDeckButtonStyle(prominent: true)).disabled(model.busy)
             }.padding(14).frame(height: 412).background(MenuHUD.surface, in: MenuCutShape(cut: 20))
         }
@@ -216,10 +237,14 @@ struct ControlPanel: View {
         let captions = [15: "BURST", 30: "STAGING", 60: "ACTIVE", 120: "EXTENDED"]
         return Button { engage(Double(minutes)) } label: {
             HStack {
-                Text(minutes < 60 ? "+\(minutes) MIN" : String(format: "+%.1f HOUR", Double(minutes) / 60))
+                Text(appearance.theme == .glass ? "+\(minutes) min" : minutes < 60 ? "+\(minutes) MIN" : String(format: "+%.1f HOUR", Double(minutes) / 60))
                     .font(MenuHUD.serif(20, bold: true)).lineLimit(1).minimumScaleFactor(0.7)
                 Spacer(minLength: 0)
-                Text(selected ? "ACTIVE" : minutes == 60 ? "STANDARD" : captions[minutes] ?? "").font(MenuHUD.serif(8))
+                if appearance.theme == .glass {
+                    if selected { InterfaceIcon(name: "checkmark", size: 15) }
+                } else {
+                    Text(selected ? "ACTIVE" : minutes == 60 ? "STANDARD" : captions[minutes] ?? "").font(MenuHUD.serif(8))
+                }
             }.padding(.horizontal, 10).frame(height: 38)
                 .foregroundStyle(selected ? MenuHUD.onAccent : MenuHUD.ink)
                 .background(selected ? MenuHUD.accent : MenuHUD.recess, in: MenuCutShape(cut: 10))
@@ -228,13 +253,13 @@ struct ControlPanel: View {
     }
     private var thermalDeck: some View {
         VStack(alignment: .leading, spacing: 7) {
-            HStack { Text("THERMAL.IO"); Spacer(minLength: 0); Text(L(model.thermalSummary)).foregroundStyle(thermalColor) }
+            HStack { Text(appearance.theme == .glass ? L("温度保护") : "THERMAL.IO"); Spacer(minLength: 0); Text(L(model.thermalSummary)).foregroundStyle(thermalColor) }
                 .font(MenuHUD.serif(12, bold: true))
             VStack(spacing: 4) {
                 HStack(spacing: 4) { ForEach(0..<8) { index in Rectangle().fill(index >= thermalLevel ? MenuHUD.line : index < 3 ? MenuHUD.signal : index < 5 ? MenuHUD.accent : index == 7 ? MenuHUD.warning : MenuHUD.amber).frame(height: 15) } }
                 HStack { Text("COOL"); Spacer(minLength: 0); Text("MED"); Spacer(minLength: 0); Text("CRIT") }
                     .font(MenuHUD.serif(9)).foregroundStyle(MenuHUD.muted)
-            }.padding(5).background(MenuHUD.recess)
+            }.padding(5).background(MenuHUD.recess, in: PanelShape())
             HStack {
                 Text("POWER:").foregroundStyle(MenuHUD.muted)
                 Spacer(minLength: 0)
@@ -245,7 +270,7 @@ struct ControlPanel: View {
     private var eventStream: some View {
         VStack(alignment: .leading, spacing: 4) {
             HStack {
-                Image(systemName: "terminal").foregroundStyle(MenuHUD.accent)
+                InterfaceIcon(name: "terminal", size: 13).foregroundStyle(MenuHUD.accent)
                 Text("TLM.STREAM // IOPM_ASSERTIONS").foregroundStyle(MenuHUD.muted)
                 Spacer(minLength: 0)
                 Button(L(model.helperStatus == .enabled ? "重新核验" : "启用服务")) {
@@ -263,11 +288,16 @@ struct ControlPanel: View {
         }.padding(10).frame(maxWidth: .infinity, alignment: .leading).frame(height: 72).background(MenuHUD.recess, in: MenuCutShape(cut: 14))
     }
 
-    private var band: some View {
+    @ViewBuilder private var band: some View {
+        if appearance.theme == .glass {
+            bandRack(compact: size.width < 1000).padding(.horizontal, 12)
+        } else { consoleBand }
+    }
+    private var consoleBand: some View {
         bandRack(compact: size.width < 1000)
             .padding(.horizontal, 8).frame(maxWidth: .infinity, alignment: .leading).frame(height: 74)
-            .background(MenuHUD.surface)
-            .overlay(Rectangle().strokeBorder(MenuHUD.line.opacity(0.55), lineWidth: 0.6))
+            .background(MenuHUD.surface, in: PanelShape())
+            .overlay(PanelShape().strokeBorder(MenuHUD.line.opacity(0.55), lineWidth: 0.6))
             .shadow(color: MenuHUD.accent.opacity(0.18), radius: 8, x: -4)
             .shadow(color: MenuHUD.secondary.opacity(0.15), radius: 8, x: 4)
             .padding(4)
@@ -283,9 +313,9 @@ struct ControlPanel: View {
                     VStack(alignment: .leading, spacing: 5) {
                         HStack(spacing: 5) {
                             Text(L(title)).font(.system(size: 13, weight: .semibold)).lineLimit(1).minimumScaleFactor(0.7)
-                            Text(modeCode).font(MenuHUD.mono(8)).padding(.horizontal, 4).padding(.vertical, 2).background(MenuHUD.silver)
+                            Text(modeCode).font(MenuHUD.mono(8)).padding(.horizontal, 4).padding(.vertical, 2).background(MenuHUD.silver, in: PanelShape())
                         }
-                        HStack(spacing: 5) { Text(L("切换模式")); Image(systemName: "chevron.right") }.font(.system(size: 9)).foregroundStyle(MenuHUD.muted)
+                        HStack(spacing: 5) { Text(L("切换模式")); InterfaceIcon(name: "chevron.right", size: 10) }.font(.system(size: 9)).foregroundStyle(MenuHUD.muted)
                     }
                 }.frame(width: compact ? 132 : 158, alignment: .leading)
             }.buttonStyle(MenuActionStyle()).disabled(disabled)
@@ -294,7 +324,7 @@ struct ControlPanel: View {
                 HStack(spacing: 5) {
                     MenuLight(color: signal, size: 6)
                     Text(model.keepsAwake ? "AWAKE ACTIVE" : "SYSTEM NORMAL").font(MenuHUD.mono(9))
-                    if !compact, let pid = model.serviceInfo?.pid { Text("PID \(pid)").font(MenuHUD.mono(7)).padding(.horizontal, 3).background(MenuHUD.silver) }
+                    if !compact, let pid = model.serviceInfo?.pid { Text("PID \(pid)").font(MenuHUD.mono(7)).padding(.horizontal, 3).background(MenuHUD.silver, in: PanelShape()) }
                 }
                 HStack(alignment: .firstTextBaseline, spacing: 5) {
                     Text(missionTime).font(.system(size: compact ? 18 : 21, weight: .semibold, design: .monospaced)).tracking(0.5)
@@ -303,7 +333,7 @@ struct ControlPanel: View {
             }.frame(width: compact ? 118 : 170, alignment: .leading)
             if !compact {
                 HStack(spacing: 6) {
-                    Image(systemName: "thermometer.medium").foregroundStyle(thermalColor)
+                    InterfaceIcon(name: "thermometer.medium", size: 14).foregroundStyle(thermalColor)
                     Text(L(model.thermalSummary)).font(MenuHUD.mono(10))
                 }.frame(width: 84, height: 44, alignment: .center)
                 separator
@@ -316,7 +346,7 @@ struct ControlPanel: View {
             bandToggle("防止闲时屏保", label: "防屏保", binding: saver, enabled: !disabled && !model.screenEffectsControlledByOtherTasks && !model.otherTasksRequireScreenSaverPrevention, width: compact ? 74 : 82)
             bandToggle("工作时保持未锁定", label: "未锁定", binding: unlocked, enabled: !disabled && (model.unlockedWorkEnabled || model.helperStatus == .enabled), width: compact ? 74 : 82)
             separator
-            HStack(spacing: 0) { bandPreset(15); bandPreset(30) }.background(MenuHUD.recess)
+            HStack(spacing: 0) { bandPreset(15); bandPreset(30) }.background(MenuHUD.recess, in: PanelShape())
             railCommands
                 }.padding(.horizontal, 12)
             }.frame(maxWidth: .infinity).frame(height: 44)
@@ -332,7 +362,7 @@ struct ControlPanel: View {
             .buttonStyle(MenuActionStyle()).disabled(disabled || model.jobRunning || model.error || (sessions.isActive && sessions.deadline == nil))
     }
     private var moreMenu: some View {
-        Button(action: openMain) { Image(systemName: "ellipsis").font(.system(size: 13, weight: .semibold)).frame(width: 22, height: 28).foregroundStyle(MenuHUD.accent) }
+        Button(action: openMain) { InterfaceIcon(name: "ellipsis", size: 17).font(.system(size: 13, weight: .semibold)).frame(width: 22, height: 28).foregroundStyle(MenuHUD.accent) }
             .buttonStyle(MenuActionStyle()).accessibilityLabel(L("打开主窗口"))
     }
     @ViewBuilder private var railCommands: some View {
@@ -354,8 +384,8 @@ struct ControlPanel: View {
     }
     private func railButton(_ title: String, icon: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            HStack(spacing: 6) { Image(systemName: icon).symbolRenderingMode(.monochrome).foregroundStyle(MenuHUD.ink); Text(L(title)) }.font(.system(size: 11, weight: .medium))
-                .padding(.horizontal, 10).frame(height: 32).foregroundStyle(MenuHUD.ink).background(MenuHUD.recess)
+            HStack(spacing: 6) { InterfaceIcon(name: icon, size: 13).symbolRenderingMode(.monochrome).foregroundStyle(MenuHUD.ink); Text(L(title)) }.font(.system(size: 11, weight: .medium))
+                .padding(.horizontal, 10).frame(height: 32).foregroundStyle(MenuHUD.ink).background(MenuHUD.recess, in: PanelShape())
         }.buttonStyle(MenuActionStyle())
     }
     private func engage(_ minutes: Double?) {
@@ -371,7 +401,7 @@ struct ControlPanel: View {
 
 private enum MenuHUD {
     static var paper: Color { TerminalStyle.paper }
-    static var surface: Color { TerminalStyle.surface }
+    static var surface: Color { TerminalStyle.isGlass ? TerminalStyle.surface.opacity(0.60) : TerminalStyle.surface }
     static var silver: Color { TerminalStyle.silver }
     static var recess: Color { TerminalStyle.recess }
     static var ink: Color { TerminalStyle.ink }
@@ -383,19 +413,20 @@ private enum MenuHUD {
     static var warning: Color { TerminalStyle.warning }
     static var secondary: Color { TerminalStyle.secondary }
     static var onAccent: Color { TerminalStyle.onAccent }
-    static func mono(_ size: CGFloat) -> Font { .custom("IBMPlexMono", size: size) }
-    static func serif(_ size: CGFloat, bold: Bool = false) -> Font { .custom(bold ? "TimesNewRomanPS-BoldMT" : "TimesNewRomanPSMT", size: size) }
-    static func song(_ size: CGFloat) -> Font { .custom("STSongti-SC-Bold", size: size) }
+    static func mono(_ size: CGFloat) -> Font { TerminalStyle.mono(size) }
+    static func serif(_ size: CGFloat, bold: Bool = false) -> Font { TerminalStyle.isGlass ? .system(size: size, weight: bold ? .semibold : .regular) : .custom(bold ? "TimesNewRomanPS-BoldMT" : "TimesNewRomanPSMT", size: size) }
+    static func song(_ size: CGFloat) -> Font { TerminalStyle.isGlass ? .system(size: size, weight: .medium) : .custom("STSongti-SC-Bold", size: size) }
 }
 private struct MenuLight: View {
     let color: Color
     var size: CGFloat = 5
-    var body: some View { Circle().fill(color).frame(width: size, height: size).shadow(color: color.opacity(0.65), radius: 4) }
+    var body: some View { RoundedRectangle(cornerRadius: TerminalStyle.isGlass ? size * 0.3 : size / 2).fill(color).frame(width: size, height: size).shadow(color: color.opacity(0.65), radius: 4) }
 }
 private struct MenuCutShape: Shape {
     var cut: CGFloat = 10
     func path(in r: CGRect) -> Path {
-        Path { p in
+        if TerminalStyle.isGlass { return PanelShape(max(10, cut)).path(in: r) }
+        return Path { p in
             p.move(to: CGPoint(x: r.minX, y: r.minY)); p.addLine(to: CGPoint(x: r.maxX - cut, y: r.minY))
             p.addLine(to: CGPoint(x: r.maxX, y: r.minY + cut)); p.addLine(to: CGPoint(x: r.maxX, y: r.maxY))
             p.addLine(to: CGPoint(x: r.minX + cut, y: r.maxY)); p.addLine(to: CGPoint(x: r.minX, y: r.maxY - cut)); p.closeSubpath()
@@ -405,6 +436,7 @@ private struct MenuCutShape: Shape {
 private struct MenuInterlockShape: Shape {
     var reverse = false
     func path(in r: CGRect) -> Path {
+        if TerminalStyle.isGlass { return RoundedRectangle(cornerRadius: 10).path(in: r) }
         let s: CGFloat = 10
         return Path { p in
             p.move(to: CGPoint(x: reverse ? 0 : s, y: 0)); p.addLine(to: CGPoint(x: reverse ? r.maxX - s : r.maxX, y: 0))
@@ -418,6 +450,14 @@ private struct MenuDeckSwitchStyle: ToggleStyle {
     @Environment(\.isEnabled) private var enabled
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     func makeBody(configuration: Configuration) -> some View {
+        if TerminalStyle.isGlass {
+            HStack {
+                RoundedRectangle(cornerRadius: 2).fill(effective ? MenuHUD.signal : MenuHUD.line).frame(width: 6, height: 6)
+                Toggle(title, isOn: configuration.$isOn).toggleStyle(TerminalSwitchStyle()).labelsHidden()
+            }
+        } else { consoleSwitch(configuration) }
+    }
+    private func consoleSwitch(_ configuration: Configuration) -> some View {
         Button { configuration.isOn.toggle() } label: {
             HStack(spacing: 5) {
                 Text(effective ? "ACTIVE" : "STANDBY").font(MenuHUD.serif(9))
@@ -455,8 +495,8 @@ private struct MenuBandSwitchStyle: ToggleStyle {
                 MenuLight(color: configuration.isOn ? MenuHUD.accent : MenuHUD.muted, size: 5)
                 Text(label).font(.system(size: 12.5, weight: .semibold)).lineLimit(1).minimumScaleFactor(0.7)
                 Text(configuration.isOn ? "ON" : "OFF").font(MenuHUD.mono(9)).foregroundStyle(configuration.isOn ? MenuHUD.ink : MenuHUD.muted)
-                    .padding(.horizontal, 4).padding(.vertical, 2).background(MenuHUD.paper)
-            }.frame(width: width, height: 32).background(MenuHUD.recess).opacity(enabled ? 1 : 0.4)
+                    .padding(.horizontal, 4).padding(.vertical, 2).background(MenuHUD.paper, in: PanelShape(5))
+            }.frame(width: width, height: 32).background(MenuHUD.recess, in: PanelShape()).opacity(enabled ? 1 : 0.4)
         }.buttonStyle(MenuActionStyle()).accessibilityLabel(label).accessibilityValue(configuration.isOn ? "ON" : "OFF")
     }
 }

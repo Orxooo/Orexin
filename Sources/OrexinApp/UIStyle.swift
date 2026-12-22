@@ -68,7 +68,7 @@ struct WorkGlassGroup<Content: View>: View {
 
 extension View {
     func workGlassControl() -> some View {
-        self.padding(1).background(WorkStyle.surface)
+        self.padding(1).background(WorkStyle.surface, in: PanelShape())
             .overlay(TerminalFrame(cut: 0).stroke(TerminalStyle.line))
     }
 }
@@ -86,10 +86,10 @@ struct WorkCard<Content: View>: View {
             content
         }
         .frame(maxWidth: .infinity, alignment: .leading).padding(16)
-        .background(WorkStyle.surface)
+        .background(WorkStyle.surface, in: PanelShape())
         .clipShape(TerminalFrame(cut: 0))
         .overlay(TerminalFrame(cut: 0).stroke(TerminalStyle.line))
-        .overlay(alignment: .topLeading) { Rectangle().fill(TerminalStyle.accent.opacity(0.75)).frame(width: 48, height: 2).padding(.leading, 20) }
+        .overlay(alignment: .topLeading) { if !TerminalStyle.isGlass { Rectangle().fill(TerminalStyle.accent.opacity(0.75)).frame(width: 48, height: 2).padding(.leading, 20) } }
     }
 }
 
@@ -150,9 +150,14 @@ private struct WorkKeyboardFocus: ViewModifier {
     func body(content: Content) -> some View {
         content.focused($focused).focusEffectDisabled()
             .overlay(alignment: .bottom) {
-                Rectangle().fill(TerminalStyle.amber)
-                    .frame(width: 16, height: 2).offset(y: 3)
-                    .opacity(focused ? 1 : 0).allowsHitTesting(false)
+                if TerminalStyle.isGlass {
+                    PanelShape().strokeBorder(TerminalStyle.accent.opacity(focused ? 0.6 : 0))
+                        .allowsHitTesting(false)
+                } else {
+                    Rectangle().fill(TerminalStyle.amber)
+                        .frame(width: 16, height: 2).offset(y: 3)
+                        .opacity(focused ? 1 : 0).allowsHitTesting(false)
+                }
             }
     }
 }
@@ -160,5 +165,79 @@ private struct WorkKeyboardFocus: ViewModifier {
 extension View {
     func workKeyboardFocus(radius: CGFloat) -> some View {
         modifier(WorkKeyboardFocus(radius: radius))
+    }
+}
+
+/// AppKit's legacy scroller paints an opaque gutter on translucent surfaces.
+/// Attach inside the scroll content to affect only its owning scroll view.
+struct GlassScroller: NSViewRepresentable {
+    final class Anchor: NSView {
+        override func viewDidMoveToWindow() {
+            super.viewDidMoveToWindow()
+            guard window != nil else { return }
+            // NSHostingView restores its scrollers after attaching to a window.
+            DispatchQueue.main.async { [weak self] in self?.applyStyle() }
+        }
+        func applyStyle() {
+            guard window != nil, TerminalStyle.isGlass, let scroll = enclosingScrollView else { return }
+            if scroll.scrollerStyle != .overlay { scroll.scrollerStyle = .overlay }
+            if scroll.drawsBackground { scroll.drawsBackground = false }
+        }
+        override func hitTest(_ point: NSPoint) -> NSView? { nil }
+    }
+    func makeNSView(context: Context) -> Anchor { Anchor() }
+    func updateNSView(_ view: Anchor, context: Context) { view.applyStyle() }
+}
+
+struct GlassScrollIndicator: ViewModifier {
+    private struct Metrics: Equatable {
+        var offset: CGFloat = 0
+        var viewport: CGFloat = 0
+        var document: CGFloat = 0
+        var range: CGFloat { max(0, document - viewport) }
+        var track: CGFloat { max(0, viewport - 32) }
+        var length: CGFloat { min(track, max(36, track * viewport / max(1, document))) }
+        var travel: CGFloat { track - length }
+        var top: CGFloat { min(range, max(0, offset)) / max(1, range) * travel }
+    }
+
+    @State private var metrics = Metrics()
+    @State private var position = ScrollPosition(edge: .top)
+    @State private var dragStart: CGFloat?
+    @State private var hovering = false
+
+    func body(content: Content) -> some View {
+        if TerminalStyle.isGlass {
+            content
+                .scrollIndicators(.never, axes: .vertical)
+                .scrollPosition($position)
+                .onScrollGeometryChange(for: Metrics.self) {
+                    Metrics(offset: $0.visibleRect.minY, viewport: $0.containerSize.height,
+                            document: $0.contentSize.height)
+                } action: { _, value in metrics = value }
+                .overlay(alignment: .topTrailing) {
+                    if metrics.range > 0 && metrics.travel > 0 {
+                        thumb.offset(y: 16 + metrics.top)
+                    }
+                }
+        } else { content }
+    }
+
+    private var thumb: some View {
+        let active = hovering || dragStart != nil
+        return RoundedRectangle(cornerRadius: active ? 2.5 : 1.5)
+            .fill(Color.primary.opacity(active ? 0.48 : 0.23))
+            .frame(width: active ? 8 : 5, height: metrics.length)
+            .frame(width: 18)
+            .contentShape(Rectangle())
+            .onHover { hovering = $0 }
+            .gesture(DragGesture(minimumDistance: 0, coordinateSpace: .global)
+                .onChanged { value in
+                    if dragStart == nil { dragStart = metrics.top }
+                    let top = (dragStart ?? metrics.top) + value.translation.height
+                    let progress = min(1, max(0, top / max(1, metrics.travel)))
+                    position.scrollTo(y: progress * metrics.range)
+                }
+                .onEnded { _ in dragStart = nil })
     }
 }

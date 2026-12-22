@@ -8,21 +8,25 @@ import OrexinRuntime
 
 /// The same instrument hierarchy in dark orbital and light cobalt appearances.
 enum TerminalStyle {
-    static var ink: Color { adaptive(0x242A30, 0xCEE8EB) }
-    static var muted: Color { adaptive(0x65717D, 0x82959B) }
-    static var line: Color { adaptive(0xBBC5D0, 0x2C3C44) }
-    static var paper: Color { adaptive(0xF3F5F7, 0x0C141C) }
-    static var surface: Color { adaptive(0xFFFFFF, 0x151F28) }
-    static var recess: Color { adaptive(0xEAF0F5, 0x070F17) }
-    static var silver: Color { adaptive(0xE0E5EA, 0x202D37) }
-    static var accent: Color { adaptive(0x002FA7, 0x00D9EB) }
-    static var selection: Color { adaptive(0xE4E9F7, 0x103B43) }
-    static var signal: Color { adaptive(0x002FA7, 0x42EDAE) }
-    static var amber: Color { adaptive(0xA97125, 0xF3A567) }
+    static var isGlass: Bool {
+        UserDefaults.standard.string(forKey: "orexin.appearance.theme") == AppearanceController.Theme.glass.rawValue
+    }
+    static var isEnglishGlass: Bool { isGlass && AppLanguage.selected == .english }
+    static var ink: Color { isGlass ? .primary : adaptive(0x242A30, 0xCEE8EB) }
+    static var muted: Color { isGlass ? .secondary : adaptive(0x65717D, 0x82959B) }
+    static var line: Color { isGlass ? Color(nsColor: .separatorColor) : adaptive(0xBBC5D0, 0x2C3C44) }
+    static var paper: Color { isGlass ? Color(nsColor: .windowBackgroundColor) : adaptive(0xF3F5F7, 0x0C141C) }
+    static var surface: Color { isGlass ? Color(nsColor: .controlBackgroundColor) : adaptive(0xFFFFFF, 0x151F28) }
+    static var recess: Color { isGlass ? Color(nsColor: .quaternaryLabelColor).opacity(0.55) : adaptive(0xEAF0F5, 0x070F17) }
+    static var silver: Color { isGlass ? Color.primary.opacity(0.08) : adaptive(0xE0E5EA, 0x202D37) }
+    static var accent: Color { isGlass ? .accentColor : adaptive(0x002FA7, 0x00D9EB) }
+    static var selection: Color { isGlass ? Color.accentColor.opacity(0.15) : adaptive(0xE4E9F7, 0x103B43) }
+    static var signal: Color { isGlass ? Color(nsColor: .systemGreen) : adaptive(0x002FA7, 0x42EDAE) }
+    static var amber: Color { isGlass ? .orange : adaptive(0xA97125, 0xF3A567) }
     static var steel: Color { adaptive(0x5D7D9B, 0x789BA9) }
-    static var warning: Color { adaptive(0xA14E43, 0xF3A29A) }
-    static var secondary: Color { adaptive(0x63509B, 0xBFA2E1) }
-    static var onAccent: Color { adaptive(0xFFFFFF, 0x06212B) }
+    static var warning: Color { isGlass ? .red : adaptive(0xA14E43, 0xF3A29A) }
+    static var secondary: Color { isGlass ? .indigo : adaptive(0x63509B, 0xBFA2E1) }
+    static var onAccent: Color { isGlass ? .white : adaptive(0xFFFFFF, 0x06212B) }
     static var switchOn: Color { adaptive(0x0087FF, 0x00D9EB, amber: 0xFFB52E) }
     static var switchLabel: Color { adaptive(0x0059B3, 0x00D9EB, amber: 0xFFB52E) }
     static var switchOff: Color { adaptive(0xA9C5D8, 0x789BA9, amber: 0x795B3E) }
@@ -30,7 +34,7 @@ enum TerminalStyle {
     static var switchLine: Color { adaptive(0x9BC3E0, 0x2C3C44, amber: 0x665036) }
     static var switchMuted: Color { adaptive(0x4580A3, 0x82959B, amber: 0xBA9A70) }
     static func display(_ size: CGFloat) -> Font { .system(size: size, weight: .semibold) }
-    static func mono(_ size: CGFloat) -> Font { .custom("IBMPlexMono", size: size) }
+    static func mono(_ size: CGFloat) -> Font { isGlass ? .system(size: size).monospacedDigit() : .custom("IBMPlexMono", size: size) }
     // NSCache is thread-safe.
     nonisolated(unsafe) private static let colors = NSCache<NSString, NSColor>()
     private static func adaptive(_ light: UInt32, _ dark: UInt32, amber amberOverride: UInt32? = nil) -> Color {
@@ -58,6 +62,7 @@ enum TerminalStyle {
 struct TerminalFrame: Shape {
     var cut: CGFloat = 0
     func path(in r: CGRect) -> Path {
+        if TerminalStyle.isGlass { return PanelShape().path(in: r) }
         let c = min(cut, min(r.width, r.height) / 2)
         return Path { p in
             p.move(to: CGPoint(x: r.minX, y: r.minY))
@@ -72,7 +77,8 @@ struct TerminalFrame: Shape {
 
 struct TerminalBrackets: Shape {
     func path(in r: CGRect) -> Path {
-        Path { p in
+        if TerminalStyle.isGlass { return Path() }
+        return Path { p in
             for (x, y, dx, dy) in [(r.minX, r.minY, 1.0, 1.0), (r.maxX, r.minY, -1.0, 1.0),
                                   (r.minX, r.maxY, 1.0, -1.0), (r.maxX, r.maxY, -1.0, -1.0)] {
                 p.move(to: CGPoint(x: x + dx * 8, y: y))
@@ -86,6 +92,7 @@ struct TerminalBrackets: Shape {
 struct TerminalGrid: View {
     var body: some View {
         Canvas { context, size in
+            guard !TerminalStyle.isGlass else { return }
             var path = Path()
             for x in stride(from: CGFloat(0), through: size.width, by: 16) {
                 path.move(to: CGPoint(x: x, y: 0)); path.addLine(to: CGPoint(x: x, y: size.height))
@@ -103,11 +110,15 @@ struct TerminalButtonStyle: PrimitiveButtonStyle {
     var sound = true
     var width: CGFloat? = 132
     func makeBody(configuration: Configuration) -> some View {
-        Button(role: configuration.role) {
+        let button = Button(role: configuration.role) {
             if sound { ControlAudio.shared.click() }
             configuration.trigger()
         } label: { configuration.label }
-            .buttonStyle(TerminalRenderedButtonStyle(prominent: prominent, width: width))
+        if TerminalStyle.isGlass {
+            button.buttonStyle(GlassControlStyle(prominent: prominent, width: width))
+        } else {
+            button.buttonStyle(TerminalRenderedButtonStyle(prominent: prominent, width: width))
+        }
     }
 }
 
@@ -135,7 +146,7 @@ private struct TerminalRenderedButtonStyle: ButtonStyle {
                 .foregroundStyle(prominent ? TerminalStyle.onAccent : destructive ? TerminalStyle.warning : TerminalStyle.ink)
                 .background(prominent ? color : hovered && enabled ? TerminalStyle.selection : TerminalStyle.silver.opacity(0.65))
                 .clipShape(Rectangle())
-                .overlay(Rectangle().strokeBorder(prominent ? color : TerminalStyle.line, lineWidth: 1))
+                .overlay(PanelShape().strokeBorder(prominent ? color : TerminalStyle.line, lineWidth: 1))
                 .opacity(enabled ? 1 : 0.4)
                 .scaleEffect(configuration.isPressed && !reduceMotion ? 0.97 : 1)
                 .offset(y: configuration.isPressed && !reduceMotion ? 2 : 0)
@@ -165,7 +176,7 @@ private struct TerminalRenderedPlainButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .scaleEffect(configuration.isPressed && !reduceMotion ? 0.975 : 1)
-            .offset(y: configuration.isPressed && !reduceMotion ? 1.5 : 0)
+            .offset(y: configuration.isPressed && !reduceMotion && !TerminalStyle.isGlass ? 1.5 : 0)
             .opacity(configuration.isPressed ? 0.72 : 1)
             .animation(reduceMotion ? nil : .spring(response: 0.24, dampingFraction: 0.58), value: configuration.isPressed)
             .modifier(ControlPressFeedback(pressed: configuration.isPressed, enabled: enabled))
@@ -181,7 +192,11 @@ struct TerminalSwitchStyle: ToggleStyle {
             configuration.isOn = value
             ControlAudio.shared.click()
         })
-        return Button { binding.wrappedValue.toggle() } label: {
+        if TerminalStyle.isGlass {
+            GlassSwitch(isOn: binding)
+                .accessibilityRepresentation { Toggle(isOn: binding) { configuration.label }.toggleStyle(.checkbox) }
+        } else {
+        Button { binding.wrappedValue.toggle() } label: {
             ZStack(alignment: .leading) {
                 HStack(spacing: 0) {
                     Text("ON").foregroundStyle(TerminalStyle.switchLabel).frame(width: 34).opacity(configuration.isOn ? 1 : 0)
@@ -190,7 +205,7 @@ struct TerminalSwitchStyle: ToggleStyle {
                 }.frame(width: 76, height: 20)
                 Rectangle()
                     .fill((configuration.isOn ? TerminalStyle.switchOn : TerminalStyle.switchOff).gradient)
-                    .overlay(Rectangle().strokeBorder(configuration.isOn ? TerminalStyle.switchOn.opacity(0.9) : TerminalStyle.switchLine))
+                    .overlay(PanelShape().strokeBorder(configuration.isOn ? TerminalStyle.switchOn.opacity(0.9) : TerminalStyle.switchLine))
                     .overlay {
                         HStack(spacing: 2) {
                             ForEach(0..<3) { _ in Rectangle().fill(TerminalStyle.switchTrack.opacity(0.5)).frame(width: 1, height: 10) }
@@ -202,14 +217,15 @@ struct TerminalSwitchStyle: ToggleStyle {
                     .offset(x: configuration.isOn ? 40 : 0)
             }.font(TerminalStyle.mono(9))
                 .padding(.horizontal, 5).padding(.vertical, 8).background(TerminalStyle.switchTrack)
-                .overlay(Rectangle().strokeBorder(TerminalStyle.switchLine, lineWidth: 2))
-                .overlay(Rectangle().strokeBorder(TerminalStyle.switchLine.opacity(0.55)).padding(3))
+                .overlay(PanelShape().strokeBorder(TerminalStyle.switchLine, lineWidth: 2))
+                .overlay(PanelShape().strokeBorder(TerminalStyle.switchLine.opacity(0.55)).padding(3))
                 .animation(reduceMotion ? nil : .spring(response: 0.26, dampingFraction: 0.82), value: configuration.isOn)
                 .opacity(enabled ? 1 : 0.4).contentShape(Rectangle())
         }.buttonStyle(TerminalPlainButtonStyle(sound: false)).workKeyboardFocus(radius: 0)
             .accessibilityRepresentation {
                 Toggle(isOn: binding) { configuration.label }.toggleStyle(.switch)
             }
+        }
     }
 }
 

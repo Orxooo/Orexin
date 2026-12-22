@@ -78,7 +78,7 @@ struct AboutSoftwareView: View {
             Spacer(minLength: 0)
             Button(L(title)) { NSWorkspace.shared.open(url) }
                 .font(.system(size: 11))
-        }.padding(12).background(TerminalStyle.recess)
+        }.padding(12).background(TerminalStyle.recess, in: PanelShape())
     }
 
     private var updateSection: some View {

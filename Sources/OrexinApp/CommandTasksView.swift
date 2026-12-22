@@ -7,6 +7,14 @@ import OrexinRuntime
 
 enum TaskManagementSection: String, CaseIterable {
     case tasks = "任务列表", run = "运行命令", configurations = "工作配置", integrations = "外部接入"
+    var icon: String {
+        switch self {
+        case .tasks: "list.bullet"
+        case .run: "terminal"
+        case .configurations: "sliders"
+        case .integrations: "globe"
+        }
+    }
     var code: String { switch self { case .tasks: "TASKS"; case .run: "RUN"; case .configurations: "POLICIES"; case .integrations: "CONNECT" } }
 }
 
@@ -97,7 +105,39 @@ struct CommandTasksView: View {
                 }
             }
     }
-    private var sectionNavigation: some View {
+    @Namespace private var tabHighlight
+    @Environment(\.accessibilityReduceMotion) private var reduceTabMotion
+
+    @ViewBuilder private var sectionNavigation: some View {
+        if TerminalStyle.isGlass {
+            HStack(spacing: 4) {
+                ForEach(TaskManagementSection.allCases, id: \.self) { item in
+                    let selected = section == item
+                    Button { section = item } label: {
+                        HStack(spacing: 7) {
+                            TerminalIcon(name: item.icon, size: 16)
+                            Text(L(item.rawValue)).font(.system(size: 13, weight: selected ? .semibold : .regular))
+                                .lineLimit(1).minimumScaleFactor(0.78)
+                        }
+                        .frame(maxWidth: .infinity, minHeight: 36)
+                        .foregroundStyle(selected ? TerminalStyle.accent : TerminalStyle.ink)
+                        .background {
+                            if selected {
+                                RoundedRectangle(cornerRadius: 10).fill(TerminalStyle.surface)
+                                    .shadow(color: .black.opacity(0.10), radius: 2, y: 1)
+                                    .matchedGeometryEffect(id: "section", in: tabHighlight)
+                            }
+                        }
+                        .contentShape(Rectangle())
+                    }.buttonStyle(TerminalPlainButtonStyle())
+                        .accessibilityAddTraits(selected ? [.isSelected] : [])
+                }
+            }.padding(4).background(TerminalStyle.silver, in: RoundedRectangle(cornerRadius: 14))
+                .animation(reduceTabMotion ? nil : .snappy(duration: 0.25), value: section)
+        } else { consoleSections }
+    }
+
+    private var consoleSections: some View {
         HStack(spacing: 2) {
             ForEach(TaskManagementSection.allCases, id: \.self) { item in
                 TerminalSelectionButton(selected: section == item, action: { section = item }) {
@@ -110,8 +150,8 @@ struct CommandTasksView: View {
                     }
                 }.accessibilityLabel(L(item.rawValue))
             }
-        }.padding(3).background(TerminalStyle.recess)
-            .overlay(Rectangle().strokeBorder(WorkStyle.line))
+        }.padding(3).background(TerminalStyle.recess, in: PanelShape())
+            .overlay(PanelShape().strokeBorder(WorkStyle.line))
     }
     private var executionColumn: some View {
         VStack(alignment: .leading, spacing: 16) {
@@ -152,7 +192,7 @@ struct CommandTasksView: View {
                     panel.canChooseDirectories = true; panel.canChooseFiles = false; panel.allowsMultipleSelection = false
                     if panel.runModal() == .OK, let url = panel.url { directory = url.path; refreshDirectoryValidity() }
                 }.workKeyboardFocus(radius: 0)
-            }.padding(10).background(TerminalStyle.recess)
+            }.padding(10).background(TerminalStyle.recess, in: PanelShape())
         }.padding(16).frame(maxWidth: .infinity, alignment: .leading).terminalSurface()
     }
     private var console: some View {
@@ -187,7 +227,8 @@ struct CommandTasksView: View {
             }.foregroundStyle(TerminalStyle.muted).padding(12).background(TerminalStyle.recess)
             if !preflightMessage.isEmpty {
                 Text(L(preflightMessage)).font(TerminalStyle.mono(10)).foregroundStyle(preflightPassed == true ? TerminalStyle.signal : TerminalStyle.warning)
-                    .textSelection(.enabled).fixedSize(horizontal: false, vertical: true).padding(12).background(TerminalStyle.recess)
+                    .textSelection(.enabled).fixedSize(horizontal: false, vertical: true).padding(12)
+                    .frame(maxWidth: .infinity, alignment: .leading).background(TerminalStyle.recess)
             }
             Rectangle().fill(TerminalStyle.line).frame(height: 1)
             HStack(alignment: .center, spacing: 8) {
@@ -237,8 +278,8 @@ struct CommandTasksView: View {
                             Text(logText).font(TerminalStyle.mono(10)).foregroundStyle(logError.isEmpty ? TerminalStyle.ink : TerminalStyle.warning)
                                 .textSelection(.enabled).frame(maxWidth: .infinity, alignment: .leading).fixedSize(horizontal: false, vertical: true)
                             Color.clear.frame(height: 1).id("log-end")
-                        }.padding(10)
-                    }.frame(height: 268).background(TerminalStyle.recess)
+                        }.padding(10).background(GlassScroller())
+                    }.frame(height: 268).background(TerminalStyle.recess, in: PanelShape())
                         .onChange(of: logTail) { _, _ in if logRunning { proxy.scrollTo("log-end", anchor: .bottom) } }
                 }
                 Text(L("最多显示末尾 16 KiB / 80 行")).font(TerminalStyle.mono(8)).foregroundStyle(TerminalStyle.muted)
@@ -308,6 +349,7 @@ private struct CommandSourceEditor: NSViewRepresentable {
         storage.addLayoutManager(layout); layout.addTextContainer(container)
         let editor = NSTextView(frame: NSRect(x: 0, y: 0, width: 600, height: 330), textContainer: container)
         let scroll = NSScrollView()
+        if TerminalStyle.isGlass { scroll.scrollerStyle = .overlay }
         scroll.clipsToBounds = true
         scroll.documentView = editor
         scroll.hasVerticalScroller = true; scroll.borderType = .noBorder

@@ -11,9 +11,42 @@ struct OrbitalReadout: View {
     var compact = false
     var body: some View {
         VStack(alignment: .leading, spacing: compact ? 4 : 7) {
-            Text(L(label)).font(TerminalStyle.mono(9)).foregroundStyle(TerminalStyle.muted).lineLimit(1).minimumScaleFactor(0.6)
+            Text(L(label)).font(TerminalStyle.mono(TerminalStyle.isEnglishGlass ? 11 : 9)).foregroundStyle(TerminalStyle.muted).lineLimit(1).minimumScaleFactor(0.6)
             Text(L(value)).font(TerminalStyle.mono(14)).foregroundStyle(color).lineLimit(1).minimumScaleFactor(0.7)
-        }.frame(maxWidth: .infinity, alignment: .leading).padding(compact ? 8 : 12).background(TerminalStyle.surface)
+        }.frame(maxWidth: .infinity, alignment: .leading).padding(compact ? 8 : 12).background(TerminalStyle.surface, in: PanelShape())
+    }
+}
+
+private struct GlassArtwork: View {
+    @State private var visible = false
+    @State private var hovering = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        TimelineView(.animation(minimumInterval: 1.0 / 30, paused: !visible || reduceMotion)) { time in
+            let cycle = time.date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: 6) / 6
+            let lift = reduceMotion ? 0 : sin(cycle * 2 * .pi)
+            ApplicationBadge()
+                .aspectRatio(1, contentMode: .fit)
+                .overlay {
+                    if !reduceMotion && cycle < 0.45 {
+                        GeometryReader { proxy in
+                            LinearGradient(colors: [.clear, .white.opacity(0.27), .clear],
+                                           startPoint: .leading, endPoint: .trailing)
+                                .frame(width: proxy.size.width * 0.55, height: proxy.size.height * 1.5)
+                                .rotationEffect(.degrees(22))
+                                .offset(x: proxy.size.width * (cycle * 4.8 - 0.85), y: -proxy.size.height * 0.25)
+                        }.clipShape(PanelShape()).allowsHitTesting(false)
+                    }
+                }
+                .shadow(color: Color.accentColor.opacity(0.16 + 0.06 * lift), radius: 9, y: 5)
+                .offset(y: lift * 4)
+        }
+        .scaleEffect(hovering && !reduceMotion ? 1.045 : 1)
+        .animation(reduceMotion ? nil : .spring(duration: 0.32), value: hovering)
+        .onHover { hovering = $0 }
+        .padding(14).frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(WindowVisibilityProbe { visible = $0 }.frame(width: 0, height: 0))
     }
 }
 
@@ -35,7 +68,9 @@ struct OrbitalMoon: View {
         return selected == .system ? (scheme == .dark ? .dark : .light) : selected
     }
     var body: some View {
-        if artworkTheme.moduleArtworkFolder != nil && !compact {
+        if artworkTheme == .glass {
+            GlassArtwork()
+        } else if artworkTheme.moduleArtworkFolder != nil && !compact {
             ModuleArtwork(slot: module, theme: artworkTheme)
         } else {
             moon
@@ -87,7 +122,7 @@ struct CRTLines: View {
     @Environment(\.colorScheme) private var scheme
     var body: some View {
         Canvas { context, size in
-            guard scheme == .dark else { return }
+            guard !TerminalStyle.isGlass, scheme == .dark else { return }
             var lines = Path()
             for y in stride(from: CGFloat(0), through: size.height, by: 3) {
                 lines.move(to: CGPoint(x: 0, y: y)); lines.addLine(to: CGPoint(x: size.width, y: y))
@@ -105,7 +140,7 @@ struct OrbitalEventFeed: View {
             HStack(spacing: 8) {
                 TerminalSignal()
                 Text(L(title)).font(.system(size: 11, weight: .medium))
-                Text("// EVENT STREAM").font(TerminalStyle.mono(9)).foregroundStyle(TerminalStyle.muted)
+                if !TerminalStyle.isEnglishGlass { Text("// EVENT STREAM").font(TerminalStyle.mono(9)).foregroundStyle(TerminalStyle.muted) }
                 Spacer()
                 Text("LOCAL").font(TerminalStyle.mono(9)).foregroundStyle(TerminalStyle.signal)
             }
@@ -118,8 +153,8 @@ struct OrbitalEventFeed: View {
                     Text(L(entry.text)).foregroundStyle(TerminalStyle.accent).lineLimit(2)
                 }.font(TerminalStyle.mono(10))
             }
-        }.frame(maxWidth: .infinity, alignment: .leading).padding(14).background(TerminalStyle.recess)
-            .overlay(Rectangle().strokeBorder(TerminalStyle.line.opacity(0.6)))
+        }.frame(maxWidth: .infinity, alignment: .leading).padding(14).background(TerminalStyle.recess, in: PanelShape())
+            .overlay(PanelShape().strokeBorder(TerminalStyle.line.opacity(0.6)))
     }
 }
 

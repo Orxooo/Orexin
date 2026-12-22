@@ -65,8 +65,8 @@ struct WorkConfigurationsView: View {
                     TerminalSegmentedPicker(title: "配置内容", selection: $previewAfter,
                         choices: [TerminalChoice("导入前", false), TerminalChoice("应用后", true)])
                     ScrollView([.vertical, .horizontal]) {
-                        Text(previewAfter ? preview.afterJSON : preview.beforeJSON).font(TerminalStyle.mono(11)).textSelection(.enabled).frame(maxWidth: .infinity, alignment: .leading)
-                    }.frame(height: 330).padding(10).background(TerminalStyle.recess)
+                        Text(previewAfter ? preview.afterJSON : preview.beforeJSON).font(TerminalStyle.mono(11)).textSelection(.enabled).frame(maxWidth: .infinity, alignment: .leading).background(GlassScroller())
+                    }.frame(height: 330).padding(10).background(TerminalStyle.recess, in: PanelShape())
                     HStack {
                         Button(L("取消")) { self.preview = nil }.keyboardShortcut(.cancelAction)
                         Spacer()
@@ -81,8 +81,8 @@ struct WorkConfigurationsView: View {
         .sheet(isPresented: Binding(get: { inspectedScript != nil }, set: { if !$0 { inspectedScript = nil } })) {
             VStack(alignment: .leading, spacing: 12) {
                 Text(L("脚本内容（只读）")).font(TerminalStyle.mono(13))
-                ScrollView([.vertical, .horizontal]) { Text(inspectedScript ?? "").font(TerminalStyle.mono(11)).textSelection(.enabled) }.frame(height: 420)
-                Button(L("关闭")) { inspectedScript = nil }.keyboardShortcut(.cancelAction)
+                ScrollView([.vertical, .horizontal]) { Text(inspectedScript ?? "").font(TerminalStyle.mono(11)).textSelection(.enabled).background(GlassScroller()) }.frame(height: 420)
+                Button(L("关闭")) { inspectedScript = nil }.keyboardShortcut(.cancelAction).buttonStyle(TerminalButtonStyle())
             }.padding(24).frame(width: 700).background(TerminalStyle.paper).foregroundStyle(TerminalStyle.ink)
         }
     }
@@ -127,7 +127,7 @@ struct WorkConfigurationsView: View {
                     })).toggleStyle(TerminalSwitchStyle())
                 }
             }
-        }.padding(12).background(TerminalStyle.recess)
+        }.padding(12).background(TerminalStyle.recess, in: PanelShape())
     }
     private func exportFile() {
         let panel = NSSavePanel(); panel.allowedContentTypes = [.json]; panel.nameFieldStringValue = "orexin-work.json"
@@ -192,6 +192,6 @@ struct WorkProfileEditor: View {
                     if panel.runModal() == .OK { outcome.wrappedValue.scriptPath = panel.url?.path }
                 }
             }
-        }.padding(12).background(TerminalStyle.recess)
+        }.padding(12).background(TerminalStyle.recess, in: PanelShape())
     }
 }

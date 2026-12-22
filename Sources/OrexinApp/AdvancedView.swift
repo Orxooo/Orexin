@@ -26,18 +26,24 @@ struct AdvancedView: View {
         }.frame(width: availableWidth, alignment: .leading)
     }
     private var leadingColumn: some View {
-        VStack(alignment: .leading, spacing: 16) { themes; controlAudio; languageSettings }
+        VStack(alignment: .leading, spacing: 16) {
+            themes
+            controlAudio
+            languageSettings
+            if appearance.theme == .glass && availableWidth > 1000 { notificationAudio }
+        }
     }
     private var trailingColumn: some View {
         VStack(alignment: .leading, spacing: 16) {
             OrbitalMoon().frame(height: 286).padding(18).background(TerminalGrid()).modifier(AppearanceRackSurface())
             menuAppearance
-            notificationAudio
+            if appearance.theme != .glass || availableWidth <= 1000 { notificationAudio }
         }
     }
     private var themes: some View {
         VStack(alignment: .leading, spacing: 16) {
             panelHeading("01", title: "界面主题", code: "GUI CHROMATIC MATRIX")
+            if appearance.theme != .glass {
             HStack(spacing: 10) {
                 TerminalIcon(name: "terminal", size: 19).foregroundStyle(TerminalStyle.accent)
                 VStack(alignment: .leading, spacing: 5) {
@@ -45,42 +51,35 @@ struct AdvancedView: View {
                     Text(appearance.theme.title).font(.system(size: 16, weight: .semibold))
                 }
                 Spacer(minLength: 0)
-            }.padding(12).background(TerminalStyle.recess)
-            HStack(alignment: .top, spacing: 10) {
-                themeCard(.dark, code: "TRON", icon: "moon", accent: Color(red: 0, green: 0.85, blue: 0.92),
-                          preview: Color(red: 0.04, green: 0.08, blue: 0.11))
-                themeCard(.light, code: "ZIMA BLUE", icon: "sun.max", accent: Color(red: 0, green: 0.18, blue: 0.65),
-                          preview: Color(red: 0.93, green: 0.95, blue: 0.97))
-                themeCard(.amber, code: "BLADE RUNNER 2049", icon: "scope", accent: Color(red: 1, green: 0.68, blue: 0.22),
-                          preview: Color(red: 0.16, green: 0.11, blue: 0.05))
+            }.padding(12).background(TerminalStyle.recess, in: PanelShape())
+            }
+            LazyVGrid(columns: Array(repeating: GridItem(.flexible()), count: 2), spacing: 10) {
+                ForEach([AppearanceController.Theme.dark, .light, .amber, .glass]) { theme in
+                    themeCard(theme)
+                }
             }
         }.padding(16).modifier(AppearanceRackSurface())
     }
-    private func themeCard(_ theme: AppearanceController.Theme, code: String, icon: String, accent: Color, preview: Color) -> some View {
+
+    private func themeCard(_ theme: AppearanceController.Theme) -> some View {
         let selected = appearance.theme == theme
         return Button { appearance.theme = theme } label: {
-            VStack(alignment: .leading, spacing: 10) {
-                HStack {
-                    Text(selected ? "ACTIVE" : "AVAILABLE").font(TerminalStyle.mono(8))
-                    Spacer(minLength: 0)
-                    if selected { TerminalIcon(name: "checkmark", size: 10) }
-                }.foregroundStyle(selected ? TerminalStyle.accent : TerminalStyle.muted)
-                Text(theme.title).font(.system(size: 13, weight: .semibold)).foregroundStyle(TerminalStyle.ink)
-                    .lineLimit(2).fixedSize(horizontal: false, vertical: true).frame(minHeight: 34, alignment: .topLeading)
-                Text(code).font(TerminalStyle.mono(8)).foregroundStyle(TerminalStyle.muted)
-                VStack(spacing: 16) {
-                    TerminalIcon(name: icon, size: 29).foregroundStyle(accent).frame(height: 52)
-                        .shadow(color: accent.opacity(0.28), radius: 10)
-                    HStack(spacing: 4) {
-                        Rectangle().fill(accent).frame(height: 3)
-                        Rectangle().fill(accent.opacity(0.2)).frame(width: 16, height: 3)
-                    }
-                }.frame(maxWidth: .infinity).padding(12).background(preview).accessibilityHidden(true)
-            }.frame(maxWidth: .infinity, alignment: .leading).padding(10)
-                .background(TerminalStyle.surface).overlay(Rectangle().strokeBorder(TerminalStyle.line.opacity(0.65)))
-                .overlay(alignment: .top) { Rectangle().fill(selected ? TerminalStyle.accent : .clear).frame(height: 2) }
+            HStack(spacing: 12) {
+                if let artwork = ConsoleAssets.artwork(for: theme) {
+                    Image(nsImage: artwork).resizable().scaledToFit()
+                        .frame(width: 72, height: 72).clipShape(PanelShape())
+                        .accessibilityHidden(true)
+                }
+                Text(theme.title).font(.system(size: 14, weight: .semibold))
+                    .foregroundStyle(TerminalStyle.ink).lineLimit(3).minimumScaleFactor(0.8)
+                    .multilineTextAlignment(.leading)
+                Spacer(minLength: 0)
+            }
+            .padding(12).frame(maxWidth: .infinity, alignment: .leading)
+            .background(selected ? TerminalStyle.selection : TerminalStyle.recess, in: PanelShape())
+            .selectionStyle(selected)
         }.buttonStyle(TerminalPlainButtonStyle()).workKeyboardFocus(radius: 0)
-                .accessibilityLabel(theme.title).accessibilityValue(L(selected ? "已选择" : "未选择"))
+            .accessibilityLabel(theme.title).accessibilityValue(L(selected ? "已选择" : "未选择"))
             .accessibilityAddTraits(selected ? [.isSelected] : [])
     }
     private var controlAudio: some View {
@@ -103,7 +102,7 @@ struct AdvancedView: View {
                 HStack {
                     TerminalLabel("控件音量 // GAIN LEVEL", systemImage: "speaker.wave.2").font(.system(size: 11))
                     Spacer(minLength: 0)
-                    Text("\(Int(appearance.controlVolume * 100))%").font(TerminalStyle.mono(13)).foregroundStyle(TerminalStyle.accent)
+                    Text("\(Int((appearance.controlVolume * 100).rounded()))%").font(TerminalStyle.mono(13)).foregroundStyle(TerminalStyle.accent)
                 }
                 TerminalSlider("控件音量", value: $appearance.controlVolume, in: 0...1)
                 HStack {
@@ -121,7 +120,7 @@ struct AdvancedView: View {
                             .accessibilityLabel(L("试听") + " " + preset.title).help(preset.detail)
                     }
                 }
-            }.padding(12).background(TerminalStyle.recess)
+            }.padding(12).background(TerminalStyle.recess, in: PanelShape())
         }.padding(16).modifier(AppearanceRackSurface())
     }
     private var menuAppearance: some View {
@@ -135,20 +134,23 @@ struct AdvancedView: View {
                             Button { appearance.menuLayout = layout } label: {
                                 VStack(alignment: .leading, spacing: 8) {
                                     HStack(spacing: 3) {
-                                        if layout == .deck {
+                                        if appearance.theme == .glass {
+                                            TerminalIcon(name: layout == .deck ? "layout.dashboard" : "layout.band", size: 24)
+                                        } else if layout == .deck {
                                             Rectangle().fill(TerminalStyle.accent.opacity(0.5)).frame(width: 28, height: 25)
                                             VStack(spacing: 3) { Rectangle().fill(TerminalStyle.muted); Rectangle().fill(TerminalStyle.accent) }.frame(width: 12, height: 25)
                                         } else {
                                             Rectangle().fill(TerminalStyle.accent.opacity(0.5)).frame(width: 76, height: 16)
                                         }
                                         Spacer(minLength: 0)
-                                        if appearance.menuLayout == layout { TerminalIcon(name: "checkmark", size: 12) }
+                                        if appearance.theme != .glass && appearance.menuLayout == layout { TerminalIcon(name: "checkmark", size: 12) }
                                     }.frame(height: 28)
                                     Text(layout.title).font(.system(size: 11, weight: .semibold))
                                 }.padding(10).frame(maxWidth: .infinity, alignment: .leading)
                                     .foregroundStyle(appearance.menuLayout == layout ? TerminalStyle.accent : TerminalStyle.muted)
-                                    .background(appearance.menuLayout == layout ? TerminalStyle.selection : TerminalStyle.surface)
-                                    .overlay(Rectangle().strokeBorder(appearance.menuLayout == layout ? TerminalStyle.accent : TerminalStyle.line))
+                                    .background(appearance.menuLayout == layout ? TerminalStyle.selection : TerminalStyle.surface, in: PanelShape())
+                                    .overlay(PanelShape().strokeBorder(appearance.menuLayout == layout ? TerminalStyle.accent : TerminalStyle.line))
+                                    .glassSelection(appearance.menuLayout == layout)
                             }.buttonStyle(TerminalPlainButtonStyle()).workKeyboardFocus(radius: 0)
                                 .accessibilityLabel(layout.title).accessibilityValue(L(appearance.menuLayout == layout ? "已选择" : "未选择"))
                         }
@@ -162,7 +164,7 @@ struct AdvancedView: View {
                 TerminalPicker("菜单栏图标", selection: $appearance.icon,
                                choices: AppearanceController.Icon.allCases.map { TerminalChoice($0.title, $0) })
                     .labelsHidden().frame(width: iconControlWidth)
-            }.padding(12).frame(minHeight: 60).background(TerminalStyle.recess)
+            }.padding(12).frame(minHeight: 60).background(TerminalStyle.recess, in: PanelShape())
             configurationRow { HStack {
                 Text("PNG / JPEG / TIFF / ICNS").font(TerminalStyle.mono(8)).foregroundStyle(TerminalStyle.muted)
                 Spacer(minLength: 0)
@@ -229,19 +231,24 @@ struct AdvancedView: View {
     }
     private func panelHeading(_ number: String, title: String, code: String) -> some View {
         VStack(alignment: .leading, spacing: 5) {
-            Text(number + " // " + L(title)).font(.system(size: 15, weight: .semibold)).accessibilityAddTraits(.isHeader)
-            Text(code).font(TerminalStyle.mono(8)).tracking(0.5).foregroundStyle(TerminalStyle.muted)
+            Text(appearance.theme == .glass ? L(title) : number + " // " + L(title)).font(.system(size: 15, weight: .semibold)).accessibilityAddTraits(.isHeader)
+            if appearance.theme != .glass { Text(code).font(TerminalStyle.mono(8)).tracking(0.5).foregroundStyle(TerminalStyle.muted) }
         }
     }
     private func configurationRow<Content: View>(@ViewBuilder content: () -> Content) -> some View {
-        content().padding(12).frame(minHeight: 60).frame(maxWidth: .infinity, alignment: .leading).background(TerminalStyle.recess)
+        content().padding(12).frame(minHeight: 60).frame(maxWidth: .infinity, alignment: .leading).background(TerminalStyle.recess, in: PanelShape())
     }
 }
 
 private struct AppearanceRackSurface: ViewModifier {
     func body(content: Content) -> some View {
-        content.frame(maxWidth: .infinity, alignment: .leading).background(TerminalStyle.surface)
-            .overlay(Rectangle().strokeBorder(TerminalStyle.line.opacity(0.7)))
+        if TerminalStyle.isGlass {
+            content.frame(maxWidth: .infinity, alignment: .leading).terminalSurface()
+        } else { console(content) }
+    }
+    private func console(_ content: Content) -> some View {
+        content.frame(maxWidth: .infinity, alignment: .leading).background(TerminalStyle.surface, in: PanelShape())
+            .overlay(PanelShape().strokeBorder(TerminalStyle.line.opacity(0.7)))
             .overlay(TerminalBrackets().stroke(TerminalStyle.line, lineWidth: 0.7).padding(5).allowsHitTesting(false))
     }
 }

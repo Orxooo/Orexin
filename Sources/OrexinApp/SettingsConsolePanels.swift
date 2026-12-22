@@ -14,6 +14,9 @@ struct PreferencesConsoleRack<Content: View>: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
+            if TerminalStyle.isGlass {
+                Text(L(title)).font(WorkType.sectionTitle).accessibilityAddTraits(.isHeader)
+            } else {
             HStack(alignment: .firstTextBaseline, spacing: 9) {
                 Text("RACK." + number + " //").font(TerminalStyle.mono(10)).foregroundStyle(accent)
                 Text(L(title)).font(.system(size: 17, weight: .semibold)).lineLimit(2)
@@ -27,10 +30,12 @@ struct PreferencesConsoleRack<Content: View>: View {
                 }
             }
             Rectangle().fill(TerminalStyle.line.opacity(0.55)).frame(height: 1)
+            }
             content
         }.padding(20).frame(maxWidth: .infinity, alignment: .leading)
-            .background(WorkStyle.surface)
-            .overlay(Rectangle().strokeBorder(TerminalStyle.line.opacity(0.6)))
+            .background(WorkStyle.surface, in: PanelShape())
+            .overlay(PanelShape().strokeBorder(TerminalStyle.line.opacity(0.6)))
+            .clipShape(RoundedRectangle(cornerRadius: TerminalStyle.isGlass ? 18 : 0))
             .overlay(TerminalBrackets().stroke(accent.opacity(0.8), lineWidth: 1.4).allowsHitTesting(false))
     }
 }
@@ -42,7 +47,7 @@ struct PreferencesTelemetryLabel: View {
 
     var body: some View {
         HStack(spacing: 8) {
-            Image(systemName: icon).font(.system(size: 13, weight: .regular))
+            InterfaceIcon(name: icon, size: 14).font(.system(size: 13, weight: .regular))
                 .frame(width: 15).accessibilityHidden(true)
             Text(L(title)).font(.system(size: 12, weight: .semibold)).lineLimit(1)
         }
@@ -54,8 +59,8 @@ struct PreferencesServiceReadyBadge: View {
     var body: some View {
         PreferencesTelemetryLabel(title: "系统已批准辅助服务", code: "DAEMON_READY", icon: "checkmark.shield")
             .padding(.horizontal, 15).frame(height: 36)
-            .foregroundStyle(TerminalStyle.accent).background(TerminalStyle.selection.opacity(0.45))
-            .overlay(Rectangle().strokeBorder(TerminalStyle.accent.opacity(0.75)))
+            .foregroundStyle(TerminalStyle.accent).background(TerminalStyle.selection.opacity(0.45), in: PanelShape())
+            .overlay(PanelShape().strokeBorder(TerminalStyle.accent.opacity(0.75)))
             .accessibilityElement(children: .ignore)
             .accessibilityLabel("系统已批准辅助服务")
             .accessibilityValue("DAEMON_READY")
@@ -102,8 +107,8 @@ struct PreferencesAdditionalSettings<Content: View>: View {
                     Text(L(expanded ? "收起" : "展开")).font(TerminalStyle.mono(9))
                 }.foregroundStyle(TerminalStyle.accent).padding(14)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .background(TerminalStyle.paper.opacity(0.8))
-                    .overlay(Rectangle().strokeBorder(TerminalStyle.line.opacity(0.6)))
+                    .background(TerminalStyle.paper.opacity(0.8), in: PanelShape())
+                    .overlay(PanelShape().strokeBorder(TerminalStyle.line.opacity(0.6)))
             }.buttonStyle(TerminalPlainButtonStyle()).workKeyboardFocus(radius: 0)
                 .accessibilityLabel("附加设置：会话通知、全局快捷键和会话行为")
                 .accessibilityValue(expanded ? "已展开" : "已折叠")
@@ -142,8 +147,8 @@ struct IdleScreenConsoleView: View {
                 Text(L(controller.status)).font(WorkType.caption).foregroundStyle(TerminalStyle.muted)
                     .fixedSize(horizontal: false, vertical: true)
             }.padding(10).frame(maxWidth: .infinity, alignment: .leading)
-                .background(TerminalStyle.selection.opacity(0.25))
-                .overlay(Rectangle().strokeBorder(TerminalStyle.accent.opacity(0.35)))
+                .background(TerminalStyle.selection.opacity(0.25), in: PanelShape())
+                .overlay(PanelShape().strokeBorder(TerminalStyle.accent.opacity(0.35)))
         }
     }
 
@@ -162,8 +167,8 @@ struct IdleScreenConsoleView: View {
                 .fixedSize(horizontal: false, vertical: true).frame(maxWidth: .infinity, minHeight: 42, alignment: .topLeading)
             Rectangle().fill(TerminalStyle.line.opacity(0.4)).frame(height: 1)
             timing()
-        }.padding(12).frame(maxWidth: .infinity, alignment: .leading).background(TerminalStyle.recess)
-            .overlay(Rectangle().strokeBorder(TerminalStyle.line.opacity(0.4)))
+        }.padding(12).frame(maxWidth: .infinity, alignment: .leading).background(TerminalStyle.recess, in: PanelShape())
+            .overlay(PanelShape().strokeBorder(TerminalStyle.line.opacity(0.4)))
     }
 
     private func timingControl(_ title: String, value: Binding<Double>, accessibility: String) -> some View {

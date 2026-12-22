@@ -43,7 +43,7 @@ struct CoreRuntimePreferencesView: View {
                 }
                 Button(L("停止核心")) { Task { await model.stopCoreService() } }
                     .disabled(working || model.serviceInfo == nil)
-            }.padding(12).background(TerminalStyle.recess)
+            }.padding(12).background(TerminalStyle.recess, in: PanelShape())
             if let issue = model.coreAgentIssue {
                 Text(L("系统托管未启用，崩溃后不会自动重启：") + issue).font(WorkType.caption).foregroundStyle(TerminalStyle.amber)
                     .fixedSize(horizontal: false, vertical: true)
@@ -70,7 +70,7 @@ struct RememberAccountPasswordView: View {
                 Text(L(message)).font(WorkType.caption).foregroundStyle(TerminalStyle.muted)
                     .fixedSize(horizontal: false, vertical: true)
             }
-        }.padding(12).background(TerminalStyle.recess)
+        }.padding(12).background(TerminalStyle.recess, in: PanelShape())
     }
 }
 
@@ -108,7 +108,7 @@ struct CorePermissionPreferencesView: View {
                         Button(L("重启核心")) { Task { await model.restartCoreService(); refresh() } }
                             .disabled(model.coreWorking)
                     }
-                }.padding(12).background(TerminalStyle.recess)
+                }.padding(12).background(TerminalStyle.recess, in: PanelShape())
             }
             permission("定位服务", detail: "用于 Wi-Fi 网络名称触发条件。", granted: location) {
                 if location { model.triggers.openPermissionSettings(for: .wifiSSID) }
@@ -133,7 +133,7 @@ struct CorePermissionPreferencesView: View {
             Text(L(granted ? "已授权" : "未授权")).font(WorkType.caption)
                 .foregroundStyle(granted ? TerminalStyle.signal : TerminalStyle.amber)
             Button(L(granted ? "打开权限设置" : "请求授权")) { action(); refresh() }
-        }.padding(12).background(TerminalStyle.recess)
+        }.padding(12).background(TerminalStyle.recess, in: PanelShape())
     }
     private func refresh() {
         input = CGPreflightListenEventAccess()

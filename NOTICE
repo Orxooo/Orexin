@@ -15,3 +15,7 @@ https://github.com/Orxooo/Orexin/releases/tag/v0.1.0-preview.
 Bundled IBM Plex Mono fonts are licensed under the SIL Open Font License 1.1.
 See Assets/Licenses/IBMPlex-OFL-1.1.txt in the source distribution and
 Contents/Resources/Licenses/IBMPlex-OFL-1.1.txt in the application bundle.
+
+Liquid Glass interface icons are from Lucide (@lucide/vue 1.51.0).
+See Assets/Licenses/Lucide.txt and Contents/Resources/Licenses/Lucide.txt
+for the ISC and MIT notices.

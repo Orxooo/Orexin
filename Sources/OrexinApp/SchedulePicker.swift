@@ -76,8 +76,13 @@ private struct SchedulePickerPanel: View {
                 HStack {
                     Text(L("选择恢复时间")).font(WorkType.sectionTitle).accessibilityAddTraits(.isHeader)
                     Spacer()
-                    Button(L("今天")) { day = context.date; month = calendar.dateInterval(of: .month, for: day)!.start }
-                        .buttonStyle(TerminalPlainButtonStyle()).workKeyboardFocus(radius: 0).foregroundStyle(WorkStyle.blue).font(.system(size: 11, weight: .medium))
+                    Button {
+                        day = context.date
+                        month = calendar.dateInterval(of: .month, for: day)!.start
+                    } label: {
+                        Text(L("今天")).padding(.horizontal, 10).frame(minHeight: 28)
+                            .background(TerminalStyle.isGlass ? TerminalStyle.selection : .clear, in: PanelShape())
+                    }.buttonStyle(TerminalPlainButtonStyle()).workKeyboardFocus(radius: 0).foregroundStyle(WorkStyle.blue).font(.system(size: 11, weight: .medium))
                 }
                 HStack {
                     Text(month.formatted(.dateTime.year().month(.wide).locale(AppLanguage.selected.locale)))
@@ -127,8 +132,8 @@ private struct SchedulePickerPanel: View {
                     }.buttonStyle(WorkButtonStyle(prominent: true)).workKeyboardFocus(radius: 0).disabled(result == nil || result! <= context.date)
                         .keyboardShortcut(.defaultAction)
                 }
-            }.padding(20).frame(width: 332).background(WorkStyle.surface)
-                .overlay(Rectangle().strokeBorder(TerminalStyle.line))
+            }.padding(20).frame(width: 332).background(WorkStyle.surface, in: PanelShape())
+                .overlay(PanelShape().strokeBorder(TerminalStyle.line))
                 .foregroundStyle(WorkStyle.ink).tint(WorkStyle.blue)
                 .onChange(of: day) { _, _ in error = "" }
                 .onChange(of: hour) { _, _ in error = "" }
@@ -154,9 +159,9 @@ private struct SchedulePickerPanel: View {
                 .font(.system(size: 12, weight: selected ? .semibold : .regular, design: .rounded))
                 .frame(maxWidth: .infinity).frame(height: 32)
                 .foregroundStyle(selected ? TerminalStyle.onAccent : past ? WorkStyle.muted.opacity(0.35) : WorkStyle.ink)
-                .background(selected ? WorkStyle.blue : .clear, in: RoundedRectangle(cornerRadius: 0))
-                .overlay(RoundedRectangle(cornerRadius: 0).strokeBorder(calendar.isDateInToday(value) && !selected ? TerminalStyle.amber.opacity(0.8) : .clear))
-                .contentShape(RoundedRectangle(cornerRadius: 0))
+                .background(selected ? WorkStyle.blue : .clear, in: PanelShape(10))
+                .overlay(PanelShape(10).strokeBorder(calendar.isDateInToday(value) && !selected ? TerminalStyle.amber.opacity(0.8) : .clear))
+                .contentShape(PanelShape(10))
         }.buttonStyle(TerminalPlainButtonStyle()).workKeyboardFocus(radius: 0).disabled(past)
             .accessibilityLabel(value.formatted(.dateTime.year().month().day().locale(AppLanguage.selected.locale)))
             .accessibilityAddTraits(selected ? [.isSelected] : [])

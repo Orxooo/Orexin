@@ -130,9 +130,13 @@ private final class MenuRailArrow: NSButton {
         setAccessibilityLabel(label); toolTip = label; needsDisplay = true
     }
     override func draw(_ dirtyRect: NSRect) {
-        fill.withAlphaComponent(isEnabled ? 1 : 0.45).setFill(); bounds.fill()
+        let radius: CGFloat = TerminalStyle.isGlass ? 8 : 0
+        let outline = NSBezierPath(roundedRect: bounds.insetBy(dx: 0.5, dy: 0.5), xRadius: radius, yRadius: radius)
+        let color = TerminalStyle.isGlass ? NSColor.controlBackgroundColor : fill
+        color.withAlphaComponent(isEnabled ? 1 : 0.45).setFill()
+        outline.fill()
         stroke.withAlphaComponent(isEnabled ? 1 : 0.4).setStroke()
-        NSBezierPath(rect: bounds.insetBy(dx: 0.5, dy: 0.5)).stroke()
+        outline.stroke()
         super.draw(dirtyRect)
     }
 }

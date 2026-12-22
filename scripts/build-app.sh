@@ -39,6 +39,7 @@ cp "$APP/Contents/Info.plist" "$CORE_INFO"
 swift build -c release --arch arm64 --scratch-path "$BUILD_DIR" --product OrexinCore \
   -Xlinker -sectcreate -Xlinker __TEXT -Xlinker __info_plist -Xlinker "$CORE_INFO"
 cp "$BUILD_DIR/release/OrexinCore" "$APP/Contents/Helpers/OrexinCore"
+cp "$PROJECT_DIR/Assets/Lucide.json" "$APP/Contents/Resources/Lucide.json"
 cp "$PROJECT_DIR/Assets/AppIcon.icns" "$APP/Contents/Resources/AppIcon.icns"
 cp "$PROJECT_DIR/Resources/Orexin.sdef" "$APP/Contents/Resources/Orexin.sdef"
 mkdir -p "$APP/Contents/Resources/Fonts" "$APP/Contents/Resources/Licenses"

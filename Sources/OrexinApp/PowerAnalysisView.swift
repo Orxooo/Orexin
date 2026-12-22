@@ -44,7 +44,7 @@ struct PowerAnalysisView: View {
                         Text(snapshot.sampledAt, style: .time).font(TerminalStyle.mono(22))
                         Text(L("应用运行时，每 30 秒采样")).font(.system(size: 10)).foregroundStyle(WorkStyle.muted)
                     }.frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 10)
-                }.fixedSize(horizontal: false, vertical: true).padding(14).background(TerminalStyle.recess)
+                }.fixedSize(horizontal: false, vertical: true).padding(14).background(TerminalStyle.recess, in: PanelShape())
 
                 Text(L(observationSummary(snapshot))).font(.system(size: 12, weight: .medium))
                     .foregroundStyle(snapshot.processesReadable && snapshot.statusReadable ? WorkStyle.ink : TerminalStyle.warning)
@@ -65,7 +65,7 @@ struct PowerAnalysisView: View {
                             Text(L(snapshot.processesReadable ? "当前没有匹配的活动断言。" : "系统未返回进程列表，来源未知。"))
                                 .font(WorkType.caption).foregroundStyle(WorkStyle.muted)
                                 .frame(maxWidth: .infinity, minHeight: 56, alignment: .leading)
-                                .padding(.horizontal, 12).background(TerminalStyle.recess)
+                                .padding(.horizontal, 12).background(TerminalStyle.recess, in: PanelShape())
                         } else {
                             ScrollView {
                                 LazyVStack(alignment: .leading, spacing: 0) {
@@ -73,7 +73,7 @@ struct PowerAnalysisView: View {
                                         assertionRow(row)
                                         Rectangle().fill(WorkStyle.line.opacity(0.5)).frame(height: 1)
                                     }
-                                }
+                                }.background(GlassScroller())
                             }.frame(maxHeight: 256)
                         }
                         if snapshot.statusReadable {
@@ -97,7 +97,7 @@ struct PowerAnalysisView: View {
                     .font(WorkType.body).foregroundStyle(WorkStyle.muted)
             }
         }.frame(maxWidth: .infinity, alignment: .leading)
-            .padding(16).background(WorkStyle.surface).overlay(Rectangle().strokeBorder(WorkStyle.line))
+            .padding(16).background(WorkStyle.surface, in: PanelShape()).overlay(PanelShape().strokeBorder(WorkStyle.line))
             .task { await observer.refresh() }
     }
 

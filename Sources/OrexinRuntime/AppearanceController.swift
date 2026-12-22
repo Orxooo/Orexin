@@ -8,12 +8,12 @@ import UserNotifications
 
 @MainActor package final class AppearanceController: ObservableObject {
     package enum Theme: String, CaseIterable, Identifiable {
-        case dark, light, amber, system
+        case dark, light, amber, glass, system
         package var id: String { rawValue }
-        package var title: String { switch self { case .dark: L("创:电子世界争霸战"); case .light: L("齐马蓝"); case .amber: L("银翼杀手2049"); case .system: L("跟随系统") } }
-        package var artworkName: String { switch self { case .dark, .system: "OrbitalCore"; case .light: "OrbitalZima"; case .amber: "Orbital2049" } }
-        package var moduleArtworkFolder: String? { switch self { case .dark: "Tron"; case .light: "ZimaBlue"; case .amber: "BladeRunner2049"; case .system: nil } }
-        package var appearance: NSAppearance? { switch self { case .dark, .amber: NSAppearance(named: .darkAqua); case .light: NSAppearance(named: .aqua); case .system: nil } }
+        package var title: String { switch self { case .dark: L("创:电子世界争霸战"); case .light: L("齐马蓝"); case .amber: L("银翼杀手2049"); case .glass: "Liquid Glass"; case .system: L("跟随系统") } }
+        package var artworkName: String { switch self { case .dark, .system: "OrbitalCore"; case .light: "OrbitalZima"; case .amber: "Orbital2049"; case .glass: "AppIcon" } }
+        package var moduleArtworkFolder: String? { switch self { case .dark: "Tron"; case .light: "ZimaBlue"; case .amber: "BladeRunner2049"; case .glass, .system: nil } }
+        package var appearance: NSAppearance? { switch self { case .dark, .amber: NSAppearance(named: .darkAqua); case .light: NSAppearance(named: .aqua); case .glass, .system: nil } }
     }
     @Published package var theme: Theme { didSet { preferences.set(theme.rawValue, forKey: "orexin.appearance.theme"); onUpdate?() } }
     package enum MenuLayout: String, CaseIterable, Identifiable {
@@ -178,5 +178,20 @@ package enum MenuMark {
         image.isTemplate = true
         image.accessibilityDescription = "Orexin"
         return image
+    }
+}
+
+extension NSAlert {
+    @MainActor package func applyOrexinButtonShape() {
+        guard UserDefaults.standard.string(forKey: "orexin.appearance.theme") == AppearanceController.Theme.glass.rawValue else { return }
+        for (index, button) in buttons.enumerated() {
+            button.isBordered = false
+            button.wantsLayer = true
+            button.layer?.cornerCurve = .continuous
+            button.heightAnchor.constraint(greaterThanOrEqualToConstant: 32).isActive = true
+            button.layer?.cornerRadius = 10
+            button.layer?.backgroundColor = (index == 0 ? NSColor.controlAccentColor : NSColor.quaternaryLabelColor).cgColor
+            button.contentTintColor = index == 0 ? .white : .labelColor
+        }
     }
 }

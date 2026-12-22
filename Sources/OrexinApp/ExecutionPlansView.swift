@@ -36,7 +36,7 @@ struct ExecutionPlansView: View {
                                 Text("\(task.id) · \(task.condition.rawValue) [\(task.dependencies.joined(separator: ", "))]\n\(task.directory)\n\(task.command)")
                                     .font(TerminalStyle.mono(11)).textSelection(.enabled).frame(maxWidth: .infinity, alignment: .leading)
                             }
-                        }
+                        }.background(GlassScroller())
                     }.frame(maxHeight: 240)
                     Text(L("运行会执行以上命令。取消计划只跳过尚未启动的命令；已启动的命令会继续。"))
                         .font(WorkType.caption).foregroundStyle(TerminalStyle.warning)
@@ -44,7 +44,7 @@ struct ExecutionPlansView: View {
                         Button(L("运行计划")) { Task { await submit(draft) } }.buttonStyle(TerminalButtonStyle(prominent: true)).disabled(submitting)
                         Button(L("取消")) { self.draft = nil }.buttonStyle(WorkButtonStyle()).disabled(submitting)
                     }
-                }.padding(12).background(TerminalStyle.recess)
+                }.padding(12).background(TerminalStyle.recess, in: PanelShape())
             }
             if !message.isEmpty { Text(message).font(WorkType.caption).foregroundStyle(TerminalStyle.warning).textSelection(.enabled) }
             ForEach(model.servicePlans) { plan in
@@ -58,7 +58,7 @@ struct ExecutionPlansView: View {
                     if !plan.state.terminal {
                         Button(L("取消计划")) { Task { await cancel(plan.id) } }.buttonStyle(WorkButtonStyle())
                     }
-                }.padding(12).background(TerminalStyle.recess)
+                }.padding(12).background(TerminalStyle.recess, in: PanelShape())
             }
             if let selected {
                 VStack(alignment: .leading, spacing: 9) {
@@ -73,7 +73,7 @@ struct ExecutionPlansView: View {
                         }
                         if let detail = task.detail { Text(detail).font(WorkType.compactCaption).foregroundStyle(WorkStyle.muted) }
                     }
-                }.padding(12).background(TerminalStyle.recess)
+                }.padding(12).background(TerminalStyle.recess, in: PanelShape())
             }
         }.onChange(of: model.servicePlans.map { "\($0.id):\($0.state):\($0.finished):\($0.running)" }) { _, _ in
             if let id = selected?.id { Task { await inspect(id) } }

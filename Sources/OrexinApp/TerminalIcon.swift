@@ -10,10 +10,50 @@ struct TerminalIcon: View {
     var size: CGFloat = 16
 
     var body: some View {
-        ControlGlyph(name: name)
-            .stroke(.foreground, style: StrokeStyle(lineWidth: size / 16, lineCap: .round, lineJoin: .round))
-            .frame(width: size, height: size)
-            .accessibilityHidden(true)
+        Group {
+            if TerminalStyle.isGlass, let image = LucideIcons.image(named: name) {
+                Image(nsImage: image).renderingMode(.template).resizable().scaledToFit()
+            } else {
+                ControlGlyph(name: name)
+                    .stroke(.foreground, style: StrokeStyle(lineWidth: size / 16, lineCap: .round, lineJoin: .round))
+            }
+        }.frame(width: size, height: size).accessibilityHidden(true)
+    }
+}
+
+@MainActor private enum LucideIcons {
+    private static let sources: [String: String] = {
+        guard let url = Bundle.main.url(forResource: "Lucide", withExtension: "json"),
+              let data = try? Data(contentsOf: url) else { return [:] }
+        return (try? JSONDecoder().decode([String: String].self, from: data)) ?? [:]
+    }()
+    private static var cache: [String: NSImage] = [:]
+
+    static func image(named name: String) -> NSImage? {
+        let key: String
+        switch name {
+        case "sun.max.fill": key = "sun.max"
+        case "thermometer.medium": key = "thermometer"
+        case "sliders": key = "slider.horizontal.3"
+        case "moon.zzz.fill": key = "moon.zzz"
+        case "play.fill": key = "play"
+        case "bolt.fill": key = "bolt"
+        default: key = name
+        }
+        if let image = cache[key] { return image }
+        guard let svg = sources[key], let image = NSImage(data: Data(svg.utf8)) else { return nil }
+        cache[key] = image
+        return image
+    }
+}
+
+/// Retain the original system symbols in non-glass themes.
+struct InterfaceIcon: View {
+    let name: String
+    let size: CGFloat
+    var body: some View {
+        if TerminalStyle.isGlass { TerminalIcon(name: name, size: size) }
+        else { Image(systemName: name) }
     }
 }
 

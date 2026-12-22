@@ -32,8 +32,8 @@ struct TerminalDisclosureSection<Content: View>: View {
                 Rectangle().fill(TerminalStyle.line.opacity(0.5)).frame(height: 1)
                 content.padding(14).frame(maxWidth: .infinity, alignment: .leading)
             }
-        }.background(TerminalStyle.recess)
-            .overlay(Rectangle().strokeBorder(TerminalStyle.line.opacity(0.65)))
+        }.background(TerminalStyle.recess, in: PanelShape())
+            .overlay(PanelShape().strokeBorder(TerminalStyle.line.opacity(0.65)))
             .animation(reduceMotion ? nil : .easeInOut(duration: 0.2), value: expanded)
     }
 }
@@ -85,10 +85,10 @@ private struct TerminalMenuControl: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                 TerminalIcon(name: "chevron.down", size: 12).foregroundStyle(TerminalStyle.accent)
                     .rotationEffect(.degrees(showing && !reduceMotion ? 180 : 0))
-                    .frame(width: 24, height: 24).background(TerminalStyle.silver)
+                    .frame(width: 24, height: 24).background(TerminalStyle.silver, in: PanelShape())
             }.padding(.leading, 9).padding(.trailing, 3).frame(height: controlHeight)
-                .background(WorkStyle.surface)
-                .overlay(Rectangle().strokeBorder(showing ? TerminalStyle.ink.opacity(0.65) : TerminalStyle.line))
+                .background(WorkStyle.surface, in: PanelShape())
+                .overlay(PanelShape().strokeBorder(showing ? TerminalStyle.ink.opacity(0.65) : TerminalStyle.line))
                 .opacity(enabled && !titles.isEmpty ? 1 : 0.45).contentShape(Rectangle())
         }.buttonStyle(TerminalPlainButtonStyle()).workKeyboardFocus(radius: 0).disabled(titles.isEmpty)
             .animation(reduceMotion ? nil : .easeInOut(duration: 0.22), value: showing)
@@ -125,26 +125,29 @@ struct TerminalMenuPanel: View {
                                     Text(localizeChoices ? L(titles[index]) : titles[index])
                                         .font(.system(size: 12, weight: selected == index ? .semibold : .regular)).lineLimit(2)
                                     Spacer(minLength: 0)
-                                    ZStack {
-                                        Rectangle().fill(selected == index ? TerminalStyle.accent : .clear)
-                                        if selected == index { TerminalIcon(name: "checkmark", size: 13).foregroundStyle(TerminalStyle.onAccent) }
-                                    }.frame(width: 22, height: 22)
+                                    if !TerminalStyle.isGlass {
+                                        ZStack {
+                                            Rectangle().fill(selected == index ? TerminalStyle.accent : .clear)
+                                            if selected == index { TerminalIcon(name: "checkmark", size: 13).foregroundStyle(TerminalStyle.onAccent) }
+                                        }.frame(width: 22, height: 22)
+                                    }
                                 }.padding(.horizontal, 10).frame(minHeight: 38)
                                     .foregroundStyle(TerminalStyle.ink)
-                                    .background(selected == index ? TerminalStyle.selection : highlighted == index ? TerminalStyle.silver.opacity(0.65) : .clear)
-                                    .overlay(Rectangle().strokeBorder(selected == index ? TerminalStyle.accent.opacity(0.7) : .clear))
+                                    .background(selected == index ? TerminalStyle.selection : highlighted == index ? TerminalStyle.silver.opacity(0.65) : .clear, in: PanelShape())
+                                    .overlay(PanelShape().strokeBorder(selected == index ? TerminalStyle.accent.opacity(0.7) : .clear,
+                                                                       lineWidth: TerminalStyle.isGlass ? 2 : 1))
                                     .contentShape(Rectangle())
                             }.buttonStyle(TerminalPlainButtonStyle(sound: selectionSound)).workKeyboardFocus(radius: 0).id(index)
                                 .accessibilityAddTraits(selected == index ? [.isSelected] : [])
                                 .onHover { if $0 { highlighted = index } }
                         }
-                    }.padding(4)
+                    }.padding(4).background(GlassScroller())
                 }.frame(height: CGFloat(min(titles.count, 9)) * 40 + 8)
                     .onChange(of: highlighted) { _, index in proxy.scrollTo(index) }
                     .onAppear { if let selected { proxy.scrollTo(selected) } }
             }
-        }.frame(width: 260).background(WorkStyle.surface).terminalReveal()
-            .overlay(Rectangle().strokeBorder(TerminalStyle.line))
+        }.frame(width: 260).background(WorkStyle.surface, in: PanelShape()).terminalReveal()
+            .overlay(PanelShape().strokeBorder(TerminalStyle.line))
             .focusable().focusEffectDisabled().focused($keyboardFocus)
             .onAppear { highlighted = selected ?? 0; keyboardFocus = true }
             .onKeyPress(.downArrow) { highlighted = min(titles.count - 1, highlighted + 1); ControlAudio.shared.click(); return .handled }
@@ -159,8 +162,8 @@ struct TerminalTextFieldStyle: TextFieldStyle {
     func _body(configuration: TextField<Self._Label>) -> some View {
         configuration.textFieldStyle(.plain).padding(.horizontal, 9)
             .padding(.vertical, height == nil ? 7 : 0).frame(height: height)
-            .background(WorkStyle.surface)
-            .overlay(Rectangle().strokeBorder(TerminalStyle.line))
+            .background(WorkStyle.surface, in: PanelShape())
+            .overlay(PanelShape().strokeBorder(TerminalStyle.line))
     }
 }
 
@@ -186,8 +189,8 @@ struct TerminalStepper<Value, Content: View>: View where Value: Strideable, Valu
                 Rectangle().fill(TerminalStyle.line).frame(width: 1, height: 36)
                 Button { adjust(increment: true) } label: { Text("+").frame(width: 36, height: 36) }
                     .workKeyboardFocus(radius: 0).disabled(value >= range.upperBound).accessibilityLabel(L("增加") + " " + L(accessibilityTitle))
-            }.font(TerminalStyle.mono(14)).buttonStyle(TerminalPlainButtonStyle(sound: false)).focusEffectDisabled().background(TerminalStyle.silver.opacity(0.5))
-                .overlay(Rectangle().strokeBorder(TerminalStyle.line))
+            }.font(TerminalStyle.mono(14)).buttonStyle(TerminalPlainButtonStyle(sound: false)).focusEffectDisabled().background(TerminalStyle.silver.opacity(0.5), in: PanelShape())
+                .overlay(PanelShape().strokeBorder(TerminalStyle.line))
         }
         .accessibilityValue(String(describing: value))
         .accessibilityAdjustableAction { direction in
@@ -215,6 +218,8 @@ struct TerminalSlider: View {
     @Environment(\.isEnabled) private var enabled
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var dragging = false
+    @FocusState private var focused: Bool
+    private let thumbWidth: CGFloat = 20
     init(_ title: String, value: Binding<Double>, in range: ClosedRange<Double>) {
         self.title = title; _value = value; self.range = range
     }
@@ -222,25 +227,43 @@ struct TerminalSlider: View {
     var body: some View {
         GeometryReader { geometry in
             ZStack(alignment: .leading) {
-                Rectangle().fill(TerminalStyle.silver).frame(height: 6)
-                    .overlay(Rectangle().strokeBorder(TerminalStyle.line))
-                Rectangle().fill(TerminalStyle.accent).frame(width: max(0, geometry.size.width * fraction), height: 6)
-                    .shadow(color: TerminalStyle.accent.opacity(enabled ? 0.3 : 0), radius: 4)
-                Rectangle().fill(TerminalStyle.accent).frame(width: 12, height: 20)
-                    .overlay(Rectangle().strokeBorder(TerminalStyle.ink.opacity(0.7)))
-                    .shadow(color: TerminalStyle.accent.opacity(enabled ? (dragging ? 0.7 : 0.45) : 0), radius: dragging ? 10 : 6)
-                    .scaleEffect(dragging && !reduceMotion ? 1.12 : 1)
-                    .offset(x: max(0, (geometry.size.width - 12) * fraction))
+                if TerminalStyle.isGlass {
+                    let travel = max(0, geometry.size.width - thumbWidth)
+                    let offset = travel * fraction
+                    let track = RoundedRectangle(cornerRadius: 1.5)
+                    track.fill(Color.secondary.opacity(0.21))
+                        .overlay(alignment: .leading) {
+                            Rectangle().fill(Color.accentColor).frame(width: offset + thumbWidth / 2)
+                        }
+                        .frame(height: 5).clipShape(track)
+                    let thumb = RoundedRectangle(cornerRadius: 6, style: .continuous)
+                    thumb.fill(Color(nsColor: .controlBackgroundColor))
+                        .overlay(thumb.strokeBorder(focused || dragging ? Color.accentColor : TerminalStyle.line,
+                                                    lineWidth: focused || dragging ? 2 : 1))
+                        .frame(width: thumbWidth, height: 20)
+                        .shadow(color: .black.opacity(0.14), radius: 1.5, y: 1)
+                        .offset(x: offset)
+                } else {
+                    Rectangle().fill(TerminalStyle.silver).frame(height: 6)
+                        .overlay(PanelShape().strokeBorder(TerminalStyle.line))
+                    Rectangle().fill(TerminalStyle.accent).frame(width: max(0, geometry.size.width * fraction), height: 6)
+                        .shadow(color: TerminalStyle.accent.opacity(enabled ? 0.3 : 0), radius: 4)
+                    PanelShape(4).fill(TerminalStyle.accent).frame(width: 12, height: 20)
+                        .overlay(PanelShape().strokeBorder(TerminalStyle.ink.opacity(0.7)))
+                        .shadow(color: TerminalStyle.accent.opacity(enabled ? (dragging ? 0.7 : 0.45) : 0), radius: dragging ? 10 : 6)
+                        .scaleEffect(dragging && !reduceMotion ? 1.12 : 1)
+                        .offset(x: max(0, (geometry.size.width - 12) * fraction))
+                }
             }.frame(height: 24).contentShape(Rectangle())
                 .animation(reduceMotion || dragging ? nil : .spring(response: 0.2, dampingFraction: 0.85), value: value)
                 .animation(reduceMotion ? nil : .easeOut(duration: 0.14), value: dragging)
-                .gesture(DragGesture(minimumDistance: 0).onChanged { drag in
-                    guard enabled else { return }
-                    if !dragging { dragging = true; ControlAudio.shared.click() }
-                    value = range.lowerBound + min(1, max(0, drag.location.x / max(1, geometry.size.width))) * (range.upperBound - range.lowerBound)
-                }.onEnded { _ in dragging = false })
         }.frame(height: 24).opacity(enabled ? 1 : 0.4)
-            .focusable().workKeyboardFocus(radius: 0)
+            .focusable().focused($focused).focusEffectDisabled()
+            .overlay(alignment: .bottom) {
+                if focused && !TerminalStyle.isGlass {
+                    Rectangle().fill(TerminalStyle.amber).frame(width: 16, height: 2).offset(y: 3).allowsHitTesting(false)
+                }
+            }
             .onKeyPress(.leftArrow) { adjust(-1); return enabled ? .handled : .ignored }
             .onKeyPress(.rightArrow) { adjust(1); return enabled ? .handled : .ignored }
             .accessibilityElement().accessibilityLabel(L(title))
@@ -255,12 +278,47 @@ struct TerminalSlider: View {
                 @unknown default: break
                 }
             }
+            .overlay {
+                SliderPointer { x, width, pressed in
+                    guard enabled else { return }
+                    if pressed && !dragging {
+                        focused = true
+                        ControlAudio.shared.click()
+                    }
+                    dragging = pressed
+                    setPosition(x, width: width)
+                }
+            }
+    }
+    private func setPosition(_ x: CGFloat, width: CGFloat) {
+        let inset = TerminalStyle.isGlass ? thumbWidth / 2 : 0
+        let position = (x - inset) / max(1, width - 2 * inset)
+        value = range.lowerBound + min(1, max(0, position)) * (range.upperBound - range.lowerBound)
     }
     private func adjust(_ direction: Double) {
         guard enabled else { return }
         ControlAudio.shared.click()
         value = min(range.upperBound, max(range.lowerBound, value + direction * (range.upperBound - range.lowerBound) / 20))
     }
+}
+
+/// Keep tracking the pointer through mouse-up even when keyboard focus changes.
+private struct SliderPointer: NSViewRepresentable {
+    let update: (CGFloat, CGFloat, Bool) -> Void
+
+    final class Track: NSView {
+        var update: ((CGFloat, CGFloat, Bool) -> Void)?
+        override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
+        override func mouseDown(with event: NSEvent) { track(event, pressed: true) }
+        override func mouseDragged(with event: NSEvent) { track(event, pressed: true) }
+        override func mouseUp(with event: NSEvent) { track(event, pressed: false) }
+        private func track(_ event: NSEvent, pressed: Bool) {
+            update?(convert(event.locationInWindow, from: nil).x, bounds.width, pressed)
+        }
+    }
+
+    func makeNSView(context: Context) -> Track { Track() }
+    func updateNSView(_ view: Track, context: Context) { view.update = update }
 }
 
 /// The existing audit-filter selection treatment, shared with in-page navigation.
@@ -281,10 +339,8 @@ struct TerminalSelectionButton<Label: View>: View {
             label.padding(.horizontal, 12).padding(.vertical, 8)
                 .frame(maxWidth: .infinity, minHeight: 36)
                 .foregroundStyle(selected ? WorkStyle.ink : WorkStyle.muted)
-                .background(selected ? TerminalStyle.silver : TerminalStyle.recess)
-                .overlay(alignment: .top) {
-                    Rectangle().fill(TerminalStyle.accent).frame(height: 2).opacity(selected ? 1 : 0)
-                }.contentShape(Rectangle())
+                .background(selected ? (TerminalStyle.isGlass ? TerminalStyle.selection : TerminalStyle.silver) : TerminalStyle.recess, in: PanelShape())
+                .selectionStyle(selected)
         }.buttonStyle(TerminalPlainButtonStyle())
             .accessibilityAddTraits(selected ? [.isSelected] : [])
     }
@@ -313,11 +369,11 @@ struct TerminalSegmentedPicker<Value: Hashable>: View {
                     .overlay(alignment: .bottom) {
                         Rectangle().fill(TerminalStyle.amber)
                             .frame(width: 16, height: 2).offset(y: 3)
-                            .opacity(focusedChoice == choice.value ? 1 : 0).allowsHitTesting(false)
+                            .opacity(!TerminalStyle.isGlass && focusedChoice == choice.value ? 1 : 0).allowsHitTesting(false)
                     }
             }
-        }.padding(3).background(TerminalStyle.recess)
-            .overlay(Rectangle().strokeBorder(WorkStyle.line))
+        }.padding(3).background(TerminalStyle.recess, in: PanelShape())
+            .overlay(PanelShape().strokeBorder(WorkStyle.line))
             .accessibilityElement(children: .contain).accessibilityLabel(L(title))
             .onKeyPress(.leftArrow) { moveSelection(-1); return .handled }
             .onKeyPress(.rightArrow) { moveSelection(1); return .handled }

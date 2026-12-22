@@ -20,6 +20,7 @@ package enum UnlockedWorkAuthorization {
             : "输入 Mac 账户密码以授权本次工作保持未锁定。密码仅用于本次认证，工作结束后恢复即时密码保护。")
         alert.addButton(withTitle: L("授权本次工作"))
         alert.addButton(withTitle: L("取消"))
+        alert.applyOrexinButtonShape()
         let field = NSSecureTextField(frame: NSRect(x: 0, y: 0, width: 320, height: 26))
         field.placeholderString = L("Mac 账户密码")
         alert.accessoryView = field

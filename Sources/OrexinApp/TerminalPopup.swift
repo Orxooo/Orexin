@@ -6,15 +6,17 @@ import SwiftUI
 import QuartzCore
 import OrexinRuntime
 
-/// A square child window; the background view supplies the control's screen anchor.
+/// A child window; the background view supplies the control's screen anchor.
 struct TerminalPopup: NSViewRepresentable {
     @Binding private var isPresented: Bool
     private let width: CGFloat
+    private let centered: Bool
     private let content: () -> AnyView
 
-    init<Content: View>(isPresented: Binding<Bool>, width: CGFloat, @ViewBuilder content: @escaping () -> Content) {
+    init<Content: View>(isPresented: Binding<Bool>, width: CGFloat, centered: Bool = false, @ViewBuilder content: @escaping () -> Content) {
         _isPresented = isPresented
         self.width = width
+        self.centered = centered
         self.content = { AnyView(content()) }
     }
 
@@ -47,7 +49,7 @@ struct TerminalPopup: NSViewRepresentable {
             .environment(\.layoutDirection, environment.layoutDirection)
             .disabled(!environment.isEnabled)
             .frame(width: width).fixedSize(horizontal: false, vertical: true))
-        context.coordinator.update(anchor: view, presented: $isPresented, enabled: environment.isEnabled, width: width, root: root)
+        context.coordinator.update(anchor: view, presented: $isPresented, enabled: environment.isEnabled, width: width, centered: centered, root: root)
     }
     static func dismantleNSView(_ view: AnchorView, coordinator: Coordinator) {
         view.detached = nil
@@ -67,6 +69,7 @@ struct TerminalPopup: NSViewRepresentable {
         private var panel: ConsoleMenuPanel?
         private var host: PopupHostingView?
         private var viewport: NSScrollView?
+        private var centered = false
         private var localMonitor: Any?
         private var globalMonitor: Any?
         private var observers: [NSObjectProtocol] = []
@@ -74,7 +77,8 @@ struct TerminalPopup: NSViewRepresentable {
         private var layoutScheduled = false
         private var closing = false
 
-        func update(anchor: AnchorView, presented: Binding<Bool>, enabled: Bool, width: CGFloat, root: AnyView) {
+        func update(anchor: AnchorView, presented: Binding<Bool>, enabled: Bool, width: CGFloat, centered: Bool, root: AnyView) {
+            self.centered = centered
             self.anchor = anchor; self.presented = presented; self.enabled = enabled; self.width = width; self.root = root
             guard enabled else {
                 DispatchQueue.main.async { [weak self] in
@@ -128,6 +132,13 @@ struct TerminalPopup: NSViewRepresentable {
             host.sizingOptions = [.intrinsicContentSize]
             host.sizeChanged = { [weak self] in self?.scheduleLayout() }
             let viewport = NSScrollView()
+            if TerminalStyle.isGlass {
+                viewport.scrollerStyle = .overlay
+                viewport.wantsLayer = true
+                viewport.layer?.cornerRadius = centered ? 22 : 16
+                viewport.layer?.cornerCurve = .continuous
+                viewport.layer?.masksToBounds = true
+            }
             viewport.borderType = .noBorder
             viewport.drawsBackground = false
             viewport.hasVerticalScroller = true
@@ -179,8 +190,10 @@ struct TerminalPopup: NSViewRepresentable {
             if host.frame != documentFrame { host.frame = documentFrame }
             let below = control.minY - 5 - size.height
             let above = control.maxY + 5
-            let desiredY = below < available.minY && above + size.height <= available.maxY ? above : below
-            let frame = NSRect(x: min(max(control.minX, available.minX), available.maxX - size.width),
+            let desiredX = centered ? owner.frame.midX - size.width / 2 : control.minX
+            let desiredY = centered ? owner.frame.midY - size.height / 2 :
+                (below < available.minY && above + size.height <= available.maxY ? above : below)
+            let frame = NSRect(x: min(max(desiredX, available.minX), available.maxX - size.width),
                                y: min(max(desiredY, available.minY), available.maxY - size.height), width: size.width, height: size.height)
             if panel.frame != frame { panel.setFrame(frame, display: true) }
             let viewportFrame = NSRect(origin: .zero, size: size)
@@ -296,7 +309,7 @@ struct TerminalPopup: NSViewRepresentable {
 }
 
 extension View {
-    func terminalPopup<Content: View>(isPresented: Binding<Bool>, width: CGFloat, @ViewBuilder content: @escaping () -> Content) -> some View {
-        background(TerminalPopup(isPresented: isPresented, width: width, content: content))
+    func terminalPopup<Content: View>(isPresented: Binding<Bool>, width: CGFloat, centered: Bool = false, @ViewBuilder content: @escaping () -> Content) -> some View {
+        background(TerminalPopup(isPresented: isPresented, width: width, centered: centered, content: content))
     }
 }

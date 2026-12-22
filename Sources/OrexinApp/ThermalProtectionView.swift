@@ -62,15 +62,15 @@ struct ThermalProtectionView: View {
         VStack(alignment: .leading, spacing: 4) {
             Text(L(title)).font(TerminalStyle.mono(8)).foregroundStyle(TerminalStyle.muted)
             Text(value).font(TerminalStyle.mono(10)).foregroundStyle(color)
-        }.padding(.horizontal, 10).padding(.vertical, 7).background(TerminalStyle.recess)
+        }.padding(.horizontal, 10).padding(.vertical, 7).background(TerminalStyle.recess, in: PanelShape())
     }
     private var pressurePanel: some View {
         VStack(alignment: .leading, spacing: 20) {
             HStack(spacing: 9) {
                 TerminalSignal(color: pressureColor)
-                Text("SYSTEM THERMAL PRESSURE").font(TerminalStyle.mono(12)).accessibilityAddTraits(.isHeader)
+                Text(TerminalStyle.isEnglishGlass ? "Thermal Pressure" : "SYSTEM THERMAL PRESSURE").font(TerminalStyle.mono(12)).accessibilityAddTraits(.isHeader)
                 Spacer(minLength: 0)
-                Text("macOS // ProcessInfo").font(TerminalStyle.mono(9)).foregroundStyle(TerminalStyle.muted)
+                Text(TerminalStyle.isEnglishGlass ? "Reported by macOS" : "macOS // ProcessInfo").font(TerminalStyle.mono(9)).foregroundStyle(TerminalStyle.muted)
             }
             if availableWidth > 760 {
                 HStack(alignment: .center, spacing: 24) {
@@ -89,7 +89,7 @@ struct ThermalProtectionView: View {
                 Text(L(stateTitle)).font(TerminalStyle.display(54)).foregroundStyle(pressureColor)
                     .shadow(color: pressureColor.opacity(0.18), radius: 7)
                 VStack(alignment: .leading, spacing: 7) {
-                    Text(stateCode).font(TerminalStyle.mono(13)).foregroundStyle(TerminalStyle.signal)
+                    if !TerminalStyle.isEnglishGlass { Text(stateCode).font(TerminalStyle.mono(13)).foregroundStyle(TerminalStyle.signal) }
                     Text(L(model.thermalCleanupPending ? "正在重试释放" : model.thermalProtectionRequired ? "达到保护阈值" : "系统压力等级"))
                         .font(.system(size: 11)).foregroundStyle(TerminalStyle.muted)
                 }
@@ -114,7 +114,7 @@ struct ThermalProtectionView: View {
             Rectangle().fill(illuminated ? color : TerminalStyle.silver).frame(height: 9)
                 .shadow(color: illuminated ? color.opacity(0.38) : .clear, radius: 5)
             Text(L(title)).font(.system(size: 11, weight: index == level ? .semibold : .regular))
-            Text(code).font(TerminalStyle.mono(8)).lineLimit(1).minimumScaleFactor(0.75)
+            if !TerminalStyle.isEnglishGlass { Text(code).font(TerminalStyle.mono(8)).lineLimit(1).minimumScaleFactor(0.75) }
         }.foregroundStyle(index == level ? color : TerminalStyle.muted).frame(maxWidth: .infinity, alignment: .leading)
     }
     private var refreshButton: some View {
@@ -127,14 +127,14 @@ struct ThermalProtectionView: View {
     }
     private var sampleInfo: some View {
         VStack(alignment: .leading, spacing: 5) {
-            Text("LAST SAMPLE").font(TerminalStyle.mono(8)).foregroundStyle(TerminalStyle.muted)
+            Text(TerminalStyle.isEnglishGlass ? "Last updated" : "LAST SAMPLE").font(TerminalStyle.mono(8)).foregroundStyle(TerminalStyle.muted)
             Text(model.thermalLastSampled?.formatted(date: .omitted, time: .standard) ?? L("等待采样"))
                 .font(TerminalStyle.mono(10)).foregroundStyle(TerminalStyle.ink)
         }
     }
     private var moon: some View {
         OrbitalMoon(phase: model.active?.rawValue ?? "unknown").padding(12).background(TerminalGrid())
-            .overlay(Rectangle().strokeBorder(TerminalStyle.line.opacity(0.6)))
+            .overlay(PanelShape().strokeBorder(TerminalStyle.line.opacity(0.6)))
     }
     private var safeguard: some View {
         VStack(alignment: .leading, spacing: 16) {
@@ -146,7 +146,7 @@ struct ThermalProtectionView: View {
             HStack(alignment: .top, spacing: 14) {
                 TerminalIcon(name: "checkmark.shield", size: 25)
                     .foregroundStyle(model.thermalReleaseEnabled ? TerminalStyle.signal : TerminalStyle.muted)
-                    .padding(10).background(TerminalStyle.silver)
+                    .padding(10).background(TerminalStyle.silver, in: PanelShape())
                 VStack(alignment: .leading, spacing: 9) {
                     HStack(alignment: .firstTextBaseline, spacing: 10) {
                         Text(L(safeguardTitle)).font(.system(size: 15, weight: .semibold))
@@ -157,7 +157,7 @@ struct ThermalProtectionView: View {
                     Text((model.thermalReleaseEnabled ? "" : L("启用后，")) + LF("达到%@温度压力时，释放 Orexin 的防休眠断言、合盖保活和会话效果，并取消自动休眠倒计时。", L(model.thermalThreshold.title)))
                     Text(L("正在执行的命令继续运行；不会强制休眠或关闭其他任务。降温后由你重新开启工作。"))
                 }.font(.system(size: 12)).foregroundStyle(TerminalStyle.muted)
-            }.padding(16).background(TerminalStyle.recess)
+            }.padding(16).background(TerminalStyle.recess, in: PanelShape())
             if availableWidth > 640 {
                 HStack(spacing: 12) { assertionRegister; lidRegister; commandRegister }
             } else {
@@ -183,22 +183,26 @@ struct ThermalProtectionView: View {
     }
     private func register(_ number: String, title: String, code: String, value: String, detail: String, color: Color) -> some View {
         VStack(alignment: .leading, spacing: 9) {
-            HStack { Text("REGISTER " + number); Spacer(minLength: 0); Text(code) }
-                .font(TerminalStyle.mono(8)).foregroundStyle(TerminalStyle.muted)
-            Text(L(title)).font(TerminalStyle.mono(10)).foregroundStyle(TerminalStyle.ink)
+            if TerminalStyle.isEnglishGlass {
+                Text(L(code)).font(.callout.weight(.medium))
+            } else {
+                HStack { Text("REGISTER " + number); Spacer(minLength: 0); Text(code) }
+                    .font(TerminalStyle.mono(8)).foregroundStyle(TerminalStyle.muted)
+                Text(L(title)).font(TerminalStyle.mono(10)).foregroundStyle(TerminalStyle.ink)
+            }
             Text(value).font(TerminalStyle.mono(16)).foregroundStyle(value == "UNKNOWN" || value == "UNVERIFIED" ? TerminalStyle.muted : color)
             Text(L(detail)).font(.system(size: 10)).foregroundStyle(TerminalStyle.muted)
                 .lineLimit(2).frame(minHeight: 25, alignment: .topLeading)
         }.frame(maxWidth: .infinity, alignment: .leading).padding(13)
-            .background(TerminalStyle.recess).overlay(Rectangle().strokeBorder(TerminalStyle.line.opacity(0.5)))
+            .background(TerminalStyle.recess, in: PanelShape()).overlay(PanelShape().strokeBorder(TerminalStyle.line.opacity(0.5)))
     }
     private var thresholdPanel: some View {
         VStack(alignment: .leading, spacing: 12) {
             Text("PARAM // THRESHOLD LEVEL").font(TerminalStyle.mono(8)).foregroundStyle(TerminalStyle.muted)
             Text(L("触发阈值 // TRIGGER POINT")).font(.system(size: 14, weight: .semibold))
             HStack(spacing: 6) { thresholdChoice(.heavy); thresholdChoice(.critical) }
-        }.padding(14).frame(maxWidth: .infinity, alignment: .leading).background(TerminalStyle.recess)
-            .overlay(Rectangle().strokeBorder(TerminalStyle.line.opacity(0.5)))
+        }.padding(14).frame(maxWidth: .infinity, alignment: .leading).background(TerminalStyle.recess, in: PanelShape())
+            .overlay(PanelShape().strokeBorder(TerminalStyle.line.opacity(0.5)))
     }
     private func thresholdChoice(_ threshold: ThermalThreshold) -> some View {
         let selected = model.thermalThreshold == threshold
@@ -209,12 +213,9 @@ struct ThermalProtectionView: View {
                 Text(threshold.title).font(.system(size: 12, weight: .semibold))
                 Text(threshold.code + (threshold == .critical ? " // " + L("默认") : "")).font(TerminalStyle.mono(8))
             }.frame(maxWidth: .infinity).frame(minHeight: 50)
-                .foregroundStyle(selected ? TerminalStyle.accent : TerminalStyle.muted).background(TerminalStyle.recess)
-                .overlay(Rectangle().strokeBorder(TerminalStyle.line.opacity(0.6)))
-                .overlay(alignment: .top) {
-                    Rectangle().fill(selected ? TerminalStyle.accent : .clear).frame(height: 2)
-                        .shadow(color: selected ? TerminalStyle.accent.opacity(0.3) : .clear, radius: 4)
-                }
+                .foregroundStyle(selected ? TerminalStyle.accent : TerminalStyle.muted).background(TerminalStyle.recess, in: PanelShape())
+                .overlay(PanelShape().strokeBorder(TerminalStyle.line.opacity(0.6)))
+                .selectionStyle(selected)
         }.buttonStyle(TerminalPlainButtonStyle()).workKeyboardFocus(radius: 0)
             .accessibilityLabel(LF("温度保护阈值：%@", L(threshold.title))).accessibilityAddTraits(selected ? .isSelected : [])
     }
@@ -227,7 +228,7 @@ struct ThermalProtectionView: View {
             WorkToggle(title: "温度超标时播放警报",
                        isOn: Binding(get: { model.thermalAudibleAlertEnabled }, set: { model.setThermalAudibleAlertEnabled($0) }))
                 .padding(14).frame(minHeight: 64)
-        }.background(TerminalStyle.recess).overlay(Rectangle().strokeBorder(TerminalStyle.line.opacity(0.5)))
+        }.background(TerminalStyle.recess, in: PanelShape()).overlay(PanelShape().strokeBorder(TerminalStyle.line.opacity(0.5)))
     }
     private var historyFeed: some View {
         VStack(alignment: .leading, spacing: 14) {
@@ -236,7 +237,7 @@ struct ThermalProtectionView: View {
                 Text(L("温度保护记录 // THERMAL EVENT STREAM")).font(TerminalStyle.mono(11)).accessibilityAddTraits(.isHeader)
                 Spacer(minLength: 0)
                 Text("LOCAL").font(TerminalStyle.mono(9)).foregroundStyle(TerminalStyle.signal)
-            }.padding(11).background(TerminalStyle.surface)
+            }.padding(11).background(TerminalStyle.surface, in: PanelShape())
             VStack(alignment: .leading, spacing: 11) {
                 if thermalEntries.isEmpty {
                     Text(L("尚无温度保护记录。")).font(TerminalStyle.mono(11)).foregroundStyle(TerminalStyle.muted)
@@ -247,7 +248,7 @@ struct ThermalProtectionView: View {
                         Text(L(entry.text)).foregroundStyle(TerminalStyle.ink).fixedSize(horizontal: false, vertical: true)
                     }.font(TerminalStyle.mono(10))
                 }
-            }.frame(maxWidth: .infinity, minHeight: 82, alignment: .topLeading).padding(12).background(TerminalStyle.recess)
+            }.frame(maxWidth: .infinity, minHeight: 82, alignment: .topLeading).padding(12).background(TerminalStyle.recess, in: PanelShape())
             Text(LF("显示最近 %d 条 / 共 %d 条真实记录", min(8, thermalEntries.count), thermalEntries.count))
                 .font(TerminalStyle.mono(9)).foregroundStyle(TerminalStyle.muted)
         }.padding(16).modifier(ThermalRackSurface())
@@ -255,7 +256,7 @@ struct ThermalProtectionView: View {
 }
 private struct ThermalRackSurface: ViewModifier {
     func body(content: Content) -> some View {
-        content.background(TerminalStyle.surface).overlay(Rectangle().strokeBorder(TerminalStyle.line))
+        content.background(TerminalStyle.surface, in: PanelShape()).overlay(PanelShape().strokeBorder(TerminalStyle.line))
             .overlay(TerminalBrackets().stroke(TerminalStyle.steel.opacity(0.5)).padding(7))
     }
 }
