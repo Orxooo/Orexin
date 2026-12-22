@@ -214,7 +214,7 @@ extension WorkMode {
     @Published var planRuns: [PlanRun] = []
     var planHandles: [UUID: WorkRequestHandle] = [:]
     var planHistoryURL: URL?
-    var savedPlanPayload: Data?
+    var savedPlanRuns: [PlanRun]?
     var planAdvanceRunning = false
     var planCommandRunner: @Sendable (String, String, URL) throws -> CommandJobResult = { try CommandJob.run(command: $0, directory: $1, logURL: $2) }
     @Published var remoteTaskStatus: [UUID: ControlTaskStatus] = [:]

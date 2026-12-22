@@ -202,6 +202,52 @@ private actor InterceptServiceReply {
         await value.advancePlans()
         XCTAssertEqual(value.planRuns[0].state, .running)
     }
+    func testFailedPlanReservationSkipsLaunchAndRetriesSaveAfterCleanup() async throws {
+        let value = await model()
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: root) }
+        try Data().write(to: root) // A file in place of the directory prevents the reservation write.
+        let url = root.appendingPathComponent("plans.json")
+        value.planHistoryURL = url
+        let run = try PlanRun(plan: .init(title: "Retry", tasks: [.init(id: "a", command: "true", directory: "/tmp")]))
+        let handle = try await value.registerWork(.init(title: "Retry", source: "plan"), handle: .init(id: run.id))
+        value.planRuns = [run]; value.planHandles[run.id] = handle
+        value.planCommandRunner = { _, _, log in
+            XCTFail("Launched without a persisted reservation")
+            return .init(exitCode: 0, logURL: log, truncated: false)
+        }
+        await value.advancePlans()
+        XCTAssertEqual(value.planRuns.first?.state, .cancelled)
+        XCTAssertEqual(value.planRuns.first?.tasks.first?.exitCode, 125)
+        XCTAssertTrue(value.planHandles.isEmpty)
+        XCTAssertTrue(value.workRequests.active.isEmpty)
+
+        try FileManager.default.removeItem(at: root)
+        await value.advancePlans()
+        let recovered = try ControlCoding.decode([PlanRun].self, from: Data(contentsOf: url))
+        XCTAssertEqual(recovered.first?.state, .cancelled)
+        value.onUpdate = { XCTFail("Settled history should not trigger another update") }
+        await value.advancePlans()
+    }
+    func testRetentionKeepsOldestPlanUntilItsHandleIsReleased() async throws {
+        let value = await model()
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: root) }
+        value.planHistoryURL = root.appendingPathComponent("plans.json")
+        let plan = ExecutionPlan(title: "Oldest", tasks: [.init(id: "a", command: "true", directory: "/tmp")])
+        let handle = try await value.registerWork(.init(title: "Oldest", source: "plan"))
+        value.planHandles[handle.id] = handle
+        value.planRuns = try (0...30).map { index in
+            var run = try PlanRun(id: index == 0 ? handle.id : UUID(), plan: plan)
+            run.cancel(now: Date())
+            return run
+        }
+        try value.savePlans()
+        await value.advancePlans()
+        XCTAssertEqual(value.planRuns.count, 30)
+        XCTAssertTrue(value.planHandles.isEmpty)
+        XCTAssertTrue(value.workRequests.active.isEmpty)
+    }
     func testVisibleBatteryCountdownCancellationReachesService() async throws {
         let value = await model()
         _ = try await value.registerWork(.init(title: "protected"))
