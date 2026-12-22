@@ -10,6 +10,7 @@ import XCTest
         let directory = FileManager.default.temporaryDirectory.appendingPathComponent("OrexinHistoryTests-" + UUID().uuidString, isDirectory: true)
         defer { try? FileManager.default.removeItem(at: directory) }
         let historyURL = directory.appendingPathComponent("history.json")
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         let store = HistoryStore(url: historyURL)
         store.append("模式已核验：桌面工作")
         store.append("检测到屏幕亮起。")
@@ -24,7 +25,41 @@ import XCTest
         XCTAssertTrue(HistoryStore(url: historyURL).entries.isEmpty)
         XCTAssertEqual(try Data(contentsOf: unrelatedURL), unrelatedData)
         store.append("应用启动")
+        store.flush()
         XCTAssertEqual(HistoryStore(url: historyURL).entries.map(\.text), ["应用启动"])
+    }
+
+    func testIncrementalHistoryMatchesFullPresentationAfterReplacementAndReordering() async {
+        let builder = HistoryRecordsView.EntryBuilder(twentyFourHour: true)
+        let entries = [HistoryEntry(text: "系统已唤醒。"), HistoryEntry(text: "会话开始"), HistoryEntry(text: "应用启动")]
+        _ = await builder.prepare(entries)
+        var changed = entries[0]
+        changed.text = "工作请求失败"
+        changed.context = .init(kind: .request, requestIDs: [UUID()])
+        changed.date.addTimeInterval(3600)
+        let updated = [HistoryEntry(text: "模式切换"), entries[2], changed]
+        let result = await builder.prepare(updated)
+        let rebuilt = await HistoryRecordsView.EntryBuilder(twentyFourHour: true).prepare(updated)
+        XCTAssertEqual(result, rebuilt)
+        XCTAssertEqual(result.last?.state, .warning)
+        XCTAssertTrue(result.last?.searchable.contains("工作请求失败") == true)
+        let cleared = await builder.prepare([])
+        XCTAssertTrue(cleared.isEmpty)
+    }
+
+    func testBatchHistoryPersistsNewestFirstAndClearOrdersPendingWrites() throws {
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let url = directory.appendingPathComponent("history.json")
+        let store = HistoryStore(url: url)
+        store.append("prior")
+        store.append(contentsOf: [HistoryEntry(text: "first"), HistoryEntry(text: "second")])
+        store.flush()
+        XCTAssertEqual(HistoryStore(url: url).entries.map(\.text), ["second", "first", "prior"])
+        for i in 0..<100 { store.append("event \(i)") }
+        try store.clear()
+        store.flush()
+        XCTAssertTrue(HistoryStore(url: url).entries.isEmpty)
     }
 
     func testPowerAssertionChangesKeepTheirOwnAllowance() {

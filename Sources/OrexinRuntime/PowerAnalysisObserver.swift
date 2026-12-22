@@ -64,7 +64,7 @@ package enum PowerAssertionSource {
     }
 }
 
-package enum HistoryEventKind: String, Codable, CaseIterable {
+package enum HistoryEventKind: String, Codable, CaseIterable, Sendable {
     case app, request, rule, mode, sleepWake, display, lid, powerSource, powerAssertion, protection
 
     /// For legacy call sites this labels the event only; it never infers what caused sleep or wake.
@@ -82,7 +82,7 @@ package enum HistoryEventKind: String, Codable, CaseIterable {
     }
 }
 
-package struct HistoryContext: Codable, Equatable {
+package struct HistoryContext: Codable, Equatable, Sendable {
     package var kind: HistoryEventKind
     package var requestIDs: [UUID] = []
     package var ruleID: UUID? = nil

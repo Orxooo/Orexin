@@ -7,7 +7,7 @@ import UserNotifications
 import Combine
 import OrexinKit
 
-package struct HistoryEntry: Codable, Identifiable {
+package struct HistoryEntry: Codable, Identifiable, Equatable, Sendable {
     package var id = UUID()
     package var date = Date()
     package var text: String
@@ -19,7 +19,9 @@ package struct HistoryEntry: Codable, Identifiable {
     /// mode, session, rule and task events.
     static let maximumAssertionEntries = 50
     package static let totalCapacity = maximumEntries + maximumAssertionEntries
-    package let url: URL?
+    nonisolated package let url: URL?
+    private let writes = DispatchQueue(label: "Orexin.History", qos: .utility)
+    private var pending: DispatchWorkItem?
     var entries: [HistoryEntry]
     init(url: URL?) {
         self.url = url
@@ -36,21 +38,35 @@ package struct HistoryEntry: Codable, Identifiable {
         }
     }
     func append(_ text: String, context: HistoryContext? = nil, at date: Date = Date()) {
-        entries.insert(HistoryEntry(date: date, text: text, context: context), at: 0)
+        append(contentsOf: [HistoryEntry(date: date, text: text, context: context)])
+    }
+    /// Add a batch in occurrence order, displaying its newest event first.
+    func append(contentsOf events: [HistoryEntry]) {
+        guard !events.isEmpty else { return }
+        entries.insert(contentsOf: events.reversed(), at: 0)
         entries = Self.retained(entries)
-        guard let url, let data = try? JSONEncoder().encode(entries) else { return }
-        try? FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true, attributes: [.posixPermissions: 0o700])
-        try? data.write(to: url, options: .atomic)
+        guard let url else { return }
+        // A newer snapshot supersedes a waiting save. The serial queue orders any in-flight write.
+        pending?.cancel()
+        let save = DispatchWorkItem { @Sendable [entries] in try? Self.write(entries, to: url) }
+        pending = save
+        writes.async(execute: save)
+    }
+    private nonisolated static func write(_ entries: [HistoryEntry], to url: URL) throws {
+        let data = try JSONEncoder().encode(entries)
+        try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true, attributes: [.posixPermissions: 0o700])
+        try data.write(to: url, options: .atomic)
         try? FileManager.default.setAttributes([.posixPermissions: 0o600], ofItemAtPath: url.path)
     }
+    /// Wait for the most recent snapshot before reading the file or exiting.
+    package nonisolated func flush() { writes.sync {} }
+
     /// Commit only this store's empty JSON before changing the visible history.
     package func clear() throws {
         guard let url else { throw ClearError.storageUnavailable }
-        let data = try JSONEncoder().encode([HistoryEntry]())
-        try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true, attributes: [.posixPermissions: 0o700])
-        try data.write(to: url, options: .atomic)
+        try writes.sync { try Self.write([], to: url) }
+        pending = nil
         entries.removeAll()
-        try? FileManager.default.setAttributes([.posixPermissions: 0o600], ofItemAtPath: url.path)
     }
     private enum ClearError: LocalizedError {
         case storageUnavailable

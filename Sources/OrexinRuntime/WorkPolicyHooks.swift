@@ -61,16 +61,18 @@ import OrexinKit
 
 extension AppModel {
     func observeWorkOutcomes(now: Date) {
+        var events: [HistoryEntry] = []
         for request in workRequests.records where request.state != .active && !observedWorkEnds.contains(request.id) {
             observedWorkEnds.insert(request.id)
-            record("工作请求结束：\(request.spec.title) · \(request.state.rawValue)",
-                   context: .init(kind: .request, requestIDs: [request.id], mode: active?.rawValue))
+            events.append(HistoryEntry(date: now, text: "工作请求结束：\(request.spec.title) · \(request.state.rawValue)",
+                context: .init(kind: .request, requestIDs: [request.id], mode: active?.rawValue)))
             guard let profile = requestProfiles.removeValue(forKey: request.id), let outcome = profile.outcome(for: request.state) else { continue }
             if outcome.notify { notificationHandler?("\(profile.name) · \(request.spec.title) · \(request.state.rawValue)") }
             guard let path = outcome.scriptPath else { continue }
             let epoch = workStopEpoch
             guard hooksMayRun, let approval = requestHookApprovals.removeValue(forKey: request.id), approval == profiles.approvals[profile.id.uuidString] else {
-                record("结果脚本未执行：未启用、内容已变化或保护优先。")
+                events.append(HistoryEntry(date: now, text: "结果脚本未执行：未启用、内容已变化或保护优先。",
+                    context: historyContext(kind: .app)))
                 continue
             }
             Task { @MainActor [weak self] in
@@ -81,6 +83,10 @@ extension AppModel {
                     self.record("结果脚本结束：\(profile.name) · exit \(code)")
                 } catch { self.record("结果脚本停止：" + error.localizedDescription) }
             }
+        }
+        if !events.isEmpty {
+            historyStore.append(contentsOf: events)
+            history = visibleHistory()
         }
         let retained = Set(workRequests.records.map(\.id))
         observedWorkEnds.formIntersection(retained)

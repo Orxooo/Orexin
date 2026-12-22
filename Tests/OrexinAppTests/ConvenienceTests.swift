@@ -208,6 +208,7 @@ actor AutomationBackend: ModeBackend {
         defer { try? FileManager.default.removeItem(at: dir) }
         let url = dir.appendingPathComponent("history.json"), store = HistoryStore(url: dir.appendingPathComponent("history.json"))
         for i in 0..<205 { store.append("event \(i)") }
+        store.flush()
         let reread = HistoryStore(url: url)
         XCTAssertEqual(reread.entries.count, 200)
         XCTAssertEqual(reread.entries.first?.text, "event 204")
