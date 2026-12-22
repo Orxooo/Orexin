@@ -1,195 +1,195 @@
-# 更新记录
+# Changelog
 
-**简体中文** · [繁體中文](CHANGELOG.zh-Hant.md) · [English](CHANGELOG.en.md) · [日本語](CHANGELOG.ja.md) · [Français](CHANGELOG.fr.md) · [Deutsch](CHANGELOG.de.md) · [Español](CHANGELOG.es.md)
+[简体中文](docs/changelogs/zh-Hans.md) · [繁體中文](docs/changelogs/zh-Hant.md) · **English** · [日本語](docs/changelogs/ja.md) · [Français](docs/changelogs/fr.md) · [Deutsch](docs/changelogs/de.md) · [Español](docs/changelogs/es.md)
 
-[返回 README](README.zh-Hans.md)
+[Back to README](README.md)
 
-安装包与升级说明见 [Releases](https://github.com/Orxooo/Orexin/releases)。
+See [Releases](https://github.com/Orxooo/Orexin/releases) for downloads and upgrade instructions.
 
 ## 1.2.0 · AI Mode — 2026-12-15
 
-- 在「工作模式」选择 **AI 模式**，即可查看正在运行的 Agent 和检测到的工作状态。Claude Code、Codex 等工具工作时，Orexin 会保持 Mac 唤醒。交互任务连续约 2 分钟没有活动后，Orexin 会释放 AI 模式的保活请求，恢复活动时重新保活。其他任务可以继续保活。
-- 识别到 `claude -p`、`codex exec` 等批处理命令后，保活持续至进程退出。也可以添加自定义进程名或脚本名，采用相同的保活方式。
-- 后台核心注册成功并获得许可后，由 macOS 在异常崩溃时重新启动。定位和蓝牙设置中增加了后台核心独立授权的说明。
-- 自动触发规则可以响应系统事件。界面同步时跳过未变化的数据，运行记录减少重复的电源事件。任务记录移出历史后，Orexin 会清理对应的旧日志。
+- Select **AI Mode** in Work Modes to see which agents are running and which appear busy. Orexin keeps your Mac awake while agents such as Claude Code and Codex work. It releases the AI hold after about two minutes of inactivity and resumes it when work returns. Other tasks can still keep the Mac awake.
+- Recognized batch commands such as `claude -p` and `codex exec` keep the Mac awake until they exit. Add your own process or script names for the same behavior.
+- Once registered and allowed, the background core runs as a macOS launch agent. macOS can restart the core after a crash. Location and Bluetooth settings now make the core’s separate permissions clearer.
+- Automatic rules respond to system events. Orexin avoids sending unchanged status data, reduces duplicate power events in history and removes old task logs once their records are no longer retained.
 
 ## 1.1.2 — 2026-12-03
 
-- 降低菜单栏常驻时的 CPU 与内存占用：窗口隐藏后不再刷新界面，后台同步时跳过没有变化的记录和消息。
-- 执行命令和本地控制接口在等待结果时不再轮询或占用线程。
-- 本地控制接口移到用户目录 `~/Library/Application Support/Orexin/Control/`，其他账户无法提前占用；从 1.1.1 原地升级时，仍会连接正在运行的旧版后台核心。
-- 修复心跳续约与模式切换同时进行时，可能同时修改合盖辅助服务连接的问题。
-- 源码改用 Swift 6 语言模式，模块统一使用 Orexin 命名。
+- Lower CPU and memory use while Orexin sits in the menu bar: hidden windows no longer refresh, and status syncs skip unchanged history and notices.
+- Commands and the local control interface no longer poll or hold threads while waiting for results.
+- The local control socket moved to `~/Library/Application Support/Orexin/Control/`, where other accounts cannot claim it first. After an in-place upgrade from 1.1.1, Orexin keeps using a 1.1.1 core that is still running.
+- Fixed a race in which the heartbeat and a mode change could modify the lid-closed helper connection at the same time.
+- The source now builds in the Swift 6 language mode, and all modules use Orexin names.
 
 ## 1.1.1 — 2026-11-16
 
-- 后台核心管理工作模式、会话、自动规则、命令和执行计划；退出界面后仍可继续运行。
-- 修复后台核心运行期间可能无法重新打开界面的问题。
-- 合盖保活期间持续核验防休眠开关；开关被关闭时会重新开启。若工作前开关已开启且 Orexin 未重新设置，结束时会保留原有状态。
-- 新增可选的钥匙串自动授权；默认关闭，启用后仅在认证成功并核验后保存账户密码。
-- 修复立即休眠的状态反馈；核心正在切换模式时会拒绝休眠请求并保留现有工作。
+- The background core manages work modes, sessions, automatic rules, commands and execution plans after the interface quits.
+- Fixed an issue that could prevent the interface from reopening while the core was running.
+- During lid-closed work, the core checks the sleep-prevention switch and restores it if switched off. A switch already enabled before work is preserved when Orexin has not changed it.
+- Added optional Keychain-backed automatic authorization, disabled by default. The account password is saved only after successful authentication and verification.
+- Corrected immediate-sleep feedback. A busy core rejects the sleep request without stopping existing work.
 
 ## 1.1.0 — 2026-11-04
 
-### 新增
+### Added
 
-- 新增仪表舱和横向两种菜单栏面板，可在「主题外观」中切换；横向面板可用左右按钮浏览快捷操作。
-- 为创、齐马蓝和银翼杀手 2049 主题加入新画面，图片会随机轮换，并带有不同的动态效果。
+- Choose between cockpit and horizontal menu bar panels in Appearance. Use the arrows to browse shortcuts in the horizontal panel.
+- Tron, Zima Blue and Blade Runner 2049 have new artwork that rotates randomly, with different animations for each scene.
 
-### 优化
+### Improved
 
-- 工作模式整理为「唤醒模式」和「正常模式」；屏幕、合盖、防屏保和保持未锁定可按需设置。「工作会话」更名为「唤醒配置」。
-- 调整工作模式、唤醒配置、自动触发、自动收尾和偏好设置等页面的布局，统一按钮、开关与状态显示。
+- Work modes are now Awake and Normal. Configure the screen, lid, screen saver and unlocked-work options as needed. Work Sessions is now Wake Configuration.
+- Reorganized the work mode, wake configuration, automatic trigger, automatic teardown and preferences pages, with consistent buttons, switches and status displays.
 
-### 修复
+### Fixed
 
-- 重新进入唤醒模式时，不再沿用上一次的最暗屏幕设置，恢复正常亮度。
-- 屏幕从最暗状态恢复后，当前工作请求会同步为正常亮度，避免旧设置再次将屏幕调暗。
-- 修复 Wi-Fi 和蓝牙权限入口在已授权或被拒绝时不能正确响应的问题。
+- Starting a new awake session restores normal brightness after a previous minimum-brightness session.
+- Restoring the screen from minimum brightness updates the current work request, so the old setting does not dim it again.
+- Fixed Wi-Fi and Bluetooth permission controls when access has already been granted or denied.
 
 ## 1.0.5 · Hotfix 4 — 2026-11-02
 
-### 修复
+### Fixed
 
-- 修复部分 Mac 在已解锁时无法通过按键恢复亮度的问题。
-- 修复输入监控权限状态与提示；按 Esc 或亮度键恢复屏幕时，工作会话会继续运行。
+- Fixed brightness recovery with Esc or the brightness keys on some unlocked Macs.
+- Fixed Input Monitoring permission checks and messages. Restoring the screen keeps the work session running.
 
 ## 1.0.5 · Hotfix 3 — 2026-10-31
 
-### 新增
+### Added
 
-- 新增「Esc / 亮度键恢复」，默认开启。桌面工作且屏幕最暗时，按 Esc 或亮度键可恢复原亮度；工作会继续运行，也可再次选择最暗屏幕。
+- Add the default-on “Restore with Esc / brightness keys” option. During desktop work at minimum brightness, Esc or either display brightness key restores the previous brightness without ending work. Select minimum brightness again to reapply dimming.
 
-### 优化
+### Improved
 
-- 屏幕恢复状态和输入监控权限提示会在界面与后台服务间同步。
+- Synchronize recovery state and Input Monitoring permission hints between the background service and interface, preserving existing wake recovery.
 
 ## 1.0.5 · Hotfix 2 — 2026-10-28
 
-### 优化
+### Improved
 
-- 普通防休眠、防熄屏和防屏保无需输入密码；工作时保持未锁定会沿用仍有效的授权；进程更换后会重新检查授权。
-- 授权和会话启动错误会按所选语言显示，过去的英文授权消息也会本地化，原始记录保留。
+- Keeping the Mac or display awake and preventing the screen saver do not require a password. Unlocked work reuses valid authorization and checks it again after the process changes.
+- Authorization and session-start errors follow the selected language. Older English authorization notices can also be translated without changing their stored history.
 
-### 修复
+### Fixed
 
-- 后台服务短暂中断后，会自动重新连接并恢复仍有效的唤醒工作。已停止的工作不会重启，命令和执行计划也不会重复运行。
-- 合盖服务短暂中断后会恢复已有工作；完全退出后再次启动，会恢复即时密码保护。
+- When the background service disconnects briefly, Orexin reconnects and restores active work using its existing approval. Stopped work stays stopped, and commands and plans are not run again.
+- Closed-lid work resumes after a brief service interruption. Policy rejections and expired authorization still require attention, and a fresh start restores password protection.
 
 ## 1.0.5 · Hotfix 1 — 2026-10-28
 
-### 优化
+### Improved
 
-- 调整桌面模式和授权提示，更新检查可识别正式修复版本。
+- Clarified desktop mode and authorization messages. Update checks now recognize stable hotfixes.
 
-### 修复
+### Fixed
 
-- 修复辅助服务已经授权，却被误报为未授权的问题；连接失败后可以重试。
-- 启用防熄屏时，暂停按闲置时间熄屏锁定，保存的闲置规则不受影响。
+- Fixed an error that reported an approved helper as unauthorized. Failed connections can be retried.
+- Idle display locking pauses while display sleep prevention is active. Saved idle rules remain unchanged.
 
 ## 1.0.5 — 2026-10-27
 
-### 优化
+### Improved
 
-- 再次合盖或主动选择「屏幕最暗」时，屏幕会重新变暗，原有屏幕设置会保留。
+- Closing the lid again or selecting minimum brightness reapplies dimming. Saved screen settings are kept.
 
-### 修复
+### Fixed
 
-- 修复后台工作时开盖、唤醒或解锁后屏幕再次变暗的问题；恢复原亮度时，后台任务继续运行。
+- Fixed the screen becoming dark again after opening the lid, waking the display or unlocking during background work. The previous brightness returns while tasks continue.
 
 ## 1.0.4 — 2026-10-26
 
-### 优化
+### Improved
 
-- 辅助功能权限会显示当前状态并提供系统设置入口；轻微移动鼠标会说明等待或暂停的原因。
-- 重新整理触发规则编辑器，补齐字段说明并收起高级选项，让保存和取消按钮更容易找到。
+- Accessibility authorization now reports its state and opens System Settings. Pointer movement explains why it is waiting or paused.
+- Reorganized the trigger rule editor with labeled fields, collapsible advanced options, fixed Save and Cancel actions, and fewer nested borders and scroll areas.
 
-### 修复
+### Fixed
 
-- 修复会话开关被屏幕设置覆盖的问题。防屏保可独立关闭；开启时会使用兼容的屏幕设置。
+- Fixed session effect switches being overridden by display policy. Screen saver prevention can be turned off independently; enabling it selects a compatible display policy.
 
 ## 1.0.3 — 2026-10-25
 
-### 新增
+### Added
 
-- 新增「消息提醒」，集中查看更新、服务异常、请求到期、会话即将结束和温度保护消息。
-- 重要事件可通过弹窗和 macOS 通知提醒，已经恢复的情况不会重复补报。
+- Added Messages & alerts to retain update notices, service errors, expired requests, session-end warnings and thermal-protection messages.
+- Added popups for important events and macOS notifications, avoiding duplicate reminders or delayed alerts for conditions that have already recovered.
 
-### 优化
+### Improved
 
-- 启动后及每 6 小时检查更新，同一版本只提醒一次。更新需要手动下载安装。
-- 更新中英文使用说明和截图。
+- Check for updates after launch and every 6 hours. Each version triggers only one reminder; downloading and installing updates remains manual.
+- Updated the Chinese and English user documentation and screenshots.
 
 ## 1.0.2 — 2026-10-22
 
-### 修复
+### Fixed
 
-- 修复主窗口、快捷面板和 `⌘W` 无法关闭窗口的问题；关闭后菜单栏和后台任务继续运行。
+- Fixed the main window and quick panel failing to close, including the Close menu item and `⌘W`. The menu bar and background tasks continue running after a window closes.
 
 ## 1.0.1 — 2026-10-18
 
-### 修复
+### Fixed
 
-- 修复工作期间菜单面板闪烁、文字重影和布局抖动的问题。
+- Fixed the menu panel flickering every second, text ghosting and layout jitter while work is running.
 
 ## 1.0.0 · Initial Release — 2026-10-18
 
-首个正式版本。
+First stable release.
 
-### 新增
+### Added
 
-- 新增后台任务服务，退出界面后命令和执行计划仍会继续。
-- 新增 JSON 执行计划，支持任务依赖、串行或并行执行、并发上限、失败分支和逐项日志。
-- 可以取消计划中尚未开始的命令；已开始的命令继续运行，服务重启后不会重复执行任务。
+- Added a separate background task service so commands and execution plans continue after the interface quits.
+- Added JSON execution plans with dependencies, sequential and parallel execution, concurrency limits, failure branches and per-task logs.
+- Added cancellation of commands in a plan that have not yet started. Running commands continue; restarting the service does not replay tasks.
 
-### 优化
+### Improved
 
-- 统一按钮、选择器和开关，调整卡片、筛选和日志布局，改善窄窗口与键盘操作。
+- Standardized buttons, selectors and switches; fixed card, filter and log layouts; improved narrow-window layouts and keyboard operation.
 
-### 修复
+### Fixed
 
-- 修复安装包内 CLI 无法启动后台服务的问题。
+- Fixed the bundled CLI failing to start the background service.
 
 ## 0.3.0 Preview 1 — 2026-10-18
 
-原压缩包文件名包含 `0.3.1`，包内应用版本为 `0.3.0 Preview.1`（构建号 38）。
+The original ZIP filename contains `0.3.1`. The app inside is `0.3.0 Preview.1` (build 38).
 
-### 新增
+### Added
 
-- 新增高级规则，支持嵌套条件、优先级、持续匹配、冷却时间和试运行。
-- 新增电源分析，可查看系统防休眠状态、可识别的来源进程和事件记录。
-- 新增工作配置及 JSON 导入导出，可预览差异、合并或替换。导入后需在本机启用规则和脚本。
-- CLI 支持工作配置、规则试运行、电源查询和配置导入导出。
+- Added advanced rules with nested conditions, priorities, sustained matching, cooldowns and trial runs.
+- Added power analysis to view system power assertions, identifiable source processes and an event timeline.
+- Added work profiles and JSON import/export, with difference previews, merging and replacement. Imported rules and scripts must be enabled locally.
+- Added CLI support for work profiles, rule trial runs, power queries and configuration import/export.
 
-### 优化
+### Improved
 
-- 修正任务管理页面的对齐和窄窗口布局，修复 Xcode 26.3 编译错误。
+- Corrected task-management alignment and narrow-window layouts, and fixed Xcode 26.3 compilation errors.
 
 ## 0.2.0 Preview — 2026-10-14
 
-### 新增
+### Added
 
-- 新增并行任务管理，每项任务单独记录退出结果、日志和防休眠状态。
-- 新增内置 `orexin` 命令行工具，支持运行命令、登记外部任务、发送心跳和查询状态。
-- 单项任务结束不会影响其他任务。全部任务成功且没有其他防休眠请求时，可进入 60 秒休眠倒计时。
-- 可单独或全部停止防休眠，正在运行的命令不会被终止。
+- Added concurrent task management with separate exit codes, logs and keep-awake status for each task.
+- Added the bundled `orexin` CLI for running commands, registering external tasks, sending heartbeats and querying status.
+- Finishing one task does not affect others. A 60-second sleep countdown can begin when all overlapping requests succeed and no other source still requires wakefulness.
+- Added individual request release and a stop-all keep-awake action, without terminating running commands.
 
-### 优化
+### Improved
 
-- 调整任务页布局，补齐七种语言文案。
+- Adjusted the task-page layout and completed its text in all seven languages.
 
 ## 0.1.0 Preview — 2026-10-12
 
-首个公开预览版。
+First public preview.
 
-### 新增
+### Added
 
-- 提供后台与桌面工作模式、定时与条件会话、屏幕亮度和熄屏控制。
-- 支持自动触发、命令任务、温度和低电量保护、本地运行记录。
-- 提供菜单栏面板、三套主题、七种语言和可选点击声。
-- 支持检查预览版更新。
-- 以 GPL-3.0-only 发布。
+- Added background and desktop work modes, timed and conditional sessions, screen brightness controls and display sleep.
+- Added automatic triggers, command tasks, thermal and low-battery protection, and local history.
+- Added a menu-bar panel, three themes, seven languages and optional click sounds.
+- Added update checks for preview releases.
+- Released under GPL-3.0-only.
 
-### 修复
+### Fixed
 
-- 修复定时结束后重复请求休眠、部分页面切换时水平偏移的问题。
+- Fixed repeated sleep requests after timed sessions ended and horizontal shifts when switching certain pages.

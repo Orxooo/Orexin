@@ -4,7 +4,7 @@
 
 # Orexin
 
-[简体中文](README.zh-Hans.md) · [繁體中文](README.zh-Hant.md) · **English** · [日本語](README.ja.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · [Español](README.es.md)
+[简体中文](docs/i18n/README.zh-Hans.md) · [繁體中文](docs/i18n/README.zh-Hant.md) · **English** · [日本語](docs/i18n/README.ja.md) · [Français](docs/i18n/README.fr.md) · [Deutsch](docs/i18n/README.de.md) · [Español](docs/i18n/README.es.md)
 
 [![Release](https://img.shields.io/github/v/release/Orxooo/Orexin?color=56d7df&label=release)](https://github.com/Orxooo/Orexin/releases/latest)
 ![macOS 15+](https://img.shields.io/badge/macOS-15%2B-8ba6b8)
@@ -15,7 +15,7 @@
 
 Orexin runs in the macOS menu bar. Use AI Mode to follow your agents automatically, or keep your Mac awake until a build or download finishes.
 
-[Download latest](https://github.com/Orxooo/Orexin/releases/latest) · [Changelog](CHANGELOG.en.md) · [Handbook](https://github.com/Orxooo/Orexin/wiki)
+[Download latest](https://github.com/Orxooo/Orexin/releases/latest) · [Changelog](CHANGELOG.md) · [Handbook](https://github.com/Orxooo/Orexin/wiki)
 
 ![Orexin 1.2.0 showing Awake, Normal and AI modes](Assets/README/orexin-1.2.0-en.png)
 
@@ -40,7 +40,7 @@ AI Mode follows your lid and lock settings. With **Keep Unlocked While Working**
 - **Rules and profiles:** Trigger work from power, display, device, app, network or time conditions. Supports nested conditions, trial runs and configuration import/export.
 - **Protection and alerts:** Optional low-battery and thermal protection, service alerts, session-end warnings and update reminders, with system notifications and in-app popups. Updates are installed manually.
 
-Includes Tron, Zima Blue and Blade Runner 2049 themes, with Simplified Chinese, Traditional Chinese, English, Japanese, French, German and Spanish. See the [feature reference](FEATURES.md) for details.
+Includes Tron, Zima Blue and Blade Runner 2049 themes, with Simplified Chinese, Traditional Chinese, English, Japanese, French, German and Spanish. See the [feature reference](docs/FEATURES.md) for details.
 
 ## Get started
 
@@ -119,7 +119,7 @@ Use `OREXIN_BUILD_DIR` and `OREXIN_OUTPUT_DIR` to set build and output directori
 
 - [Work profiles](docs/WORK-CONFIGURATION.md) · [AppleScript dictionary](Resources/Orexin.sdef) · [Security](SECURITY.md)
 - [Report a bug](https://github.com/Orxooo/Orexin/issues/new/choose) · [Discussions](https://github.com/Orxooo/Orexin/discussions) · [Private vulnerability reports](https://github.com/Orxooo/Orexin/security/advisories/new)
-- [Contributing](CONTRIBUTING.md) · [Code of conduct](CODE_OF_CONDUCT.md)
+- [Contributing](.github/CONTRIBUTING.md) · [Code of conduct](.github/CODE_OF_CONDUCT.md)
 
 Local history and logs are stored in `~/Library/Application Support/Orexin/`. Legacy WakeMac data is not migrated or deleted automatically. Check logs for private information before sharing them.
 

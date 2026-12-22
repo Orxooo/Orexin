@@ -1,8 +1,8 @@
 # Historial de cambios
 
-[简体中文](CHANGELOG.md) · [繁體中文](CHANGELOG.zh-Hant.md) · [English](CHANGELOG.en.md) · [日本語](CHANGELOG.ja.md) · [Français](CHANGELOG.fr.md) · [Deutsch](CHANGELOG.de.md) · **Español**
+[简体中文](zh-Hans.md) · [繁體中文](zh-Hant.md) · [English](../../CHANGELOG.md) · [日本語](ja.md) · [Français](fr.md) · [Deutsch](de.md) · **Español**
 
-[Volver al README](README.es.md)
+[Volver al README](../i18n/README.es.md)
 
 Los paquetes de instalación y las instrucciones de actualización están en la [página de versiones](https://github.com/Orxooo/Orexin/releases).
 

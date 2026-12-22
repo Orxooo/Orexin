@@ -1,8 +1,8 @@
 # 更新記錄
 
-[简体中文](CHANGELOG.md) · **繁體中文** · [English](CHANGELOG.en.md) · [日本語](CHANGELOG.ja.md) · [Français](CHANGELOG.fr.md) · [Deutsch](CHANGELOG.de.md) · [Español](CHANGELOG.es.md)
+[简体中文](zh-Hans.md) · **繁體中文** · [English](../../CHANGELOG.md) · [日本語](ja.md) · [Français](fr.md) · [Deutsch](de.md) · [Español](es.md)
 
-[返回 README](README.zh-Hant.md)
+[返回 README](../i18n/README.zh-Hant.md)
 
 安裝套件與升級說明見 [Releases](https://github.com/Orxooo/Orexin/releases)。
 

@@ -10,10 +10,10 @@ Use a short theme when it helps identify a feature release. Increment the patch 
 
 ## Release notes
 
-- Update all seven changelogs with the same title followed by an em dash and the release date.
+- Update the English changelog at `CHANGELOG.md` and all six translations in `docs/changelogs/` with the same title followed by an em dash and the release date.
 - Lead with the main change in English and Simplified Chinese. Group longer lists by additions, improvements and fixes. Omit empty sections.
 - Use expandable installation and upgrade instructions for each language. Name the exact ZIP and mention compatibility, signing, checksum verification and any steps needed to stop the background core.
-- Include separate expandable sections for Traditional Chinese, Japanese, French, German and Spanish. Link to the [English](CHANGELOG.en.md) and [Simplified Chinese](CHANGELOG.md) changelogs using absolute GitHub URLs in the release body.
+- Include separate expandable sections for Traditional Chinese, Japanese, French, German and Spanish. Link to the [English](../CHANGELOG.md) and [Simplified Chinese](changelogs/zh-Hans.md) changelogs using absolute GitHub URLs in the release body.
 
 ## Publication
 

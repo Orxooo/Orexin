@@ -1,23 +1,23 @@
 <p align="center">
-  <img src="Assets/README/cover.png" width="100%" alt="Orexin: eine mitternachtsblaue Finsternis mit bernsteinfarbenen Lichtbögen. Wach bleiben. Rechtzeitig ruhen.">
+  <img src="../../Assets/README/cover.png" width="100%" alt="Orexin: eine mitternachtsblaue Finsternis mit bernsteinfarbenen Lichtbögen. Wach bleiben. Rechtzeitig ruhen.">
 </p>
 
 # Orexin
 
-[简体中文](README.zh-Hans.md) · [繁體中文](README.zh-Hant.md) · [English](README.md) · [日本語](README.ja.md) · [Français](README.fr.md) · **Deutsch** · [Español](README.es.md)
+[简体中文](README.zh-Hans.md) · [繁體中文](README.zh-Hant.md) · [English](../../README.md) · [日本語](README.ja.md) · [Français](README.fr.md) · **Deutsch** · [Español](README.es.md)
 
 [![Release](https://img.shields.io/github/v/release/Orxooo/Orexin?color=56d7df&label=release)](https://github.com/Orxooo/Orexin/releases/latest)
 ![macOS 15+](https://img.shields.io/badge/macOS-15%2B-8ba6b8)
 [![CI](https://github.com/Orxooo/Orexin/actions/workflows/compatibility.yml/badge.svg?branch=main)](https://github.com/Orxooo/Orexin/actions/workflows/compatibility.yml)
-[![GPL-3.0-only](https://img.shields.io/badge/license-GPL--3.0--only-b7c8d6)](LICENSE)
+[![GPL-3.0-only](https://img.shields.io/badge/license-GPL--3.0--only-b7c8d6)](../../LICENSE)
 
 **Dein Mac bleibt wach, während Claude Code oder Codex arbeitet. Das funktioniert auch bei geschlossenem Deckel.**
 
 Orexin sitzt in der macOS-Menüleiste. Der KI-Modus reagiert auf die Aktivität deiner Agenten. Für Builds oder Downloads kannst du den Mac bis zum Ende des Befehls oder der Übertragung wach halten.
 
-[Neueste Version herunterladen](https://github.com/Orxooo/Orexin/releases/latest) · [Änderungsprotokoll](CHANGELOG.de.md) · [Handbuch](https://github.com/Orxooo/Orexin/wiki)
+[Neueste Version herunterladen](https://github.com/Orxooo/Orexin/releases/latest) · [Änderungsprotokoll](../changelogs/de.md) · [Handbuch](https://github.com/Orxooo/Orexin/wiki)
 
-![Orexin 1.2.0 mit Wachmodus, Normalmodus und KI-Modus auf Englisch](Assets/README/orexin-1.2.0-en.png)
+![Orexin 1.2.0 mit Wachmodus, Normalmodus und KI-Modus auf Englisch](../../Assets/README/orexin-1.2.0-en.png)
 
 ## Neu in 1.2.0 · KI-Modus
 
@@ -40,7 +40,7 @@ Der KI-Modus übernimmt deine Deckel- und Sperreinstellungen. Ist **Während der
 - **Automatische Regeln und Profile:** Arbeit anhand von Stromversorgung, Bildschirmen, Geräten, Apps, Netzwerk oder Uhrzeit auslösen. Verschachtelte Bedingungen, Testläufe sowie der Import und Export von Konfigurationen werden unterstützt.
 - **Schutz und Hinweise:** Optionaler Schutz bei niedrigem Akkustand und hoher Wärmebelastung, Meldungen zu Dienstproblemen, Vorwarnungen vor dem Sitzungsende und Update-Hinweise. Systemmitteilungen und Pop-ups in der App werden unterstützt; Updates werden manuell installiert.
 
-Enthält die drei Designs Tron, Zima Blue und Blade Runner 2049 und unterstützt vereinfachtes Chinesisch, traditionelles Chinesisch, Englisch, Japanisch, Französisch, Deutsch und Spanisch. Einzelheiten stehen in der [Funktionsübersicht](FEATURES.md).
+Enthält die drei Designs Tron, Zima Blue und Blade Runner 2049 und unterstützt vereinfachtes Chinesisch, traditionelles Chinesisch, Englisch, Japanisch, Französisch, Deutsch und Spanisch. Einzelheiten stehen in der [Funktionsübersicht](../FEATURES.md).
 
 ## Erste Schritte
 
@@ -94,7 +94,7 @@ orexin=/Applications/Orexin.app/Contents/Helpers/orexin
 
 Standardmäßig wird die Anforderung einer Aufgabe zum Wachhalten aufgehoben, sobald ihr Befehl endet. Mit `--after sleep` beginnt nach erfolgreichem Abschluss ein Countdown von 60 Sekunden bis zum Ruhezustand. Dafür müssen alle sich zeitlich überschneidenden Anforderungen erfolgreich abgeschlossen sein, und keine andere Sitzung oder Regel darf den Mac noch wach halten. Das Aufheben einer Anforderung beendet den zugehörigen Befehl nicht.
 
-Die Autorisierung für „Während der Arbeit entsperrt bleiben“ muss vorher in der Benutzeroberfläche erfolgen; die CLI öffnet keine Passwortdialoge. Optionen, die Anbindung externer Aufgaben und Planformate sind in der [CLI-Anleitung](docs/CLI.md) und der [Anleitung zu Ausführungsplänen](docs/EXECUTION-PLANS.md) beschrieben.
+Die Autorisierung für „Während der Arbeit entsperrt bleiben“ muss vorher in der Benutzeroberfläche erfolgen; die CLI öffnet keine Passwortdialoge. Optionen, die Anbindung externer Aufgaben und Planformate sind in der [CLI-Anleitung](../CLI.md) und der [Anleitung zu Ausführungsplänen](../EXECUTION-PLANS.md) beschrieben.
 
 ## Aus dem Quellcode bauen
 
@@ -119,12 +119,12 @@ Mit `OREXIN_BUILD_DIR` und `OREXIN_OUTPUT_DIR` kannst du das Build- und Ausgabev
 
 ## Dokumentation und Rückmeldungen
 
-- [Arbeitsprofile](docs/WORK-CONFIGURATION.md) · [AppleScript-Wörterbuch](Resources/Orexin.sdef) · [Sicherheitshinweise](SECURITY.md)
+- [Arbeitsprofile](../WORK-CONFIGURATION.md) · [AppleScript-Wörterbuch](../../Resources/Orexin.sdef) · [Sicherheitshinweise](../../SECURITY.md)
 - [Problem melden](https://github.com/Orxooo/Orexin/issues/new/choose) · [Diskussionen](https://github.com/Orxooo/Orexin/discussions) · [Vertrauliche Meldung von Sicherheitslücken](https://github.com/Orxooo/Orexin/security/advisories/new)
-- [Beitragen](CONTRIBUTING.md) · [Verhaltenskodex](CODE_OF_CONDUCT.md)
+- [Beitragen](../../.github/CONTRIBUTING.md) · [Verhaltenskodex](../../.github/CODE_OF_CONDUCT.md)
 
 Lokaler Verlauf und Protokolle liegen unter `~/Library/Application Support/Orexin/`. Alte WakeMac-Daten werden nicht automatisch migriert oder gelöscht. Prüfe Protokolle auf private Informationen, bevor du sie teilst.
 
 ## Lizenz
 
-[GPL-3.0-only](LICENSE) · © 2026 Orxooo. Lizenzen für Ressourcen Dritter sind in [NOTICE](NOTICE) aufgeführt.
+[GPL-3.0-only](../../LICENSE) · © 2026 Orxooo. Lizenzen für Ressourcen Dritter sind in [NOTICE](../../NOTICE) aufgeführt.

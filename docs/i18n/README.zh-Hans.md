@@ -1,23 +1,23 @@
 <p align="center">
-  <img src="Assets/README/cover.png" width="100%" alt="Orexin：深蓝月蚀与琥珀色光弧，Stay awake. Rest on time.">
+  <img src="../../Assets/README/cover.png" width="100%" alt="Orexin：深蓝月蚀与琥珀色光弧，Stay awake. Rest on time.">
 </p>
 
 # Orexin
 
-**简体中文** · [繁體中文](README.zh-Hant.md) · [English](README.md) · [日本語](README.ja.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · [Español](README.es.md)
+**简体中文** · [繁體中文](README.zh-Hant.md) · [English](../../README.md) · [日本語](README.ja.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · [Español](README.es.md)
 
 [![Release](https://img.shields.io/github/v/release/Orxooo/Orexin?color=56d7df&label=release)](https://github.com/Orxooo/Orexin/releases/latest)
 ![macOS 15+](https://img.shields.io/badge/macOS-15%2B-8ba6b8)
 [![CI](https://github.com/Orxooo/Orexin/actions/workflows/compatibility.yml/badge.svg?branch=main)](https://github.com/Orxooo/Orexin/actions/workflows/compatibility.yml)
-[![GPL-3.0-only](https://img.shields.io/badge/license-GPL--3.0--only-b7c8d6)](LICENSE)
+[![GPL-3.0-only](https://img.shields.io/badge/license-GPL--3.0--only-b7c8d6)](../../LICENSE)
 
 **Claude Code 或 Codex 还在工作时，Orexin 会让 Mac 保持唤醒，合盖也能继续运行。**
 
 Orexin 常驻 macOS 菜单栏。除了自动识别 AI 任务，你还可以让 Mac 保持唤醒，直到编译命令执行完毕或文件下载完成。
 
-[下载最新版](https://github.com/Orxooo/Orexin/releases/latest) · [更新记录](CHANGELOG.md) · [使用手册](https://github.com/Orxooo/Orexin/wiki)
+[下载最新版](https://github.com/Orxooo/Orexin/releases/latest) · [更新记录](../changelogs/zh-Hans.md) · [使用手册](https://github.com/Orxooo/Orexin/wiki)
 
-![Orexin 1.2.0 工作模式页面，包含唤醒模式、正常模式和 AI 模式](Assets/README/orexin-1.2.0-zh.png)
+![Orexin 1.2.0 工作模式页面，包含唤醒模式、正常模式和 AI 模式](../../Assets/README/orexin-1.2.0-zh.png)
 
 ## 1.2.0 新增 AI 模式
 
@@ -40,7 +40,7 @@ AI 模式沿用合盖与锁屏设置。如果已经启用「工作时保持未�
 - **自动规则与配置**：按电源、显示器、设备、应用、网络或时间触发；支持嵌套条件、试运行和配置导入导出。
 - **保护与提醒**：可启用低电量和高温保护，查看服务异常、会话结束预告和更新提醒；支持系统通知与应用内弹窗，更新由用户手动安装。
 
-提供创、齐马蓝、银翼杀手 2049 三套主题，支持中简、中繁、英、日、法、德、西七种语言。详细说明见 [功能清单](FEATURES.md)。
+提供创、齐马蓝、银翼杀手 2049 三套主题，支持中简、中繁、英、日、法、德、西七种语言。详细说明见 [功能清单](../FEATURES.md)。
 
 ## 开始使用
 
@@ -96,7 +96,7 @@ orexin=/Applications/Orexin.app/Contents/Helpers/orexin
 
 默认在命令结束后释放该任务的保活。加上 `--after sleep`，可在成功后进入 60 秒休眠倒计时；需要所有重叠请求成功，且没有其他会话或规则仍在保活。释放保活不会终止命令。
 
-“工作时保持未锁定”的授权需先在界面完成，CLI 不会弹出密码窗口。参数、外部任务接入和计划格式见 [CLI 指南](docs/CLI.md) 与 [执行计划指南](docs/EXECUTION-PLANS.md)。
+“工作时保持未锁定”的授权需先在界面完成，CLI 不会弹出密码窗口。参数、外部任务接入和计划格式见 [CLI 指南](../CLI.md) 与 [执行计划指南](../EXECUTION-PLANS.md)。
 
 ## 从源码构建
 
@@ -119,12 +119,12 @@ OREXIN_SIGN_IDENTITY='证书名称或 SHA-1' ./scripts/build-app.sh
 
 ## 文档与反馈
 
-- [工作配置](docs/WORK-CONFIGURATION.md) · [AppleScript 词典](Resources/Orexin.sdef) · [安全说明](SECURITY.md)
+- [工作配置](../WORK-CONFIGURATION.md) · [AppleScript 词典](../../Resources/Orexin.sdef) · [安全说明](../../SECURITY.md)
 - [报告问题](https://github.com/Orxooo/Orexin/issues/new/choose) · [讨论](https://github.com/Orxooo/Orexin/discussions) · [私密漏洞报告](https://github.com/Orxooo/Orexin/security/advisories/new)
-- [贡献指南](CONTRIBUTING.md) · [行为准则](CODE_OF_CONDUCT.md)
+- [贡献指南](../../.github/CONTRIBUTING.md) · [行为准则](../../.github/CODE_OF_CONDUCT.md)
 
 本地记录与日志位于 `~/Library/Application Support/Orexin/`。旧 WakeMac 数据不会自动迁移或删除，分享日志前请检查私人信息。
 
 ## 许可
 
-[GPL-3.0-only](LICENSE) · © 2026 Orxooo。第三方资源许可见 [NOTICE](NOTICE)。
+[GPL-3.0-only](../../LICENSE) · © 2026 Orxooo。第三方资源许可见 [NOTICE](../../NOTICE)。

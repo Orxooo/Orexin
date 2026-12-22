@@ -1,8 +1,8 @@
 # 変更履歴
 
-[简体中文](CHANGELOG.md) · [繁體中文](CHANGELOG.zh-Hant.md) · [English](CHANGELOG.en.md) · **日本語** · [Français](CHANGELOG.fr.md) · [Deutsch](CHANGELOG.de.md) · [Español](CHANGELOG.es.md)
+[简体中文](zh-Hans.md) · [繁體中文](zh-Hant.md) · [English](../../CHANGELOG.md) · **日本語** · [Français](fr.md) · [Deutsch](de.md) · [Español](es.md)
 
-[README に戻る](README.ja.md)
+[README に戻る](../i18n/README.ja.md)
 
 インストール用パッケージとアップグレード手順は [Releases](https://github.com/Orxooo/Orexin/releases) をご覧ください。
 

@@ -1,8 +1,8 @@
 # Änderungsprotokoll
 
-[简体中文](CHANGELOG.md) · [繁體中文](CHANGELOG.zh-Hant.md) · [English](CHANGELOG.en.md) · [日本語](CHANGELOG.ja.md) · [Français](CHANGELOG.fr.md) · **Deutsch** · [Español](CHANGELOG.es.md)
+[简体中文](zh-Hans.md) · [繁體中文](zh-Hant.md) · [English](../../CHANGELOG.md) · [日本語](ja.md) · [Français](fr.md) · **Deutsch** · [Español](es.md)
 
-[Zurück zur README](README.de.md)
+[Zurück zur README](../i18n/README.de.md)
 
 Installationspakete und Hinweise zum Aktualisieren findest du unter [Releases](https://github.com/Orxooo/Orexin/releases).
 

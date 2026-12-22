@@ -1,23 +1,23 @@
 <p align="center">
-  <img src="Assets/README/cover.png" width="100%" alt="Orexin：深藍月蝕與琥珀色光弧。工作時保持喚醒，完成後適時休息。">
+  <img src="../../Assets/README/cover.png" width="100%" alt="Orexin：深藍月蝕與琥珀色光弧。工作時保持喚醒，完成後適時休息。">
 </p>
 
 # Orexin
 
-[简体中文](README.zh-Hans.md) · **繁體中文** · [English](README.md) · [日本語](README.ja.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · [Español](README.es.md)
+[简体中文](README.zh-Hans.md) · **繁體中文** · [English](../../README.md) · [日本語](README.ja.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · [Español](README.es.md)
 
 [![Release](https://img.shields.io/github/v/release/Orxooo/Orexin?color=56d7df&label=release)](https://github.com/Orxooo/Orexin/releases/latest)
 ![macOS 15+](https://img.shields.io/badge/macOS-15%2B-8ba6b8)
 [![CI](https://github.com/Orxooo/Orexin/actions/workflows/compatibility.yml/badge.svg?branch=main)](https://github.com/Orxooo/Orexin/actions/workflows/compatibility.yml)
-[![GPL-3.0-only](https://img.shields.io/badge/license-GPL--3.0--only-b7c8d6)](LICENSE)
+[![GPL-3.0-only](https://img.shields.io/badge/license-GPL--3.0--only-b7c8d6)](../../LICENSE)
 
 **Claude Code 或 Codex 還在工作時，Orexin 會讓 Mac 保持喚醒，闔蓋也能繼續執行。**
 
 Orexin 常駐 macOS 選單列。除了自動辨識 AI 任務，你還可以讓 Mac 保持喚醒，直到編譯指令執行完畢或檔案下載完成。
 
-[下載最新版](https://github.com/Orxooo/Orexin/releases/latest) · [更新記錄](CHANGELOG.zh-Hant.md) · [使用手冊](https://github.com/Orxooo/Orexin/wiki)
+[下載最新版](https://github.com/Orxooo/Orexin/releases/latest) · [更新記錄](../changelogs/zh-Hant.md) · [使用手冊](https://github.com/Orxooo/Orexin/wiki)
 
-![Orexin 1.2.0 的喚醒模式、正常模式與 AI 模式，畫面為簡體中文](Assets/README/orexin-1.2.0-zh.png)
+![Orexin 1.2.0 的喚醒模式、正常模式與 AI 模式，畫面為簡體中文](../../Assets/README/orexin-1.2.0-zh.png)
 
 ## 1.2.0 新增 AI 模式
 
@@ -40,7 +40,7 @@ AI 模式沿用闔蓋與鎖定設定。若已啟用「工作時保持未鎖定�
 - **自動規則與設定**：依電源、顯示器、裝置、應用程式、網路或時間觸發；支援巢狀條件、試執行及設定匯入匯出。
 - **保護與提醒**：可啟用低電量和高溫保護，查看服務異常、工作階段結束預告和更新提醒；支援系統通知與應用程式內彈出提示，更新由使用者手動安裝。
 
-提供創、齊馬藍、銀翼殺手 2049 三套主題，支援簡體中文、繁體中文、英文、日文、法文、德文和西班牙文七種語言。詳細說明見[功能清單](FEATURES.md)。
+提供創、齊馬藍、銀翼殺手 2049 三套主題，支援簡體中文、繁體中文、英文、日文、法文、德文和西班牙文七種語言。詳細說明見[功能清單](../FEATURES.md)。
 
 ## 開始使用
 
@@ -92,7 +92,7 @@ orexin=/Applications/Orexin.app/Contents/Helpers/orexin
 
 預設在命令結束後釋放該任務的保持喚醒請求。加上 `--after sleep`，可在成功後進入 60 秒睡眠倒數；所有時間重疊的請求都必須成功，且沒有其他工作階段或規則仍需要保持喚醒。釋放保持喚醒請求不會終止命令。
 
-「工作時保持未鎖定」的授權需先在介面完成，CLI 不會顯示密碼視窗。參數、外部任務整合及計畫格式見 [CLI 指南](docs/CLI.md)與[執行計畫指南](docs/EXECUTION-PLANS.md)。
+「工作時保持未鎖定」的授權需先在介面完成，CLI 不會顯示密碼視窗。參數、外部任務整合及計畫格式見 [CLI 指南](../CLI.md)與[執行計畫指南](../EXECUTION-PLANS.md)。
 
 ## 從原始碼建置
 
@@ -117,12 +117,12 @@ OREXIN_SIGN_IDENTITY='憑證名稱或 SHA-1' ./scripts/build-app.sh
 
 ## 文件與意見回饋
 
-- [工作設定](docs/WORK-CONFIGURATION.md) · [AppleScript 詞典](Resources/Orexin.sdef) · [安全說明](SECURITY.md)
+- [工作設定](../WORK-CONFIGURATION.md) · [AppleScript 詞典](../../Resources/Orexin.sdef) · [安全說明](../../SECURITY.md)
 - [回報問題](https://github.com/Orxooo/Orexin/issues/new/choose) · [討論](https://github.com/Orxooo/Orexin/discussions) · [私密漏洞回報](https://github.com/Orxooo/Orexin/security/advisories/new)
-- [貢獻指南](CONTRIBUTING.md) · [行為準則](CODE_OF_CONDUCT.md)
+- [貢獻指南](../../.github/CONTRIBUTING.md) · [行為準則](../../.github/CODE_OF_CONDUCT.md)
 
 本機記錄與日誌位於 `~/Library/Application Support/Orexin/`。舊 WakeMac 資料不會自動遷移或刪除，分享日誌前請檢查私人資訊。
 
 ## 授權
 
-[GPL-3.0-only](LICENSE) · © 2026 Orxooo。第三方資源授權見 [NOTICE](NOTICE)。
+[GPL-3.0-only](../../LICENSE) · © 2026 Orxooo。第三方資源授權見 [NOTICE](../../NOTICE)。

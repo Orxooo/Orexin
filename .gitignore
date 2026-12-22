@@ -8,6 +8,10 @@ dist/
 .env.*
 # Local development history and machine-specific verification records.
 docs/*
+!docs/FEATURES.md
+!docs/RELEASING.md
+!docs/changelogs/
+!docs/i18n/
 !docs/CLI.md
 !docs/WORK-CONFIGURATION.md
 !docs/EXECUTION-PLANS.md
@@ -16,3 +20,5 @@ docs/examples/*
 !docs/examples/work-configuration.json
 !docs/examples/execution-plan.json
 design-qa.md
+/AGENTS.md
+/CLAUDE.md

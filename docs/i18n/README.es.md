@@ -1,23 +1,23 @@
 <p align="center">
-  <img src="Assets/README/cover.png" width="100%" alt="Orexin: un eclipse azul noche y arcos de color ámbar. Mantente despierto. Descansa a tiempo.">
+  <img src="../../Assets/README/cover.png" width="100%" alt="Orexin: un eclipse azul noche y arcos de color ámbar. Mantente despierto. Descansa a tiempo.">
 </p>
 
 # Orexin
 
-[简体中文](README.zh-Hans.md) · [繁體中文](README.zh-Hant.md) · [English](README.md) · [日本語](README.ja.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · **Español**
+[简体中文](README.zh-Hans.md) · [繁體中文](README.zh-Hant.md) · [English](../../README.md) · [日本語](README.ja.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · **Español**
 
 [![Versión](https://img.shields.io/github/v/release/Orxooo/Orexin?color=56d7df&label=release)](https://github.com/Orxooo/Orexin/releases/latest)
 ![macOS 15+](https://img.shields.io/badge/macOS-15%2B-8ba6b8)
 [![CI](https://github.com/Orxooo/Orexin/actions/workflows/compatibility.yml/badge.svg?branch=main)](https://github.com/Orxooo/Orexin/actions/workflows/compatibility.yml)
-[![GPL-3.0-only](https://img.shields.io/badge/license-GPL--3.0--only-b7c8d6)](LICENSE)
+[![GPL-3.0-only](https://img.shields.io/badge/license-GPL--3.0--only-b7c8d6)](../../LICENSE)
 
 **Mantén el Mac activo mientras trabajan Claude Code o Codex, incluso con la tapa cerrada.**
 
 Orexin se instala en la barra de menús de macOS. El modo IA sigue la actividad de tus agentes. También puedes mantener el Mac activo hasta que termine una compilación o una descarga.
 
-[Descargar la última versión](https://github.com/Orxooo/Orexin/releases/latest) · [Historial de cambios](CHANGELOG.es.md) · [Manual de uso](https://github.com/Orxooo/Orexin/wiki)
+[Descargar la última versión](https://github.com/Orxooo/Orexin/releases/latest) · [Historial de cambios](../changelogs/es.md) · [Manual de uso](https://github.com/Orxooo/Orexin/wiki)
 
-![Los modos despierto, normal e IA de Orexin 1.2.0 en inglés](Assets/README/orexin-1.2.0-en.png)
+![Los modos despierto, normal e IA de Orexin 1.2.0 en inglés](../../Assets/README/orexin-1.2.0-en.png)
 
 ## Nuevo en 1.2.0 · Modo IA
 
@@ -40,7 +40,7 @@ El modo IA respeta la configuración de la tapa y del bloqueo. Si activas **Mant
 - **Reglas automáticas y perfiles:** inicia el trabajo según la alimentación, las pantallas, los dispositivos, las aplicaciones, la red o la hora. Admite condiciones anidadas, simulaciones e importación y exportación de configuraciones.
 - **Protección y avisos:** activa opcionalmente la protección por batería baja y temperatura elevada, y consulta los avisos de fallos del servicio, las advertencias de fin de sesión y los recordatorios de actualización. Admite notificaciones del sistema y ventanas emergentes dentro de la aplicación. Las actualizaciones se instalan manualmente.
 
-Incluye los temas Tron, Zima Blue y Blade Runner 2049, y está disponible en chino simplificado, chino tradicional, inglés, japonés, francés, alemán y español. Consulta la [lista de funciones](FEATURES.md) para obtener más información.
+Incluye los temas Tron, Zima Blue y Blade Runner 2049, y está disponible en chino simplificado, chino tradicional, inglés, japonés, francés, alemán y español. Consulta la [lista de funciones](../FEATURES.md) para obtener más información.
 
 ## Primeros pasos
 
@@ -92,7 +92,7 @@ orexin=/Applications/Orexin.app/Contents/Helpers/orexin
 
 De forma predeterminada, al terminar un comando se libera la solicitud de esa tarea para mantener activo el Mac. Añade `--after sleep` para iniciar una cuenta atrás de 60 segundos antes del reposo si el comando termina correctamente. Todas las solicitudes que se solapen deben finalizar correctamente, y ninguna otra sesión o regla debe seguir necesitando mantener activo el Mac. Liberar una solicitud no termina su comando.
 
-La opción «Mantener desbloqueado al trabajar» debe autorizarse primero en la interfaz; la CLI no muestra diálogos de contraseña. Consulta la [guía de la CLI](docs/CLI.md) y la [guía de planes de ejecución](docs/EXECUTION-PLANS.md) para conocer las opciones, la integración de tareas externas y el formato de los planes.
+La opción «Mantener desbloqueado al trabajar» debe autorizarse primero en la interfaz; la CLI no muestra diálogos de contraseña. Consulta la [guía de la CLI](../CLI.md) y la [guía de planes de ejecución](../EXECUTION-PLANS.md) para conocer las opciones, la integración de tareas externas y el formato de los planes.
 
 ## Compilar desde el código fuente
 
@@ -117,12 +117,12 @@ Usa `OREXIN_BUILD_DIR` y `OREXIN_OUTPUT_DIR` para definir los directorios de com
 
 ## Documentación y comentarios
 
-- [Perfiles de trabajo](docs/WORK-CONFIGURATION.md) · [Diccionario de AppleScript](Resources/Orexin.sdef) · [Seguridad](SECURITY.md)
+- [Perfiles de trabajo](../WORK-CONFIGURATION.md) · [Diccionario de AppleScript](../../Resources/Orexin.sdef) · [Seguridad](../../SECURITY.md)
 - [Informar de un problema](https://github.com/Orxooo/Orexin/issues/new/choose) · [Debates](https://github.com/Orxooo/Orexin/discussions) · [Informes privados de vulnerabilidades](https://github.com/Orxooo/Orexin/security/advisories/new)
-- [Guía de contribución](CONTRIBUTING.md) · [Código de conducta](CODE_OF_CONDUCT.md)
+- [Guía de contribución](../../.github/CONTRIBUTING.md) · [Código de conducta](../../.github/CODE_OF_CONDUCT.md)
 
 El historial y los registros locales se guardan en `~/Library/Application Support/Orexin/`. Los datos antiguos de WakeMac no se migran ni se eliminan automáticamente. Revisa los registros para detectar información privada antes de compartirlos.
 
 ## Licencia
 
-[GPL-3.0-only](LICENSE) · © 2026 Orxooo. Las licencias de recursos de terceros se detallan en [NOTICE](NOTICE).
+[GPL-3.0-only](../../LICENSE) · © 2026 Orxooo. Las licencias de recursos de terceros se detallan en [NOTICE](../../NOTICE).

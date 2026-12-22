@@ -1,23 +1,23 @@
 <p align="center">
-  <img src="Assets/README/cover.png" width="100%" alt="Orexin：深い青の月食と琥珀色の光の弧。必要な間は起きて、時間になったら休む。">
+  <img src="../../Assets/README/cover.png" width="100%" alt="Orexin：深い青の月食と琥珀色の光の弧。必要な間は起きて、時間になったら休む。">
 </p>
 
 # Orexin
 
-[简体中文](README.zh-Hans.md) · [繁體中文](README.zh-Hant.md) · [English](README.md) · **日本語** · [Français](README.fr.md) · [Deutsch](README.de.md) · [Español](README.es.md)
+[简体中文](README.zh-Hans.md) · [繁體中文](README.zh-Hant.md) · [English](../../README.md) · **日本語** · [Français](README.fr.md) · [Deutsch](README.de.md) · [Español](README.es.md)
 
 [![リリース](https://img.shields.io/github/v/release/Orxooo/Orexin?color=56d7df&label=release)](https://github.com/Orxooo/Orexin/releases/latest)
 ![macOS 15+](https://img.shields.io/badge/macOS-15%2B-8ba6b8)
 [![CI](https://github.com/Orxooo/Orexin/actions/workflows/compatibility.yml/badge.svg?branch=main)](https://github.com/Orxooo/Orexin/actions/workflows/compatibility.yml)
-[![GPL-3.0-only](https://img.shields.io/badge/license-GPL--3.0--only-b7c8d6)](LICENSE)
+[![GPL-3.0-only](https://img.shields.io/badge/license-GPL--3.0--only-b7c8d6)](../../LICENSE)
 
 **Claude Code や Codex の処理中は Mac のスリープを防ぎます。蓋を閉じたままでも作業を続けられます。**
 
 Orexin は macOS のメニューバーに常駐します。AI の動作に合わせてスリープを制御したり、ビルドコマンドの終了やダウンロードの完了まで Mac を起動状態に保ったりできます。
 
-[最新版をダウンロード](https://github.com/Orxooo/Orexin/releases/latest) · [変更履歴](CHANGELOG.ja.md) · [利用ガイド](https://github.com/Orxooo/Orexin/wiki)
+[最新版をダウンロード](https://github.com/Orxooo/Orexin/releases/latest) · [変更履歴](../changelogs/ja.md) · [利用ガイド](https://github.com/Orxooo/Orexin/wiki)
 
-![Orexin 1.2.0 のスリープ防止モード、通常モード、AI モード（英語表示）](Assets/README/orexin-1.2.0-en.png)
+![Orexin 1.2.0 のスリープ防止モード、通常モード、AI モード（英語表示）](../../Assets/README/orexin-1.2.0-en.png)
 
 ## 1.2.0 の新機能「AI モード」
 
@@ -40,7 +40,7 @@ AI モードにも蓋とロックの設定が適用されます。「作業中�
 - **自動ルールとプロファイル：** 電源、ディスプレイ、デバイス、アプリ、ネットワーク、時刻を条件に作業を開始できます。条件の入れ子、試行実行、設定のインポートとエクスポートに対応します。
 - **保護と通知：** バッテリー残量低下や熱負荷に対する保護を任意で有効にできます。サービスの異常、セッション終了の予告、アップデートの案内を、システム通知やアプリ内ポップアップで受け取れます。アップデートは手動でインストールします。
 
-トロン、ジーマ・ブルー、ブレードランナー 2049 の 3 つのテーマを用意し、簡体字中国語、繁体字中国語、英語、日本語、フランス語、ドイツ語、スペイン語の 7 言語に対応しています。詳しくは[機能一覧](FEATURES.md)をご覧ください。
+トロン、ジーマ・ブルー、ブレードランナー 2049 の 3 つのテーマを用意し、簡体字中国語、繁体字中国語、英語、日本語、フランス語、ドイツ語、スペイン語の 7 言語に対応しています。詳しくは[機能一覧](../FEATURES.md)をご覧ください。
 
 ## 使い始める
 
@@ -94,7 +94,7 @@ orexin=/Applications/Orexin.app/Contents/Helpers/orexin
 
 既定では、コマンドの終了後にそのタスクのスリープ防止要求を解除します。`--after sleep` を付けると、成功後にスリープまでの 60 秒間のカウントダウンを開始できます。同時期に重なる要求がすべて成功し、他のセッションやルールがスリープを防止していないことが条件です。スリープ防止要求を解除しても、コマンドは終了しません。
 
-「作業中はロックしない」の認証は、あらかじめアプリの画面で済ませる必要があります。CLI ではパスワード入力画面を表示しません。オプション、外部タスクとの連携、プランの形式については、[CLI ガイド](docs/CLI.md)と[実行プランガイド](docs/EXECUTION-PLANS.md)をご覧ください。
+「作業中はロックしない」の認証は、あらかじめアプリの画面で済ませる必要があります。CLI ではパスワード入力画面を表示しません。オプション、外部タスクとの連携、プランの形式については、[CLI ガイド](../CLI.md)と[実行プランガイド](../EXECUTION-PLANS.md)をご覧ください。
 
 ## ソースからビルドする
 
@@ -119,12 +119,12 @@ OREXIN_SIGN_IDENTITY='Certificate name or SHA-1' ./scripts/build-app.sh
 
 ## ドキュメントとフィードバック
 
-- [作業プロファイル](docs/WORK-CONFIGURATION.md) · [AppleScript 辞書](Resources/Orexin.sdef) · [セキュリティについて](SECURITY.md)
+- [作業プロファイル](../WORK-CONFIGURATION.md) · [AppleScript 辞書](../../Resources/Orexin.sdef) · [セキュリティについて](../../SECURITY.md)
 - [問題を報告](https://github.com/Orxooo/Orexin/issues/new/choose) · [ディスカッション](https://github.com/Orxooo/Orexin/discussions) · [脆弱性を非公開で報告](https://github.com/Orxooo/Orexin/security/advisories/new)
-- [貢献ガイド](CONTRIBUTING.md) · [行動規範](CODE_OF_CONDUCT.md)
+- [貢献ガイド](../../.github/CONTRIBUTING.md) · [行動規範](../../.github/CODE_OF_CONDUCT.md)
 
 ローカルの履歴とログは `~/Library/Application Support/Orexin/` に保存されます。旧 WakeMac のデータは、自動で移行・削除されません。ログを共有する前に、個人情報が含まれていないか確認してください。
 
 ## ライセンス
 
-[GPL-3.0-only](LICENSE) · © 2026 Orxooo。サードパーティ製リソースのライセンスは [NOTICE](NOTICE) に記載しています。
+[GPL-3.0-only](../../LICENSE) · © 2026 Orxooo。サードパーティ製リソースのライセンスは [NOTICE](../../NOTICE) に記載しています。
