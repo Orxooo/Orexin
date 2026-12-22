@@ -22,6 +22,7 @@ package struct ProcessDiscoverySnapshot: Sendable {
     let processes: [DiscoveredProcess]
     let unavailableCount: Int
     let isAvailable: Bool
+    var parents: [pid_t: pid_t] = [:]
     var isComplete: Bool { isAvailable && unavailableCount == 0 }
 }
 
@@ -34,10 +35,12 @@ package enum ProcessDiscovery {
     /// The previous inventory, so repeated reads resolve only new processes' paths.
     private static let previous = Mutex(Inventory())
 
-    static func snapshot(now: Date = Date()) -> ProcessDiscoverySnapshot {
+    enum Purpose { case picker, detection, agents }
+
+    static func snapshot(for purpose: Purpose = .picker, now: Date = Date()) -> ProcessDiscoverySnapshot {
         // A full read each minute bounds staleness after an exec that keeps the process name.
         let reusable = previous.withLock { now.timeIntervalSince($0.readAt) < 60 ? $0.processes : [:] }
-        let result = inventory(reusing: reusable)
+        let result = inventory(reusing: reusable, for: purpose)
         if result.isAvailable {
             previous.withLock { inventory in
                 if reusable.isEmpty { inventory.readAt = now }
@@ -47,7 +50,7 @@ package enum ProcessDiscovery {
         return result
     }
 
-    private static func inventory(reusing known: [NativeProcessIdentity: DiscoveredProcess]) -> ProcessDiscoverySnapshot {
+    private static func inventory(reusing known: [NativeProcessIdentity: DiscoveredProcess], for purpose: Purpose) -> ProcessDiscoverySnapshot {
         let uid = getuid()
         let estimated = proc_listpids(UInt32(PROC_UID_ONLY), uid, nil, 0)
         guard estimated > 0 else { return .init(processes: [], unavailableCount: 0, isAvailable: false) }
@@ -61,25 +64,32 @@ package enum ProcessDiscovery {
             if bytes >= size { capacity *= 2; continue }
             let count = min(pids.count, Int(bytes) / MemoryLayout<pid_t>.stride)
             var found: [DiscoveredProcess] = [], unknown = 0
+            found.reserveCapacity(count)
+            var parents: [pid_t: pid_t] = [:]
+            if purpose == .agents { parents.reserveCapacity(count) }
             for pid in Set(pids.prefix(count)) where pid > 0 {
                 switch read(pid: pid, known: known) {
-                case .found(let process): found.append(process)
+                case .found(let process, let parent):
+                    found.append(process)
+                    if purpose == .agents { parents[pid] = parent }
                 case .gone: break
                 case .unavailable: unknown += 1
                 }
             }
-            found.sort {
-                let comparison = $0.name.localizedStandardCompare($1.name)
-                return comparison == .orderedSame ? $0.identity.pid < $1.identity.pid : comparison == .orderedAscending
+            if purpose == .picker {
+                found.sort {
+                    let comparison = $0.name.localizedStandardCompare($1.name)
+                    return comparison == .orderedSame ? $0.identity.pid < $1.identity.pid : comparison == .orderedAscending
+                }
             }
-            return .init(processes: found, unavailableCount: unknown, isAvailable: true)
+            return .init(processes: found, unavailableCount: unknown, isAvailable: true, parents: parents)
         }
         // A truncated inventory cannot establish that a process is absent.
         return .init(processes: [], unavailableCount: 0, isAvailable: false)
     }
 
     static func process(pid: Int32) -> DiscoveredProcess? {
-        if case .found(let process) = read(pid: pid) { return process }
+        if case .found(let process, _) = read(pid: pid) { return process }
         return nil
     }
     static func presence(of identity: NativeProcessIdentity) -> NativeProcessReading {
@@ -93,7 +103,7 @@ package enum ProcessDiscovery {
         }
     }
     private enum BSDReading { case found(proc_bsdinfo), gone, unavailable }
-    private enum ProcessReading { case found(DiscoveredProcess), gone, unavailable }
+    private enum ProcessReading { case found(DiscoveredProcess, pid_t), gone, unavailable }
     private static func bsd(pid: Int32) -> BSDReading {
         guard pid > 0 else { return .gone }
         var info = proc_bsdinfo()
@@ -113,11 +123,13 @@ package enum ProcessDiscovery {
         guard initial.pbi_uid == getuid(), initial.pbi_status != UInt32(SZOMB) else { return .gone }
         let identity = NativeProcessIdentity(pid: pid, startedSeconds: initial.pbi_start_tvsec, startedMicroseconds: initial.pbi_start_tvusec)
         var nameTuple = initial.pbi_name
-        var commandTuple = initial.pbi_comm
-        let name = withUnsafeBytes(of: &nameTuple) { String(decoding: $0.prefix { $0 != 0 }, as: UTF8.self) }
-        let command = withUnsafeBytes(of: &commandTuple) { String(decoding: $0.prefix { $0 != 0 }, as: UTF8.self) }
+        var name = withUnsafeBytes(of: &nameTuple) { String(decoding: $0.prefix { $0 != 0 }, as: UTF8.self) }
+        if name.isEmpty {
+            var commandTuple = initial.pbi_comm
+            name = withUnsafeBytes(of: &commandTuple) { String(decoding: $0.prefix { $0 != 0 }, as: UTF8.self) }
+        }
         // exec keeps the PID and start time but changes the command name.
-        if let cached = known[identity], cached.name == (name.isEmpty ? command : name), !cached.name.isEmpty { return .found(cached) }
+        if let cached = known[identity], cached.name == name, !cached.name.isEmpty { return .found(cached, pid_t(initial.pbi_ppid)) }
         var path = [CChar](repeating: 0, count: Int(MAXPATHLEN) * 4)
         errno = 0
         let bytes = path.withUnsafeMutableBytes { proc_pidpath(pid, $0.baseAddress, UInt32($0.count)) }
@@ -131,8 +143,8 @@ package enum ProcessDiscovery {
         case .gone: return .gone
         case .unavailable: return .unavailable
         }
-        return .found(.init(identity: identity, name: name.isEmpty ? (command.isEmpty ? URL(fileURLWithPath: executable).lastPathComponent : command) : name,
-                            executablePath: URL(fileURLWithPath: executable).standardizedFileURL.resolvingSymlinksInPath().path))
+        return .found(.init(identity: identity, name: name.isEmpty ? URL(fileURLWithPath: executable).lastPathComponent : name,
+                            executablePath: URL(fileURLWithPath: executable).standardizedFileURL.resolvingSymlinksInPath().path), pid_t(initial.pbi_ppid))
     }
     private static func matches(_ identity: NativeProcessIdentity, _ info: proc_bsdinfo) -> Bool {
         info.pbi_pid == UInt32(identity.pid) && info.pbi_start_tvsec == identity.startedSeconds && info.pbi_start_tvusec == identity.startedMicroseconds

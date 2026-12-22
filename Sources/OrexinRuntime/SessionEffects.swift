@@ -202,7 +202,7 @@ package struct SessionEffectReport: Equatable, Codable {
         // movement stays paused. Unsupported/incomplete inventories stay unknown.
         let path = "/System/Library/CoreServices/ScreenSaverEngine.app/Contents/MacOS/ScreenSaverEngine"
         let canonical = URL(fileURLWithPath: path).standardizedFileURL.resolvingSymlinksInPath().path
-        let snapshot = ProcessDiscovery.snapshot()
+        let snapshot = ProcessDiscovery.snapshot(for: .detection)
         if snapshot.processes.contains(where: { $0.executablePath == canonical }) { return true }
         return snapshot.isComplete ? false : nil
     }

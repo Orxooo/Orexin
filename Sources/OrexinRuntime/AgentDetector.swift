@@ -145,8 +145,8 @@ struct AgentDetector: Sendable {
         return result
     }
 
-    mutating func sample(custom: [String], now: Date) -> AgentReading {
-        let inventory = ProcessDiscovery.snapshot(now: now)
+    mutating func sample(custom: [String], now: Date, inventory: ProcessDiscoverySnapshot? = nil) -> AgentReading {
+        let inventory = inventory ?? ProcessDiscovery.snapshot(for: .agents, now: now)
         guard inventory.isAvailable else { return .init(running: [], working: [], available: false) }
         var clock = mach_timebase_info()
         mach_timebase_info(&clock)
@@ -154,21 +154,22 @@ struct AgentDetector: Sendable {
         let names = Set(custom.filter(Self.validCustomName))
         var buffer = [UInt8](repeating: 0, count: Int(sysconf(_SC_ARG_MAX)))
         var samples: [Sample] = []
-        var parents: [pid_t: pid_t] = [:]
+        let parents = inventory.parents
         var shellPIDs = Set<pid_t>()
         for process in inventory.processes {
             let name = Self.executable(process.executablePath)
             let pid = process.id.pid
+            let shell = Self.shells.contains(name)
+            if shell { shellPIDs.insert(pid) }
+            let interpreter = Self.interpreter(name)
+            guard Self.clients[name] != nil || names.contains(name) || interpreter || (shell && !names.isEmpty) else { continue }
+            let script = shell || interpreter
+            // Only candidates need CPU counters. Revalidate their identity before reading launch flags.
             var info = proc_taskallinfo()
             let size = MemoryLayout<proc_taskallinfo>.size
             guard proc_pidinfo(pid, PROC_PIDTASKALLINFO, 0, &info, Int32(size)) == size,
                   info.pbsd.pbi_uid == getuid(), info.pbsd.pbi_start_tvsec == process.id.startedSeconds,
                   info.pbsd.pbi_start_tvusec == process.id.startedMicroseconds else { continue }
-            parents[pid] = pid_t(info.pbsd.pbi_ppid)
-            let shell = Self.shells.contains(name)
-            if shell { shellPIDs.insert(pid) }
-            guard Self.clients[name] != nil || names.contains(name) || Self.interpreter(name) || (shell && !names.isEmpty) else { continue }
-            let script = shell || Self.interpreter(name)
             let args = script || (Self.clients[name] != nil && name.first?.isLowercase == true)
                 ? Self.arguments(pid, script: script, buffer: &buffer) : []
             guard let launch = Self.classify(name, arguments: args, custom: names) else { continue }
