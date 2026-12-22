@@ -51,9 +51,16 @@ import OrexinKit
         preferences.set(screenSaverEnabled, forKey: "orexin.idle.saverEnabled"); preferences.set(screenSaverMinutes, forKey: "orexin.idle.saverMinutes")
         lockFired = false; saverFired = false
     }
-    func tick() async {
+    func tick(consoleUnlocked: Bool? = nil) async {
         guard !running else { return }
-        guard workingProvider?() == true, unlockedProvider() else {
+        guard lockEnabled || screenSaverEnabled else {
+            let active = workingProvider?() == true && consoleUnlocked != false
+            let message = active ? "闲置动作遵循当前屏幕与密码策略。" : "仅在已核验的工作状态中生效。"
+            if status != message { status = message }
+            return
+        }
+        // Always recheck the live console and user input after an asynchronous preflight.
+        guard workingProvider?() == true, consoleUnlocked ?? unlockedProvider() else {
             lockFired = false; saverFired = false; status = "仅在已核验的工作状态中生效。"; return
         }
         let idle = idleProvider()

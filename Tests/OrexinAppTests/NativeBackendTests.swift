@@ -23,6 +23,11 @@ final class NativeBackendTests: XCTestCase {
         let console: [String: Any] = [kCGSessionOnConsoleKey as String: true,
                                       kCGSessionLoginDoneKey as String: true]
         XCTAssertEqual(DisplayState.sessionLockState(console), false)
+        XCTAssertTrue(DisplayState.isConsoleUnlocked(console))
+        XCTAssertFalse(DisplayState.isConsoleUnlocked(nil))
+        XCTAssertFalse(DisplayState.isConsoleUnlocked([kCGSessionOnConsoleKey as String: false,
+                                                        kCGSessionLoginDoneKey as String: true,
+                                                        "CGSSessionScreenIsLocked": false]))
         var locked = console
         locked["CGSSessionScreenIsLocked"] = true
         XCTAssertEqual(DisplayState.sessionLockState(locked), true)

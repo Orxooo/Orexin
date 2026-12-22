@@ -330,6 +330,22 @@ import OrexinKit
         progress.totalUnitCount = 100; progress.cancel()
         XCTAssertNil(SessionDownloadProgressObserver.percent(progress, expectedPaths: expected))
     }
+    func testSharedDisplaySampleAvoidsDuplicateReadsButCannotAuthorizeCursorMovement() {
+        let effects = NativeSessionEffects()
+        var idleReads = 0, consoleChecks = 0
+        effects.idleSecondsProvider = { idleReads += 1; return 75 }
+        effects.lidClosedProvider = { XCTFail("Lid already sampled"); return false }
+        effects.unlockedProvider = { consoleChecks += 1; return false }
+        effects.screenSaverActiveProvider = { false }
+        effects.accessibilityProvider = { true }
+        effects.cursorMovement = { XCTFail("Console locked before effect"); return true }
+        let display = DisplayState(lidClosed: false, builtInAsleep: false, sessionLocked: false, consoleUnlocked: true)
+        let choices = SessionEffectChoices(moveCursor: true, mouseStopAfterIdleSeconds: 120, display: display)
+        _ = effects.update(working: true, choices: choices, directories: [], now: Date())
+        XCTAssertEqual(idleReads, 1)
+        XCTAssertEqual(consoleChecks, 1)
+    }
+
     func testMouseIntervalIdleStartStopAndSaverPauseWithoutSendingEvents() {
         let effects = NativeSessionEffects(), now = Date()
         var idle = 50.0, moves = 0

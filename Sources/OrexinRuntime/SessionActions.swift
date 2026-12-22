@@ -120,8 +120,9 @@ extension AppModel {
             } ?? false
             return demand.preventScreenSaver || ownChoice
         }
-        await sessions.tick(now: now)
-        let state = DisplayState.read()
+        // Sample after any session end-condition checks, immediately before applying effects.
+        lazy var state = DisplayState.read()
+        await sessions.tick(now: now, readDisplay: { state })
         observeDisplay(state)
         await workScreen.tick(mode: active, working: verifiedWork, state: state,
                               onBattery: battery?.onBattery == true, now: now)

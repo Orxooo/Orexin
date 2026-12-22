@@ -260,6 +260,9 @@ package struct DisplayState: Equatable {
     var lidClosed: Bool?
     var builtInAsleep: Bool?
     var sessionLocked: Bool?
+    var consoleUnlocked = false
+    var externalDisplayWhileClosed = false
+
     static func read() -> DisplayState {
         let root = IOServiceGetMatchingService(kIOMainPortDefault, IOServiceMatching("IOPMrootDomain"))
         var lid: Bool?
@@ -270,12 +273,22 @@ package struct DisplayState: Equatable {
         var ids = [CGDirectDisplayID](repeating: 0, count: 16)
         var count: UInt32 = 0
         var asleep: Bool?
+        var external = false
         if CGGetOnlineDisplayList(16, &ids, &count) == .success {
-            if let id = ids.prefix(Int(count)).first(where: { CGDisplayIsBuiltin($0) != 0 }) { asleep = CGDisplayIsAsleep(id) != 0 }
+            for id in ids.prefix(Int(count)) {
+                if CGDisplayIsBuiltin(id) == 0 { external = lid == true }
+                else if asleep == nil { asleep = CGDisplayIsAsleep(id) != 0 }
+                if asleep != nil && (lid != true || external) { break }
+            }
         }
         let session = CGSessionCopyCurrentDictionary() as? [String: Any]
-        let locked = sessionLockState(session)
-        return DisplayState(lidClosed: lid, builtInAsleep: asleep, sessionLocked: locked)
+        return DisplayState(lidClosed: lid, builtInAsleep: asleep, sessionLocked: sessionLockState(session),
+                            consoleUnlocked: isConsoleUnlocked(session), externalDisplayWhileClosed: external)
+    }
+    static func isConsoleUnlocked(_ session: [String: Any]?) -> Bool {
+        guard let session, session[kCGSessionOnConsoleKey as String] as? Bool == true,
+              session[kCGSessionLoginDoneKey as String] as? Bool == true else { return false }
+        return session["CGSSessionScreenIsLocked"] as? Bool != true
     }
     static func sessionLockState(_ session: [String: Any]?) -> Bool? {
         guard let session else { return nil }
