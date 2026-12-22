@@ -210,26 +210,39 @@ private struct Arguments {
         process.standardInput = FileHandle.standardInput
         process.standardOutput = args.json ? FileHandle.standardError : FileHandle.standardOutput
         process.standardError = FileHandle.standardError
+        // Install before launch so even a command that exits immediately signals completion.
+        let (termination, notice) = AsyncStream<Void>.makeStream()
+        process.terminationHandler = { _ in notice.finish() }
         do { try process.run() }
         catch {
             _ = try? call(.init("complete", handle: handle, exitCode: 127), path: args.socket)
             throw error
         }
         let signals = ForwardSignals(pid: process.processIdentifier)
-        defer { signals.stop() }
-        var nextHeartbeat = Date().addingTimeInterval((spec.leaseSeconds ?? 60) / 3)
-        var coordinationError: String?
-        while process.isRunning {
-            try? await Task.sleep(for: .milliseconds(100))
-            if process.isRunning, Date() >= nextHeartbeat, coordinationError == nil {
+        let renewal = Task.detached { () -> String? in
+            let interval = Duration.seconds((spec.leaseSeconds ?? 60) / 3)
+            var request = ControlMessage("heartbeat", handle: handle)
+            request.compactHeartbeat = true
+            let heartbeat = request
+            while !Task.isCancelled {
+                do { try await Task.sleep(for: interval) } catch { break }
+                guard process.isRunning else { break }
                 do {
-                    let reply = try await Task.detached { try call(.init("heartbeat", handle: handle), path: args.socket) }.value
-                    if reply.tasks.first?.satisfied != true { throw ModeError("Keep-awake request is no longer satisfied") }
-                } catch { coordinationError = error.localizedDescription; diagnostic("Protection ended; command continues: " + error.localizedDescription) }
-                nextHeartbeat = Date().addingTimeInterval((spec.leaseSeconds ?? 60) / 3)
+                    let reply = try await runBlocking { try call(heartbeat, path: args.socket) }
+                    guard reply.tasks.first?.satisfied == true else { throw ModeError("Keep-awake request is no longer satisfied") }
+                } catch {
+                    diagnostic("Protection ended; command continues: " + error.localizedDescription)
+                    return error.localizedDescription
+                }
             }
+            return nil
         }
-        process.waitUntilExit()
+        var events = termination.makeAsyncIterator()
+        await events.next()
+        signals.stop()
+        // Serialize completion after any renewal already sent to the service.
+        renewal.cancel()
+        var coordinationError = await renewal.value
         let code = process.terminationReason == .exit ? process.terminationStatus : -process.terminationStatus
         do {
             var reply = try LocalControlSocket.call(.init("complete", handle: handle, exitCode: code), path: args.socket)
