@@ -1,3 +1,4 @@
+import AppKit
 import XCTest
 import UserNotifications
 import OrexinKit
@@ -6,6 +7,47 @@ import OrexinKit
 
 @MainActor final class ClientNoticeTests: XCTestCase {
     private func preferences() -> UserDefaults { UserDefaults(suiteName: "NoticeTests." + UUID().uuidString)! }
+    func testMarkAllFromSheetIncludesLaterArrivalsWithoutReplayingThem() async throws {
+        _ = NSApplication.shared
+        let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 600, height: 400),
+                              styleMask: [.titled], backing: .buffered, defer: false)
+        window.orderFront(nil)
+        defer { window.orderOut(nil) }
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString + "/notices.json")
+        defer { try? FileManager.default.removeItem(at: url.deletingLastPathComponent()) }
+        let center = ClientNoticeCenter(url: url, preferences: preferences())
+        let presenter = NoticePresenter()
+        var opened = false
+        center.onArrival = { [weak center] notice, _ in
+            guard let center else { return }
+            presenter.present(notice, from: center, on: window) { opened = true }
+        }
+        func buttons(_ view: NSView) -> [NSButton] {
+            if let button = view as? NSButton { return [button] }
+            return view.subviews.flatMap { buttons($0) }
+        }
+        func click(_ title: String) async throws {
+            let content = try XCTUnwrap(window.attachedSheet?.contentView)
+            let button = try XCTUnwrap(buttons(content).first { $0.title == title })
+            button.performClick(nil)
+            for _ in 0..<100 where presenter.isShowing { try await Task.sleep(nanoseconds: 20_000_000) }
+            XCTAssertFalse(presenter.isShowing)
+            XCTAssertNil(window.attachedSheet)
+        }
+        for _ in 0..<64 { center.post(.operationFailed, title: "工作模式未通过核验", body: "test") }
+        XCTAssertEqual(center.unreadCount, 64)
+        try await click(L("全部标为已读"))
+        XCTAssertFalse(opened)
+        XCTAssertEqual(center.unreadCount, 0)
+        let reopened = ClientNoticeCenter(url: url, preferences: preferences())
+        XCTAssertEqual(reopened.entries.count, 64)
+        XCTAssertEqual(reopened.unreadCount, 0)
+        center.post(.test, title: "new", body: "test")
+        center.post(.test, title: "later", body: "test")
+        try await click(L("查看消息"))
+        XCTAssertTrue(opened)
+        XCTAssertEqual(center.unreadCount, 1)
+    }
     func testInboxAndReadStateSurviveRestartAndEventIsNotRepeated() throws {
         let url = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString + "/notices.json")
         defer { try? FileManager.default.removeItem(at: url.deletingLastPathComponent()) }

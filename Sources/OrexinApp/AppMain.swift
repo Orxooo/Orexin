@@ -8,6 +8,36 @@ import OrexinKit
 import OrexinRuntime
 import OrexinPower
 
+@MainActor final class NoticePresenter {
+    private(set) var isShowing = false
+
+    // Further arrivals stay in the inbox while this sheet is open.
+    func present(_ notice: ClientNotice, from notices: ClientNoticeCenter, on window: NSWindow,
+                 showInbox: @escaping () -> Void) {
+        guard !isShowing else { return }
+        isShowing = true
+        let alert = NSAlert()
+        alert.messageText = L(notice.title); alert.informativeText = L(notice.body)
+        alert.alertStyle = notice.kind == .update ? .informational : .warning
+        alert.addButton(withTitle: L(notice.releaseURL == nil ? "查看消息" : "查看发布页"))
+        alert.addButton(withTitle: L("稍后"))
+        alert.addButton(withTitle: L("全部标为已读"))
+        // A sheet leaves the run loop and all safety/lease work responsive.
+        alert.beginSheetModal(for: window) { [weak self] response in
+            self?.isShowing = false
+            if response == .alertThirdButtonReturn {
+                notices.acknowledgeAll()
+                return
+            }
+            notices.acknowledge(notice.id)
+            if response == .alertFirstButtonReturn {
+                if let url = notice.releaseURL { NSWorkspace.shared.open(url) }
+                else { showInbox() }
+            }
+        }
+    }
+}
+
 @MainActor final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     let model: AppModel = {
         let socket = TaskServiceLauncher.socketPath
@@ -27,8 +57,7 @@ import OrexinPower
     private let dimExitKeys = DimExitKeyMonitor()
     let notifier = LocalNotifier()
     private var thermalAlertSound: NSSound?
-    private var noticeQueue: [ClientNotice] = []
-    private var showingNotice = false
+    private let noticePresenter = NoticePresenter()
     private var preferenceRelay: PreferenceChangeRelay?
     func applicationDidFinishLaunching(_ notification: Notification) {
         preferenceRelay = PreferenceChangeRelay(publishing: model.preferences)
@@ -78,7 +107,12 @@ import OrexinPower
             guard let self else { return }
             if external { Task { await self.notifier.sendNotice(notice) } }
             if notice.kind.requiresPopup && self.model.notices.popupEnabled {
-                self.noticeQueue.append(notice); self.presentNextNotice()
+                guard !self.noticePresenter.isShowing else { return }
+                self.showPreferences()
+                guard let window = self.preferencesWindow else { return }
+                self.noticePresenter.present(notice, from: self.model.notices, on: window) { [weak self] in
+                    self?.model.requestedNoticePage = UUID()
+                }
             }
         }
         notifier.notificationSelected = { [weak self] id in
@@ -151,28 +185,6 @@ import OrexinPower
     }
     func applicationWillTerminate(_ notification: Notification) {
         dimExitKeys.stop(); automationTimer?.invalidate(); timer?.invalidate()
-    }
-    private func presentNextNotice() {
-        guard !showingNotice, !noticeQueue.isEmpty else { return }
-        showingNotice = true
-        let notice = noticeQueue.removeFirst()
-        showPreferences()
-        guard let window = preferencesWindow else { showingNotice = false; return }
-        let alert = NSAlert()
-        alert.messageText = L(notice.title); alert.informativeText = L(notice.body)
-        alert.alertStyle = notice.kind == .update ? .informational : .warning
-        alert.addButton(withTitle: L(notice.releaseURL == nil ? "查看消息" : "查看发布页"))
-        alert.addButton(withTitle: L("稍后"))
-        // A sheet leaves the run loop and all safety/lease work responsive.
-        alert.beginSheetModal(for: window) { [weak self] response in
-            guard let self else { return }
-            self.model.notices.acknowledge(notice.id)
-            if response == .alertFirstButtonReturn {
-                if let url = notice.releaseURL { NSWorkspace.shared.open(url) }
-                else { self.model.requestedNoticePage = UUID() }
-            }
-            self.showingNotice = false; self.presentNextNotice()
-        }
     }
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool { showPreferences(); return true }
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
