@@ -17,7 +17,6 @@ Installationspakete und Hinweise zum Aktualisieren findest du unter [Releases](h
 
 - Das Protokoll bereitet Einträge im Hintergrund auf und verwendet unveränderte Zeilen erneut. Meldungen werden beim Scrollen geladen. Animationen pausieren außerhalb des sichtbaren Bereichs und bei inaktiver App.
 - KI-Modus und Regeln nutzen dieselbe Prozesserkennung. Orexin vermeidet doppelte Abfragen von Stromversorgung und Display und aktualisiert Menüleiste und Ausführungspläne nur bei Änderungen. Das CLI erfährt direkt vom Ende eines Befehls. Vor dem regulären Beenden werden ausstehende Protokolleinträge gespeichert.
-- Die stabile Version prüft weiterhin auf Updates. Dev-Versionen überspringen die Prüfung und behalten die Update-Einstellungen der stabilen Version bei.
 
 ### Fehlerbehebungen
 

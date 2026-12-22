@@ -17,7 +17,6 @@ Les paquets d’installation et les instructions de mise à niveau sont disponib
 
 - Le journal prépare les entrées en arrière-plan et réutilise les lignes inchangées. Les alertes se chargent au fil du défilement. Les animations s’arrêtent hors écran ou quand l’app est inactive.
 - Le mode IA et les règles partagent la détection des processus. Orexin limite les relevés redondants et les mises à jour de la barre des menus. Seuls les plans modifiés sont enregistrés. La fin des commandes est signalée au CLI et les écritures du journal se terminent avant la fermeture normale.
-- La version stable conserve la recherche de mises à jour. Les versions Dev la désactivent sans modifier les préférences de la version stable.
 
 ### Corrections
 

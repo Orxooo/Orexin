@@ -111,7 +111,7 @@ swift test --arch arm64 --scratch-path /tmp/orexin-test-build
 ./scripts/build-app.sh
 ```
 
-Local builds use the Dev channel by default and skip update checks. For a stable build, set `OREXIN_BUILD_CHANNEL=stable` and provide the public version with `OREXIN_VERSION`.
+Local builds use the Dev channel by default. For a stable build, set `OREXIN_BUILD_CHANNEL=stable` and provide the public version with `OREXIN_VERSION`.
 
 The output is `/tmp/orexin-dist/Orexin.app`, signed ad hoc by default. Lid-closed operation requires the app and helper to use the same Apple developer certificate:
 

@@ -17,7 +17,6 @@ See [Releases](https://github.com/Orxooo/Orexin/releases) for downloads and upgr
 
 - Activity Log prepares entries in the background and reuses unchanged rows. Alerts load as you scroll. Artwork pauses when it leaves the screen or the app becomes inactive.
 - AI Mode and triggers share process scans. Orexin also reuses power and display readings, skips redundant menu updates and saves only changed execution plans. The CLI responds directly to command exits. Pending history writes finish before a normal shutdown.
-- Stable builds still check for updates. Dev builds skip those checks and preserve your stable update preferences.
 
 ### Fixed
 
