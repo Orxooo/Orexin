@@ -17,9 +17,15 @@ Orexin se loge dans la barre des menus de macOS. Le mode IA suit l’activité d
 
 [Télécharger la dernière version](https://github.com/Orxooo/Orexin/releases/latest) · [Historique des versions](../changelogs/fr.md) · [Manuel d’utilisation](https://github.com/Orxooo/Orexin/wiki)
 
-![Les modes éveillé, normal et IA dans Orexin 1.2.0 en anglais](../../Assets/README/orexin-1.2.0-en.png)
+![Orexin 1.3.0 · Liquid Glass](../../Assets/README/orexin-1.3.0-en.png)
 
-## Le mode IA arrive dans la version 1.2.0
+## 1.3.0 · Liquid Glass
+
+Choisissez **Apparence → Liquid Glass** pour suivre le mode clair ou sombre du Mac. Orexin utilise le rendu natif de Liquid Glass à partir de macOS 26 et des matériaux translucides sous macOS 15.
+
+Le journal prépare les entrées en arrière-plan et réutilise les lignes inchangées. Les alertes se chargent au fil du défilement. Les animations s’arrêtent hors écran ou quand l’app est inactive.
+
+## Mode IA
 
 1. Dans **Modes de travail**, choisissez **Mode IA**. Orexin affiche les agents détectés et signale ceux qui semblent actifs. Si une session de travail est en cours, terminez-la au préalable.
 2. Cliquez sur **Personnaliser** dans la carte pour ajouter des noms de processus ou de scripts sans chemin, par exemple `my-agent, worker.py`. Ces outils et les commandes ponctuelles reconnues comme `codex exec` et `claude -p` maintiennent le Mac éveillé jusqu’à la fin du processus.
@@ -40,7 +46,7 @@ Le mode IA respecte les réglages du capot et du verrouillage. Si vous activez *
 - **Règles automatiques et profils :** déclenchez le travail selon l’alimentation, les écrans, les périphériques, les applications, le réseau ou l’heure. Les conditions imbriquées, les simulations et l’importation/exportation de configurations sont pris en charge.
 - **Protections et alertes :** activez, si nécessaire, la protection contre la batterie faible et la surchauffe, et consultez les alertes de service, les avertissements de fin de session et les rappels de mise à jour. Les notifications système et les fenêtres d’alerte dans l’application sont prises en charge. Les mises à jour s’installent manuellement.
 
-Trois thèmes sont proposés : Tron, Zima Blue et Blade Runner 2049. L’application est disponible en chinois simplifié, chinois traditionnel, anglais, japonais, français, allemand et espagnol. Consultez la [liste des fonctionnalités](../FEATURES.md) pour en savoir plus.
+Quatre thèmes sont disponibles, dont Liquid Glass, Tron, Zima Blue et Blade Runner 2049. L’application est disponible en chinois simplifié, chinois traditionnel, anglais, japonais, français, allemand et espagnol. Consultez la [liste des fonctionnalités](../FEATURES.md) pour en savoir plus.
 
 ## Premiers pas
 

@@ -6,6 +6,23 @@
 
 See [Releases](https://github.com/Orxooo/Orexin/releases) for downloads and upgrade instructions.
 
+## 1.3.0 · Liquid Glass — 2026-12-22
+
+### New
+
+- Choose **Appearance → Liquid Glass** to follow your Mac’s light or dark appearance. Orexin uses native Liquid Glass on macOS 26 and later and translucent materials on macOS 15.
+- The new theme brings Lucide icons, a floating sidebar and redesigned controls to the main window and both menu bar layouts. The English interface now uses shorter labels and adapts to narrow windows.
+
+### Improved
+
+- Activity Log prepares entries in the background and reuses unchanged rows. Alerts load as you scroll. Artwork pauses when it leaves the screen or the app becomes inactive.
+- AI Mode and triggers share process scans. Orexin also reuses power and display readings, skips redundant menu updates and saves only changed execution plans. The CLI responds directly to command exits. Pending history writes finish before a normal shutdown.
+- Stable builds still check for updates. Dev builds skip those checks and preserve your stable update preferences.
+
+### Fixed
+
+- When several alerts arrive together, only one dialog opens. Choose **Mark All as Read** to clear the unread count without deleting history.
+
 ## 1.2.0 · AI Mode — 2026-12-15
 
 - Select **AI Mode** in Work Modes to see which agents are running and which appear busy. Orexin keeps your Mac awake while agents such as Claude Code and Codex work. It releases the AI hold after about two minutes of inactivity and resumes it when work returns. Other tasks can still keep the Mac awake.

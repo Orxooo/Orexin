@@ -17,9 +17,15 @@ Orexin sitzt in der macOS-Menüleiste. Der KI-Modus reagiert auf die Aktivität 
 
 [Neueste Version herunterladen](https://github.com/Orxooo/Orexin/releases/latest) · [Änderungsprotokoll](../changelogs/de.md) · [Handbuch](https://github.com/Orxooo/Orexin/wiki)
 
-![Orexin 1.2.0 mit Wachmodus, Normalmodus und KI-Modus auf Englisch](../../Assets/README/orexin-1.2.0-en.png)
+![Orexin 1.3.0 · Liquid Glass](../../Assets/README/orexin-1.3.0-en.png)
 
-## Neu in 1.2.0 · KI-Modus
+## 1.3.0 · Liquid Glass
+
+Wähle **Darstellung → Liquid Glass**, damit Orexin dem hellen oder dunklen Erscheinungsbild des Mac folgt. Ab macOS 26 verwendet die App natives Liquid Glass, unter macOS 15 halbtransparente Materialien.
+
+Das Protokoll bereitet Einträge im Hintergrund auf und verwendet unveränderte Zeilen erneut. Meldungen werden beim Scrollen geladen. Animationen pausieren außerhalb des sichtbaren Bereichs und bei inaktiver App.
+
+## KI-Modus
 
 1. Wähle unter **Arbeitsmodi** den **KI-Modus**. Orexin zeigt die erkannten Agenten an und kennzeichnet aktive Agenten. Beende zuvor eine eventuell laufende Arbeitssitzung.
 2. Klicke auf der Karte auf **Anpassen** und gib eigene Prozess- oder Skriptnamen ohne Pfad ein, etwa `my-agent, worker.py`. Eigene Tools und erkannte Einzelaufträge wie `codex exec` und `claude -p` halten deinen Mac bis zum Prozessende wach.
@@ -40,7 +46,7 @@ Der KI-Modus übernimmt deine Deckel- und Sperreinstellungen. Ist **Während der
 - **Automatische Regeln und Profile:** Arbeit anhand von Stromversorgung, Bildschirmen, Geräten, Apps, Netzwerk oder Uhrzeit auslösen. Verschachtelte Bedingungen, Testläufe sowie der Import und Export von Konfigurationen werden unterstützt.
 - **Schutz und Hinweise:** Optionaler Schutz bei niedrigem Akkustand und hoher Wärmebelastung, Meldungen zu Dienstproblemen, Vorwarnungen vor dem Sitzungsende und Update-Hinweise. Systemmitteilungen und Pop-ups in der App werden unterstützt; Updates werden manuell installiert.
 
-Enthält die drei Designs Tron, Zima Blue und Blade Runner 2049 und unterstützt vereinfachtes Chinesisch, traditionelles Chinesisch, Englisch, Japanisch, Französisch, Deutsch und Spanisch. Einzelheiten stehen in der [Funktionsübersicht](../FEATURES.md).
+Enthält die vier Designs Liquid Glass, Tron, Zima Blue und Blade Runner 2049 und unterstützt vereinfachtes Chinesisch, traditionelles Chinesisch, Englisch, Japanisch, Französisch, Deutsch und Spanisch. Einzelheiten stehen in der [Funktionsübersicht](../FEATURES.md).
 
 ## Erste Schritte
 

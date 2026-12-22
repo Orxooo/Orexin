@@ -6,6 +6,23 @@
 
 Los paquetes de instalación y las instrucciones de actualización están en la [página de versiones](https://github.com/Orxooo/Orexin/releases).
 
+## 1.3.0 · Liquid Glass — 2026-12-22
+
+### Novedades
+
+- Elige **Apariencia → Liquid Glass** para seguir el modo claro u oscuro del Mac. Orexin usa Liquid Glass nativo a partir de macOS 26 y materiales translúcidos en macOS 15.
+- La ventana principal y los dos paneles de la barra de menús incorporan nuevos controles e iconos Lucide. La barra lateral flota sobre el fondo. Los textos en inglés se adaptan mejor a ventanas estrechas.
+
+### Mejoras
+
+- El historial prepara las entradas en segundo plano y reutiliza las filas sin cambios. Las alertas se cargan al desplazarse. Las animaciones se detienen fuera de la vista o cuando la app está inactiva.
+- El modo IA y las reglas comparten la detección de procesos. Orexin evita lecturas repetidas de energía y pantalla, actualiza la barra de menús cuando hay cambios y guarda solo los planes modificados. El CLI recibe un aviso al terminar cada comando. Al salir normalmente se completan las escrituras pendientes del historial.
+- La versión estable sigue buscando actualizaciones. Las versiones Dev omiten la búsqueda sin cambiar las preferencias de la versión estable.
+
+### Correcciones
+
+- Si llegan varias alertas a la vez, solo aparece un cuadro de diálogo. «Marcar todo como leído» conserva el historial.
+
 ## 1.2.0 · AI Mode — 2026-12-15
 
 - En Modos de trabajo, selecciona **Modo IA** para ver qué agentes están abiertos y cuáles parecen estar trabajando. Orexin mantiene activo el Mac mientras trabajan Claude Code, Codex y otros agentes. Tras unos dos minutos sin actividad interactiva, el modo IA permite el reposo hasta que se reanude el trabajo. Otras tareas pueden seguir impidiendo el reposo.

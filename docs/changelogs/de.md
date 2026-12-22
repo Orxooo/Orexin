@@ -6,6 +6,23 @@
 
 Installationspakete und Hinweise zum Aktualisieren findest du unter [Releases](https://github.com/Orxooo/Orexin/releases).
 
+## 1.3.0 · Liquid Glass — 2026-12-22
+
+### Neu
+
+- Wähle **Darstellung → Liquid Glass**, damit Orexin dem hellen oder dunklen Erscheinungsbild des Mac folgt. Ab macOS 26 verwendet die App natives Liquid Glass, unter macOS 15 halbtransparente Materialien.
+- Das Hauptfenster und beide Menüleistenansichten haben neue Bedienelemente und Lucide-Symbole. Im Hauptfenster schwebt die Seitenleiste über dem Hintergrund. Die englischen Texte passen besser in schmale Fenster.
+
+### Verbesserungen
+
+- Das Protokoll bereitet Einträge im Hintergrund auf und verwendet unveränderte Zeilen erneut. Meldungen werden beim Scrollen geladen. Animationen pausieren außerhalb des sichtbaren Bereichs und bei inaktiver App.
+- KI-Modus und Regeln nutzen dieselbe Prozesserkennung. Orexin vermeidet doppelte Abfragen von Stromversorgung und Display und aktualisiert Menüleiste und Ausführungspläne nur bei Änderungen. Das CLI erfährt direkt vom Ende eines Befehls. Vor dem regulären Beenden werden ausstehende Protokolleinträge gespeichert.
+- Die stabile Version prüft weiterhin auf Updates. Dev-Versionen überspringen die Prüfung und behalten die Update-Einstellungen der stabilen Version bei.
+
+### Fehlerbehebungen
+
+- Bei mehreren gleichzeitigen Meldungen erscheint nur ein Dialog. „Alle als gelesen markieren“ behält den Verlauf bei.
+
 ## 1.2.0 · AI Mode — 2026-12-15
 
 - Unter „Arbeitsmodi“ zeigt der **KI-Modus**, welche Agenten laufen und welche gerade zu arbeiten scheinen. Während Claude Code, Codex oder andere Agenten arbeiten, bleibt der Mac wach. Nach etwa zwei Minuten ohne interaktive Aktivität gibt der KI-Modus den Ruhezustand wieder frei. Bei neuer Aktivität hält er den Mac erneut wach. Andere Aufgaben können den Ruhezustand weiterhin verhindern.

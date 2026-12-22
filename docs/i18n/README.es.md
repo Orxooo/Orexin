@@ -17,9 +17,15 @@ Orexin se instala en la barra de menús de macOS. El modo IA sigue la actividad 
 
 [Descargar la última versión](https://github.com/Orxooo/Orexin/releases/latest) · [Historial de cambios](../changelogs/es.md) · [Manual de uso](https://github.com/Orxooo/Orexin/wiki)
 
-![Los modos despierto, normal e IA de Orexin 1.2.0 en inglés](../../Assets/README/orexin-1.2.0-en.png)
+![Orexin 1.3.0 · Liquid Glass](../../Assets/README/orexin-1.3.0-en.png)
 
-## Nuevo en 1.2.0 · Modo IA
+## 1.3.0 · Liquid Glass
+
+Elige **Apariencia → Liquid Glass** para seguir el modo claro u oscuro del Mac. Orexin usa Liquid Glass nativo a partir de macOS 26 y materiales translúcidos en macOS 15.
+
+El historial prepara las entradas en segundo plano y reutiliza las filas sin cambios. Las alertas se cargan al desplazarse. Las animaciones se detienen fuera de la vista o cuando la app está inactiva.
+
+## Modo IA
 
 1. En **Modos de trabajo**, elige **Modo IA**. Orexin muestra los agentes detectados e indica cuáles parecen estar trabajando. Si tienes una sesión de trabajo activa, finalízala primero.
 2. Pulsa **Personalizar** en la tarjeta para añadir nombres de procesos o scripts sin rutas, como `my-agent, worker.py`. Estas herramientas y las ejecuciones puntuales reconocidas, como `codex exec` y `claude -p`, mantienen el Mac activo hasta que termina el proceso.
@@ -40,7 +46,7 @@ El modo IA respeta la configuración de la tapa y del bloqueo. Si activas **Mant
 - **Reglas automáticas y perfiles:** inicia el trabajo según la alimentación, las pantallas, los dispositivos, las aplicaciones, la red o la hora. Admite condiciones anidadas, simulaciones e importación y exportación de configuraciones.
 - **Protección y avisos:** activa opcionalmente la protección por batería baja y temperatura elevada, y consulta los avisos de fallos del servicio, las advertencias de fin de sesión y los recordatorios de actualización. Admite notificaciones del sistema y ventanas emergentes dentro de la aplicación. Las actualizaciones se instalan manualmente.
 
-Incluye los temas Tron, Zima Blue y Blade Runner 2049, y está disponible en chino simplificado, chino tradicional, inglés, japonés, francés, alemán y español. Consulta la [lista de funciones](../FEATURES.md) para obtener más información.
+Incluye los temas Liquid Glass, Tron, Zima Blue y Blade Runner 2049, y está disponible en chino simplificado, chino tradicional, inglés, japonés, francés, alemán y español. Consulta la [lista de funciones](../FEATURES.md) para obtener más información.
 
 ## Primeros pasos
 
