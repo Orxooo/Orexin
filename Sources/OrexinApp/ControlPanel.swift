@@ -341,20 +341,37 @@ struct ControlPanel: View {
                 }.frame(width: 84, height: 44, alignment: .center)
                 separator
             }
-            MenuActionRail(accent: MenuHUD.accent, background: MenuHUD.recess, border: MenuHUD.line,
-                           previousLabel: L("向左滚动"), nextLabel: L("向右滚动")) {
-                HStack(spacing: compact ? 6 : 8) {
-            bandToggle("合盖继续运行", label: "合盖运行", binding: clamshell, enabled: !disabled && model.helperStatus == .enabled, width: compact ? 72 : 90)
-            bandToggle("正常亮度", label: "屏幕常亮", binding: display, enabled: !disabled && model.verifiedWork && (!display.wrappedValue || model.allowsScreenChoice(.systemIdle)), width: compact ? 82 : 96)
-            bandToggle("防止闲时屏保", label: "防屏保", binding: saver, enabled: !disabled && !model.screenEffectsControlledByOtherTasks && !model.otherTasksRequireScreenSaverPrevention, width: compact ? 74 : 82)
-            bandToggle("工作时保持未锁定", label: "未锁定", binding: unlocked, enabled: !disabled && (model.unlockedWorkEnabled || model.helperStatus == .enabled), width: compact ? 74 : 82)
-            separator
-            HStack(spacing: 0) { bandPreset(15); bandPreset(30) }.background(MenuHUD.recess, in: PanelShape())
-            railCommands
-                }.padding(.horizontal, 12)
-            }.frame(maxWidth: .infinity).frame(height: 44)
-
+            actionRail(compact: compact)
         }.foregroundStyle(MenuHUD.ink)
+    }
+    private func actionRail(compact: Bool) -> some View {
+        let state = MenuRailState(
+            modelID: ObjectIdentifier(model), language: languageID, theme: appearance.theme, compact: compact,
+            busy: model.busy, disabled: disabled, helperEnabled: model.helperStatus == .enabled,
+            clamshellOn: clamshell.wrappedValue, displayOn: display.wrappedValue,
+            saverOn: saver.wrappedValue, unlockedOn: unlocked.wrappedValue,
+            canControlScreen: !disabled && model.verifiedWork, canSleepDisplay: !model.otherTasksRequireDisplay,
+            canControlSaver: !disabled && !model.screenEffectsControlledByOtherTasks && !model.otherTasksRequireScreenSaverPrevention,
+            canUsePreset: !disabled && !model.jobRunning && !model.error && (!sessions.isActive || sessions.deadline != nil),
+            hasRequests: !model.workRequests.active.isEmpty,
+            choices: screenChoices.filter { model.allowsScreenChoice($0) },
+            hasCountdown: deadline != nil, pending: model.pending != nil)
+        return MenuActionRail(state: state, accent: MenuHUD.accent, background: MenuHUD.recess, border: MenuHUD.line,
+                              previousLabel: L("向左滚动"), nextLabel: L("向右滚动")) {
+            HStack(spacing: compact ? 6 : 8) {
+                bandToggle("合盖继续运行", label: "合盖运行", binding: clamshell,
+                           enabled: !state.disabled && state.helperEnabled, width: compact ? 72 : 90)
+                bandToggle("正常亮度", label: "屏幕常亮", binding: display,
+                           enabled: state.canControlScreen && (!state.displayOn || state.canSleepDisplay), width: compact ? 82 : 96)
+                bandToggle("防止闲时屏保", label: "防屏保", binding: saver, enabled: state.canControlSaver, width: compact ? 74 : 82)
+                bandToggle("工作时保持未锁定", label: "未锁定", binding: unlocked,
+                           enabled: !state.disabled && (state.unlockedOn || state.helperEnabled), width: compact ? 74 : 82)
+                separator
+                HStack(spacing: 0) { bandPreset(15); bandPreset(30) }
+                    .disabled(!state.canUsePreset).background(MenuHUD.recess, in: PanelShape())
+                railCommands(state)
+            }.padding(.horizontal, 12)
+        }.frame(maxWidth: .infinity).frame(height: 44)
     }
     private var separator: some View { Rectangle().fill(MenuHUD.line).frame(width: 1, height: 40) }
     private func bandToggle(_ title: String, label: String, binding: Binding<Bool>, enabled: Bool, width: CGFloat) -> some View {
@@ -362,28 +379,28 @@ struct ControlPanel: View {
     }
     private func bandPreset(_ minutes: Int) -> some View {
         Button { engage(Double(minutes)) } label: { Text("+\(minutes)m").font(MenuHUD.mono(10)).frame(width: 43, height: 32) }
-            .buttonStyle(MenuActionStyle()).disabled(disabled || model.jobRunning || model.error || (sessions.isActive && sessions.deadline == nil))
+            .buttonStyle(MenuActionStyle())
     }
     private var moreMenu: some View {
         Button(action: openMain) { InterfaceIcon(name: "ellipsis", size: 17).font(.system(size: 13, weight: .semibold)).frame(width: 22, height: 28).foregroundStyle(MenuHUD.accent) }
             .buttonStyle(MenuActionStyle()).accessibilityLabel(L("打开主窗口"))
     }
-    @ViewBuilder private var railCommands: some View {
+    @ViewBuilder private func railCommands(_ state: MenuRailState) -> some View {
         railButton("打开主窗口", icon: "arrow.up.right.square", action: openMain)
-        railButton(model.helperStatus == .enabled ? "重新核验" : "启用服务", icon: "checkmark.shield") {
+        railButton(state.helperEnabled ? "重新核验" : "启用服务", icon: "checkmark.shield") {
             if model.helperStatus == .enabled { Task { await model.refresh() } } else { model.enableHelper() }
-        }.disabled(model.busy)
-        if !model.workRequests.active.isEmpty {
+        }.disabled(state.busy)
+        if state.hasRequests {
             railButton("并行工作请求", icon: "list.bullet") { model.openWorkRequests(); closePopover?() }
         }
-        ForEach(screenChoices.filter { model.allowsScreenChoice($0) }) { choice in
-            railButton(choice.title, icon: choice.icon) { Task { await model.setWorkScreenBehavior(choice) } }.disabled(disabled || !model.verifiedWork)
+        ForEach(state.choices) { choice in
+            railButton(choice.title, icon: choice.icon) { Task { await model.setWorkScreenBehavior(choice) } }.disabled(!state.canControlScreen)
         }
-        if model.countdownText != nil { railButton("取消倒计时", icon: "xmark", action: model.cancelVisibleCountdown) }
-        railButton("立即熄屏", icon: "display") { Task { await model.sleepDisplayNow() } }.disabled(disabled || !model.verifiedWork || model.otherTasksRequireDisplay)
-        railButton("立即休眠", icon: "power") { Task { await model.choose(.normal, sleep: true) } }.disabled(model.busy)
-        if model.pending != nil { railButton("打开系统设置", icon: "gearshape", action: model.openLockSettings) }
-        railButton("退出 Orexin", icon: "power") { Task { await model.requestQuit() } }.disabled(model.busy)
+        if state.hasCountdown { railButton("取消倒计时", icon: "xmark", action: model.cancelVisibleCountdown) }
+        railButton("立即熄屏", icon: "display") { Task { await model.sleepDisplayNow() } }.disabled(!state.canControlScreen || !state.canSleepDisplay)
+        railButton("立即休眠", icon: "power") { Task { await model.choose(.normal, sleep: true) } }.disabled(state.busy)
+        if state.pending { railButton("打开系统设置", icon: "gearshape", action: model.openLockSettings) }
+        railButton("退出 Orexin", icon: "power") { Task { await model.requestQuit() } }.disabled(state.busy)
     }
     private func railButton(_ title: String, icon: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {

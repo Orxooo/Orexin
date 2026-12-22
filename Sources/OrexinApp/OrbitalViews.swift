@@ -46,7 +46,7 @@ private struct GlassArtwork: View {
         .animation(reduceMotion ? nil : .spring(duration: 0.32), value: hovering)
         .onHover { hovering = $0 }
         .padding(14).frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(WindowVisibilityProbe { visible = $0 }.frame(width: 0, height: 0))
+        .background(ArtworkVisibilityProbe { visible = $0 })
     }
 }
 

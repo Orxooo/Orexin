@@ -4,31 +4,61 @@ import AppKit
 import SwiftUI
 import OrexinRuntime
 
+// Only inputs that affect the hosted buttons belong here. The mission clock and
+// telemetry live outside the scroll view and should not rebuild its document.
+struct MenuRailState: Equatable {
+    let modelID: ObjectIdentifier
+    let language: String
+    let theme: AppearanceController.Theme
+    let compact: Bool
+    let busy: Bool
+    let disabled: Bool
+    let helperEnabled: Bool
+    let clamshellOn: Bool
+    let displayOn: Bool
+    let saverOn: Bool
+    let unlockedOn: Bool
+    let canControlScreen: Bool
+    let canSleepDisplay: Bool
+    let canControlSaver: Bool
+    let canUsePreset: Bool
+    let hasRequests: Bool
+    let choices: [WorkScreenBehavior]
+    let hasCountdown: Bool
+    let pending: Bool
+}
+
 struct MenuActionRail<Content: View>: NSViewRepresentable {
-    let content: Content
+    let state: MenuRailState
+    let content: () -> Content
     let accent: Color
     let background: Color
     let border: Color
     let previousLabel: String
     let nextLabel: String
 
-    init(accent: Color, background: Color, border: Color, previousLabel: String, nextLabel: String, @ViewBuilder content: () -> Content) {
-        self.content = content(); self.accent = accent; self.background = background; self.border = border
+    init(state: MenuRailState, accent: Color, background: Color, border: Color, previousLabel: String, nextLabel: String,
+         @ViewBuilder content: @escaping () -> Content) {
+        self.state = state; self.content = content; self.accent = accent; self.background = background; self.border = border
         self.previousLabel = previousLabel; self.nextLabel = nextLabel
     }
-    func makeNSView(context: Context) -> MenuRailView {
-        let view = MenuRailView()
-        let host = NSHostingView(rootView: AnyView(content.fixedSize(horizontal: true, vertical: false).frame(height: 44)))
-        host.sizingOptions = [.intrinsicContentSize]
-        view.scrollView.documentView = host
-        return view
-    }
+    func makeNSView(context: Context) -> MenuRailView { MenuRailView() }
     func updateNSView(_ view: MenuRailView, context: Context) {
-        guard let host = view.scrollView.documentView as? NSHostingView<AnyView> else { return }
+        guard state != view.renderedState else { return }
+        view.renderedState = state
         view.configureArrows(accent: NSColor(accent), background: NSColor(background), border: NSColor(border), previousLabel: previousLabel, nextLabel: nextLabel)
         let offset = max(0, view.scrollView.contentView.bounds.minX)
-        host.rootView = AnyView(content.fixedSize(horizontal: true, vertical: false).frame(height: 44))
-        host.invalidateIntrinsicContentSize()
+        let root = AnyView(content().fixedSize(horizontal: true, vertical: false).frame(height: 44))
+        let host: NSHostingView<AnyView>
+        if let existing = view.scrollView.documentView as? NSHostingView<AnyView> {
+            host = existing
+            host.rootView = root
+            host.invalidateIntrinsicContentSize()
+        } else {
+            host = NSHostingView(rootView: root)
+            host.sizingOptions = [.intrinsicContentSize]
+            view.scrollView.documentView = host
+        }
         host.frame = NSRect(x: 0, y: 0, width: max(0, host.intrinsicContentSize.width), height: 44)
         view.scrollView.contentView.scroll(to: CGPoint(x: offset, y: 0))
         view.updateArrowStates()
@@ -45,6 +75,7 @@ private final class MenuRailClipView: NSClipView {
 }
 
 final class MenuRailView: NSView {
+    fileprivate var renderedState: MenuRailState?
     let scrollView = MenuRailScrollView()
     private lazy var leftArrow = makeArrow(direction: -1)
     private lazy var rightArrow = makeArrow(direction: 1)
