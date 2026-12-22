@@ -193,6 +193,7 @@ import OrexinPower
     }
     func applicationWillTerminate(_ notification: Notification) {
         dimExitKeys.stop(); automationTimer?.invalidate()
+        model.historyStore.flush()
     }
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool { showPreferences(); return true }
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {

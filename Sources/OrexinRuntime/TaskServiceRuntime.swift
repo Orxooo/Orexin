@@ -142,7 +142,11 @@ import OrexinKit
             try? file.write(contentsOf: Data((Date().ISO8601Format() + " " + message + "\n").utf8))
         }
     }
-    private func shutdown() { timer?.invalidate(); preferenceRelay?.stop(); triggerEvents?.stop(); server?.stop(); exit(0) }
+    private func shutdown() {
+        timer?.invalidate(); preferenceRelay?.stop(); triggerEvents?.stop(); server?.stop()
+        model.historyStore.flush()
+        exit(0)
+    }
 
     func stopAfterSessionEnds(sessionAvailable: Bool) async -> Bool {
         if sessionAvailable { hadGraphicalSession = true; return false }
