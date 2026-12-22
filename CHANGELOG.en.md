@@ -6,14 +6,14 @@
 
 See [Releases](https://github.com/Orxooo/Orexin/releases) for downloads and upgrade instructions.
 
-## V1.2.0 — 2026-12-15
+## 1.2.0 · AI Mode — 2026-12-15
 
 - Select **AI Mode** in Work Modes to see which agents are running and which appear busy. Orexin keeps your Mac awake while agents such as Claude Code and Codex work. It releases the AI hold after about two minutes of inactivity and resumes it when work returns. Other tasks can still keep the Mac awake.
 - Recognized batch commands such as `claude -p` and `codex exec` keep the Mac awake until they exit. Add your own process or script names for the same behavior.
 - Once registered and allowed, the background core runs as a macOS launch agent. macOS can restart the core after a crash. Location and Bluetooth settings now make the core’s separate permissions clearer.
 - Automatic rules respond to system events. Orexin avoids sending unchanged status data, reduces duplicate power events in history and removes old task logs once their records are no longer retained.
 
-## V1.1.2 — 2026-12-03
+## 1.1.2 — 2026-12-03
 
 - Lower CPU and memory use while Orexin sits in the menu bar: hidden windows no longer refresh, and status syncs skip unchanged history and notices.
 - Commands and the local control interface no longer poll or hold threads while waiting for results.
@@ -21,7 +21,7 @@ See [Releases](https://github.com/Orxooo/Orexin/releases) for downloads and upgr
 - Fixed a race in which the heartbeat and a mode change could modify the lid-closed helper connection at the same time.
 - The source now builds in the Swift 6 language mode, and all modules use Orexin names.
 
-## V1.1.1 — 2026-11-16
+## 1.1.1 — 2026-11-16
 
 - The background core manages work modes, sessions, automatic rules, commands and execution plans after the interface quits.
 - Fixed an issue that could prevent the interface from reopening while the core was running.
@@ -29,7 +29,7 @@ See [Releases](https://github.com/Orxooo/Orexin/releases) for downloads and upgr
 - Added optional Keychain-backed automatic authorization, disabled by default. The account password is saved only after successful authentication and verification.
 - Corrected immediate-sleep feedback. A busy core rejects the sleep request without stopping existing work.
 
-## V1.1.0 — 2026-11-04
+## 1.1.0 — 2026-11-04
 
 ### Added
 
@@ -47,14 +47,14 @@ See [Releases](https://github.com/Orxooo/Orexin/releases) for downloads and upgr
 - Restoring the screen from minimum brightness updates the current work request, so the old setting does not dim it again.
 - Fixed Wi-Fi and Bluetooth permission controls when access has already been granted or denied.
 
-## V1.0.5 HotFix 4 — 2026-11-02
+## 1.0.5 · Hotfix 4 — 2026-11-02
 
 ### Fixed
 
 - Fixed brightness recovery with Esc or the brightness keys on some unlocked Macs.
 - Fixed Input Monitoring permission checks and messages. Restoring the screen keeps the work session running.
 
-## V1.0.5 HotFix 3 — 2026-10-31
+## 1.0.5 · Hotfix 3 — 2026-10-31
 
 ### Added
 
@@ -64,7 +64,7 @@ See [Releases](https://github.com/Orxooo/Orexin/releases) for downloads and upgr
 
 - Synchronize recovery state and Input Monitoring permission hints between the background service and interface, preserving existing wake recovery.
 
-## V1.0.5 HotFix 2 — 2026-10-28
+## 1.0.5 · Hotfix 2 — 2026-10-28
 
 ### Improved
 
@@ -76,7 +76,7 @@ See [Releases](https://github.com/Orxooo/Orexin/releases) for downloads and upgr
 - When the background service disconnects briefly, Orexin reconnects and restores active work using its existing approval. Stopped work stays stopped, and commands and plans are not run again.
 - Closed-lid work resumes after a brief service interruption. Policy rejections and expired authorization still require attention, and a fresh start restores password protection.
 
-## V1.0.5 HotFix 1 — 2026-10-28
+## 1.0.5 · Hotfix 1 — 2026-10-28
 
 ### Improved
 
@@ -87,7 +87,7 @@ See [Releases](https://github.com/Orxooo/Orexin/releases) for downloads and upgr
 - Fixed an error that reported an approved helper as unauthorized. Failed connections can be retried.
 - Idle display locking pauses while display sleep prevention is active. Saved idle rules remain unchanged.
 
-## V1.0.5 — 2026-10-27
+## 1.0.5 — 2026-10-27
 
 ### Improved
 
@@ -97,7 +97,7 @@ See [Releases](https://github.com/Orxooo/Orexin/releases) for downloads and upgr
 
 - Fixed the screen becoming dark again after opening the lid, waking the display or unlocking during background work. The previous brightness returns while tasks continue.
 
-## V1.0.4 — 2026-10-26
+## 1.0.4 — 2026-10-26
 
 ### Improved
 
@@ -108,7 +108,7 @@ See [Releases](https://github.com/Orxooo/Orexin/releases) for downloads and upgr
 
 - Fixed session effect switches being overridden by display policy. Screen saver prevention can be turned off independently; enabling it selects a compatible display policy.
 
-## V1.0.3 — 2026-10-25
+## 1.0.3 — 2026-10-25
 
 ### Added
 
@@ -120,19 +120,19 @@ See [Releases](https://github.com/Orxooo/Orexin/releases) for downloads and upgr
 - Check for updates after launch and every 6 hours. Each version triggers only one reminder; downloading and installing updates remains manual.
 - Updated the Chinese and English user documentation and screenshots.
 
-## V1.0.2 — 2026-10-22
+## 1.0.2 — 2026-10-22
 
 ### Fixed
 
 - Fixed the main window and quick panel failing to close, including the Close menu item and `⌘W`. The menu bar and background tasks continue running after a window closes.
 
-## V1.0.1 — 2026-10-18
+## 1.0.1 — 2026-10-18
 
 ### Fixed
 
 - Fixed the menu panel flickering every second, text ghosting and layout jitter while work is running.
 
-## V1.0.0 — 2026-10-18
+## 1.0.0 · Initial Release — 2026-10-18
 
 First stable release.
 
@@ -150,9 +150,9 @@ First stable release.
 
 - Fixed the bundled CLI failing to start the background service.
 
-## V0.3.0 Preview.1 — 2026-10-18
+## 0.3.0 Preview 1 — 2026-10-18
 
-The release page is named V0.3.1 Preview; the original tag is `v0.3.0-preview.1`, and the app version is `0.3.0`.
+The original ZIP filename contains `0.3.1`. The app inside is `0.3.0 Preview.1` (build 38).
 
 ### Added
 
@@ -165,7 +165,7 @@ The release page is named V0.3.1 Preview; the original tag is `v0.3.0-preview.1`
 
 - Corrected task-management alignment and narrow-window layouts, and fixed Xcode 26.3 compilation errors.
 
-## V0.2.0 Preview — 2026-10-14
+## 0.2.0 Preview — 2026-10-14
 
 ### Added
 
@@ -178,7 +178,7 @@ The release page is named V0.3.1 Preview; the original tag is `v0.3.0-preview.1`
 
 - Adjusted the task-page layout and completed its text in all seven languages.
 
-## V0.1.0 Preview — 2026-10-12
+## 0.1.0 Preview — 2026-10-12
 
 First public preview.
 

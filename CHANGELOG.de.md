@@ -6,14 +6,14 @@
 
 Installationspakete und Hinweise zum Aktualisieren findest du unter [Releases](https://github.com/Orxooo/Orexin/releases).
 
-## V1.2.0 — 2026-12-15
+## 1.2.0 · AI Mode — 2026-12-15
 
 - Unter „Arbeitsmodi“ zeigt der **KI-Modus**, welche Agenten laufen und welche gerade zu arbeiten scheinen. Während Claude Code, Codex oder andere Agenten arbeiten, bleibt der Mac wach. Nach etwa zwei Minuten ohne interaktive Aktivität gibt der KI-Modus den Ruhezustand wieder frei. Bei neuer Aktivität hält er den Mac erneut wach. Andere Aufgaben können den Ruhezustand weiterhin verhindern.
 - Erkannte Stapelbefehle wie `claude -p` und `codex exec` halten den Mac bis zum Prozessende wach. Das gilt auch für selbst hinzugefügte Prozess- und Skriptnamen.
 - Nach Registrierung und Freigabe kann macOS den Hintergrunddienst bei einem Absturz neu starten. Die Einstellungen erläutern die separaten Berechtigungen des Dienstes für Ortung und Bluetooth.
 - Regeln reagieren auf Systemereignisse. Orexin überspringt unveränderte Daten beim Abgleich, reduziert doppelte Energieereignisse und entfernt alte Protokolle von Aufgaben, die nicht mehr im Verlauf stehen.
 
-## V1.1.2 — 2026-12-03
+## 1.1.2 — 2026-12-03
 
 - Geringerer CPU- und Speicherverbrauch, während Orexin in der Menüleiste läuft: Ausgeblendete Fenster werden nicht mehr aktualisiert, und der Abgleich überspringt unveränderte Verläufe und Mitteilungen.
 - Befehle und die lokale Steuerschnittstelle fragen beim Warten nicht mehr wiederholt ab und belegen keine Threads.
@@ -21,7 +21,7 @@ Installationspakete und Hinweise zum Aktualisieren findest du unter [Releases](h
 - Ein Fehler wurde behoben, bei dem Heartbeat und Moduswechsel gleichzeitig die Verbindung zum Hilfsdienst für den geschlossenen Deckel ändern konnten.
 - Der Quellcode verwendet jetzt den Swift-6-Sprachmodus, und alle Module tragen den Namen Orexin.
 
-## V1.1.1 — 2026-11-16
+## 1.1.1 — 2026-11-16
 
 - Der Hintergrundkern verwaltet Arbeitsmodi, Sitzungen, automatische Regeln, Befehle und Ausführungspläne auch nach dem Schließen der Oberfläche.
 - Ein Problem wurde behoben, durch das sich die Oberfläche bei laufendem Kern nicht erneut öffnen ließ.
@@ -29,7 +29,7 @@ Installationspakete und Hinweise zum Aktualisieren findest du unter [Releases](h
 - Optionale automatische Autorisierung über den Schlüsselbund hinzugefügt; sie ist standardmäßig deaktiviert. Das Passwort wird erst nach erfolgreicher Authentifizierung und Prüfung gespeichert.
 - Die Rückmeldung zum sofortigen Ruhezustand wurde korrigiert. Während eines Moduswechsels lehnt der Kern die Anfrage ab und erhält laufende Arbeit.
 
-## V1.1.0 — 2026-11-04
+## 1.1.0 — 2026-11-04
 
 ### Neu
 
@@ -47,14 +47,14 @@ Installationspakete und Hinweise zum Aktualisieren findest du unter [Releases](h
 - Beim Wiederherstellen der Anzeige wird die laufende Arbeitsanforderung auf normale Helligkeit gesetzt, damit die alte Einstellung den Bildschirm nicht erneut abdunkelt.
 - Die WLAN- und Bluetooth-Berechtigungsschaltflächen reagieren nun korrekt, wenn der Zugriff bereits erlaubt oder abgelehnt wurde.
 
-## V1.0.5 HotFix 4 — 2026-11-02
+## 1.0.5 · Hotfix 4 — 2026-11-02
 
 ### Behoben
 
 - Die Wiederherstellung per Tastatur funktioniert auch, wenn macOS bei einer aktiven, angemeldeten Konsolensitzung das Sperrkennzeichen weglässt.
 - Esc und Helligkeitstasten werden im Oberflächenprozess erfasst und die Wiederherstellung an den Hintergrunddienst weitergeleitet. Berechtigungsprüfung und Hinweise zur Eingabeüberwachung werden korrigiert; die Arbeit läuft nach der Wiederherstellung weiter.
 
-## V1.0.5 HotFix 3 — 2026-10-31
+## 1.0.5 · Hotfix 3 — 2026-10-31
 
 ### Neu
 
@@ -64,7 +64,7 @@ Installationspakete und Hinweise zum Aktualisieren findest du unter [Releases](h
 
 - Wiederherstellungsstatus und Hinweise zur Eingabeüberwachung werden zwischen Hintergrunddienst und Oberfläche synchronisiert; die Wiederherstellung nach dem Aufwachen bleibt erhalten.
 
-## V1.0.5 HotFix 2 — 2026-10-28
+## 1.0.5 · Hotfix 2 — 2026-10-28
 
 ### Verbessert
 
@@ -76,7 +76,7 @@ Installationspakete und Hinweise zum Aktualisieren findest du unter [Releases](h
 - Die Oberfläche startet einen getrennten Hintergrunddienst automatisch neu, verbindet sich mit zunehmenden Abständen und stellt weiterhin gültige Arbeitsanforderungen mit vorhandener Systemfreigabe wieder her. Befehle und Pläne werden nicht erneut ausgeführt; ausdrückliche Stopps bleiben wirksam.
 - Nach einer kurzen Verbindungsunterbrechung des Zuklappdienstes wird die bestehende Stromfreigabe wiederhergestellt. Richtlinienablehnungen und abgelaufene Entsperrautorisierungen bleiben Fehler; ein Kaltstart stellt den Passwortschutz wieder her.
 
-## V1.0.5 HotFix 1 — 2026-10-28
+## 1.0.5 · Hotfix 1 — 2026-10-28
 
 ### Verbessert
 
@@ -87,7 +87,7 @@ Installationspakete und Hinweise zum Aktualisieren findest du unter [Releases](h
 - Falsche Meldungen über eine fehlende Freigabe des Hilfsdienstes behoben. Maßgeblich ist jetzt die tatsächlich signaturgeprüfte Verbindung; fehlgeschlagene Verbindungen können durch erneutes Versuchen wiederhergestellt werden.
 - Die Bildschirmsperre bei Inaktivität pausiert, solange der Bildschirm wach gehalten wird. Die Desktop-Anzeige und das Verhindern des Bildschirmschoners haben Vorrang; gespeicherte Regeln bleiben erhalten.
 
-## V1.0.5 — 2026-10-27
+## 1.0.5 — 2026-10-27
 
 ### Verbessert
 
@@ -97,7 +97,7 @@ Installationspakete und Hinweise zum Aktualisieren findest du unter [Releases](h
 
 - Behoben: Nach dem Öffnen des Deckels, Aufwecken des Displays oder Entsperren während der Hintergrundarbeit fiel die Helligkeit erneut auf null. Die ursprüngliche Helligkeit wird wiederhergestellt; Aufgaben laufen weiter.
 
-## V1.0.4 — 2026-10-26
+## 1.0.4 — 2026-10-26
 
 ### Verbessert
 
@@ -108,7 +108,7 @@ Installationspakete und Hinweise zum Aktualisieren findest du unter [Releases](h
 
 - Die Display-Richtlinie überschreibt Sitzungsschalter nicht mehr unbemerkt. Der Bildschirmschonerschutz lässt sich separat deaktivieren; seine Aktivierung wählt eine kompatible Display-Richtlinie.
 
-## V1.0.3 — 2026-10-25
+## 1.0.3 — 2026-10-25
 
 ### Neu
 
@@ -120,19 +120,19 @@ Installationspakete und Hinweise zum Aktualisieren findest du unter [Releases](h
 - Updates werden nach dem Start und anschließend alle 6 Stunden geprüft. Jede Version wird nur einmal gemeldet; Download und Installation erfolgen manuell.
 - Chinesische und englische Anleitungen sowie Screenshots aktualisiert.
 
-## V1.0.2 — 2026-10-22
+## 1.0.2 — 2026-10-22
 
 ### Behoben
 
 - Behoben, dass sich das Hauptfenster und das Schnellzugriffsfenster nicht schließen ließen und der Menüpunkt „Schließen“ sowie `⌘W` nicht funktionierten. Nach dem Schließen eines Fensters laufen die Menüleisten-App und Hintergrundaufgaben weiter.
 
-## V1.0.1 — 2026-10-18
+## 1.0.1 — 2026-10-18
 
 ### Behoben
 
 - Sekündliches Flackern des Menüleistenfensters, überlagerter Text und springendes Layout während der Arbeit behoben.
 
-## V1.0.0 — 2026-10-18
+## 1.0.0 · Initial Release — 2026-10-18
 
 Erste stabile Veröffentlichung.
 
@@ -150,9 +150,9 @@ Erste stabile Veröffentlichung.
 
 - Behoben, dass die CLI im Installationspaket den Hintergrunddienst nicht starten konnte.
 
-## V0.3.0 Preview.1 — 2026-10-18
+## 0.3.0 Preview 1 — 2026-10-18
 
-Die Veröffentlichung heißt auf der Release-Seite V0.3.1 Preview; der ursprüngliche Tag lautet `v0.3.0-preview.1`, die App-Version ist `0.3.0`.
+Der ursprüngliche ZIP-Dateiname enthält `0.3.1`. Die enthaltene App hat die Version `0.3.0 Preview.1` (Build 38).
 
 ### Neu
 
@@ -165,7 +165,7 @@ Die Veröffentlichung heißt auf der Release-Seite V0.3.1 Preview; der ursprüng
 
 - Ausrichtung und Layout der Aufgabenverwaltung in schmalen Fenstern korrigiert und Kompilierungsfehler mit Xcode 26.3 behoben.
 
-## V0.2.0 Preview — 2026-10-14
+## 0.2.0 Preview — 2026-10-14
 
 ### Neu
 
@@ -178,7 +178,7 @@ Die Veröffentlichung heißt auf der Release-Seite V0.3.1 Preview; der ursprüng
 
 - Layout der Aufgabenseite überarbeitet und Texte in allen sieben Sprachen vervollständigt.
 
-## V0.1.0 Preview — 2026-10-12
+## 0.1.0 Preview — 2026-10-12
 
 Erste öffentliche Vorschauversion.
 

@@ -6,14 +6,14 @@
 
 Les paquets d’installation et les instructions de mise à niveau sont disponibles sur la [page des versions](https://github.com/Orxooo/Orexin/releases).
 
-## V1.2.0 — 2026-12-15
+## 1.2.0 · AI Mode — 2026-12-15
 
 - Dans Modes de travail, sélectionnez le **Mode IA** pour distinguer les agents ouverts de ceux qui semblent travailler. Orexin garde le Mac éveillé pendant le travail de Claude Code, de Codex et d’autres agents. Après environ deux minutes d’inactivité interactive, le mode IA autorise à nouveau la veille, puis la bloque dès la reprise. Les autres tâches peuvent toujours empêcher la veille.
 - Les commandes par lots reconnues, dont `claude -p` et `codex exec`, empêchent la veille jusqu’à leur arrêt. Ajoutez des noms de processus ou de scripts pour obtenir le même comportement.
 - Une fois le moteur d’arrière-plan enregistré et autorisé, macOS peut le relancer après un plantage. Les réglages précisent les autorisations de localisation et Bluetooth propres au moteur.
 - Les règles réagissent aux événements système. Orexin évite de renvoyer les données inchangées, réduit les doublons dans l’historique d’alimentation et supprime les anciens journaux des tâches sorties de l’historique.
 
-## V1.1.2 — 2026-12-03
+## 1.1.2 — 2026-12-03
 
 - Consommation de processeur et de mémoire réduite lorsqu’Orexin reste dans la barre des menus : les fenêtres masquées ne se rafraîchissent plus et la synchronisation ignore l’historique et les messages inchangés.
 - L’exécution des commandes et l’interface de contrôle locale n’interrogent plus en boucle et ne bloquent plus de fil d’exécution pendant l’attente.
@@ -21,7 +21,7 @@ Les paquets d’installation et les instructions de mise à niveau sont disponib
 - Correction d’une situation de concurrence où le battement de vie et un changement de mode pouvaient modifier en même temps la connexion au service auxiliaire capot fermé.
 - Le code source utilise désormais le mode de langage Swift 6 et tous les modules portent le nom Orexin.
 
-## V1.1.1 — 2026-11-16
+## 1.1.1 — 2026-11-16
 
 - Le cœur en arrière-plan gère les modes, sessions, règles automatiques, commandes et plans d’exécution après la fermeture de l’interface.
 - Correction d’un problème qui pouvait empêcher la réouverture de l’interface pendant l’exécution du cœur.
@@ -29,7 +29,7 @@ Les paquets d’installation et les instructions de mise à niveau sont disponib
 - Ajout d’une autorisation automatique facultative par trousseau, désactivée par défaut. Le mot de passe n’est enregistré qu’après authentification et vérification réussies.
 - Correction du retour d’état pour la veille immédiate. Un cœur occupé refuse la demande sans arrêter le travail en cours.
 
-## V1.1.0 — 2026-11-04
+## 1.1.0 — 2026-11-04
 
 ### Nouveautés
 
@@ -47,14 +47,14 @@ Les paquets d’installation et les instructions de mise à niveau sont disponib
 - Après la restauration de l’écran, la demande de travail utilise la luminosité normale afin que l’ancien réglage ne l’assombrisse pas à nouveau.
 - Correction des boutons d’autorisation Wi-Fi et Bluetooth lorsque l’accès a déjà été accordé ou refusé.
 
-## V1.0.5 HotFix 4 — 2026-11-02
+## 1.0.5 · Hotfix 4 — 2026-11-02
 
 ### Corrections
 
 - Correction de la restauration par clavier lorsque macOS omet le drapeau de verrouillage pour une session console active et connectée.
 - Détection d’Échap et des touches de luminosité dans le processus de l’interface, puis transmission au service en arrière-plan. Correction du contrôle des autorisations de surveillance de l’entrée et de la synchronisation des indications ; le travail continue après la restauration.
 
-## V1.0.5 HotFix 3 — 2026-10-31
+## 1.0.5 · Hotfix 3 — 2026-10-31
 
 ### Nouveautés
 
@@ -64,7 +64,7 @@ Les paquets d’installation et les instructions de mise à niveau sont disponib
 
 - Synchronisation de l’état de rétablissement et des indications de permission de surveillance de l’entrée entre le service et l’interface, en conservant le rétablissement au réveil.
 
-## V1.0.5 HotFix 2 — 2026-10-28
+## 1.0.5 · Hotfix 2 — 2026-10-28
 
 ### Améliorations
 
@@ -76,7 +76,7 @@ Les paquets d’installation et les instructions de mise à niveau sont disponib
 - L’interface redémarre automatiquement le service déconnecté, se reconnecte avec temporisation et rétablit ses demandes de travail toujours valides avec l’approbation système existante. Les commandes et plans ne sont pas rejoués ; les arrêts explicites sont respectés.
 - Une coupure temporaire du service capot fermé permet de rétablir le bail d’alimentation existant. Les refus de stratégie et autorisations expirées restent des échecs ; le démarrage à froid rétablit la protection par mot de passe.
 
-## V1.0.5 HotFix 1 — 2026-10-28
+## 1.0.5 · Hotfix 1 — 2026-10-28
 
 ### Améliorations
 
@@ -87,7 +87,7 @@ Les paquets d’installation et les instructions de mise à niveau sont disponib
 - Correction des erreurs indiquant à tort que le service auxiliaire n’est pas autorisé. La disponibilité dépend désormais de la connexion signée réelle ; une nouvelle tentative permet de rétablir une connexion défaillante.
 - Le verrouillage de l’écran à l’inactivité est suspendu lorsque la mise en veille de l’écran est empêchée. Le maintien du bureau visible et la prévention de l’économiseur d’écran sont prioritaires, sans modifier les règles enregistrées.
 
-## V1.0.5 — 2026-10-27
+## 1.0.5 — 2026-10-27
 
 ### Améliorations
 
@@ -97,7 +97,7 @@ Les paquets d’installation et les instructions de mise à niveau sont disponib
 
 - Correction du retour à une luminosité nulle après ouverture du capot, réveil de l’écran ou déverrouillage pendant le travail en arrière-plan. La luminosité précédente est rétablie et les tâches continuent.
 
-## V1.0.4 — 2026-10-26
+## 1.0.4 — 2026-10-26
 
 ### Améliorations
 
@@ -108,7 +108,7 @@ Les paquets d’installation et les instructions de mise à niveau sont disponib
 
 - Correction des options de session écrasées par la politique d’écran. Le blocage de l’économiseur peut être désactivé séparément ; son activation sélectionne une politique compatible.
 
-## V1.0.3 — 2026-10-25
+## 1.0.3 — 2026-10-25
 
 ### Nouveautés
 
@@ -120,19 +120,19 @@ Les paquets d’installation et les instructions de mise à niveau sont disponib
 - Recherche de mises à jour après le lancement, puis toutes les 6 heures. Chaque version n’est signalée qu’une fois ; le téléchargement et l’installation restent manuels.
 - Mise à jour des instructions d’utilisation et des captures d’écran en chinois et en anglais.
 
-## V1.0.2 — 2026-10-22
+## 1.0.2 — 2026-10-22
 
 ### Corrections
 
 - Correction de l’impossibilité de fermer la fenêtre principale et le panneau d’accès rapide, ainsi que de l’indisponibilité du menu « Fermer » et de `⌘W`. La barre des menus et les tâches en arrière-plan restent actives après la fermeture des fenêtres.
 
-## V1.0.1 — 2026-10-18
+## 1.0.1 — 2026-10-18
 
 ### Corrections
 
 - Correction du clignotement chaque seconde du panneau de la barre des menus pendant le travail, des images rémanentes du texte et des sauts de mise en page.
 
-## V1.0.0 — 2026-10-18
+## 1.0.0 · Initial Release — 2026-10-18
 
 Première version stable.
 
@@ -150,9 +150,9 @@ Première version stable.
 
 - Correction du problème empêchant la CLI intégrée au paquet d’installation de démarrer le service en arrière-plan.
 
-## V0.3.0 Preview.1 — 2026-10-18
+## 0.3.0 Preview 1 — 2026-10-18
 
-La page de publication porte le nom V0.3.1 Preview ; le tag d’origine est `v0.3.0-preview.1` et la version de l’application est `0.3.0`.
+Le nom du fichier ZIP d’origine contient `0.3.1`. L’application fournie est la version `0.3.0 Preview.1` (build 38).
 
 ### Nouveautés
 
@@ -165,7 +165,7 @@ La page de publication porte le nom V0.3.1 Preview ; le tag d’origine est `v0.
 
 - Correction de l’alignement et de la mise en page dans les fenêtres étroites sur la page de gestion des tâches, ainsi que des erreurs de compilation avec Xcode 26.3.
 
-## V0.2.0 Preview — 2026-10-14
+## 0.2.0 Preview — 2026-10-14
 
 ### Nouveautés
 
@@ -178,7 +178,7 @@ La page de publication porte le nom V0.3.1 Preview ; le tag d’origine est `v0.
 
 - Ajustement de la mise en page des tâches et ajout des textes manquants dans les sept langues.
 
-## V0.1.0 Preview — 2026-10-12
+## 0.1.0 Preview — 2026-10-12
 
 Première version de prévisualisation publique.
 

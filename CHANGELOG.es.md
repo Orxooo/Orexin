@@ -6,14 +6,14 @@
 
 Los paquetes de instalación y las instrucciones de actualización están en la [página de versiones](https://github.com/Orxooo/Orexin/releases).
 
-## V1.2.0 — 2026-12-15
+## 1.2.0 · AI Mode — 2026-12-15
 
 - En Modos de trabajo, selecciona **Modo IA** para ver qué agentes están abiertos y cuáles parecen estar trabajando. Orexin mantiene activo el Mac mientras trabajan Claude Code, Codex y otros agentes. Tras unos dos minutos sin actividad interactiva, el modo IA permite el reposo hasta que se reanude el trabajo. Otras tareas pueden seguir impidiendo el reposo.
 - Los comandos por lotes detectados, como `claude -p` y `codex exec`, mantienen activo el Mac hasta que terminan. Puedes añadir nombres de procesos o scripts para obtener el mismo comportamiento.
 - Una vez registrado y autorizado el núcleo en segundo plano, macOS puede reiniciarlo tras un fallo. Los ajustes explican los permisos de ubicación y Bluetooth independientes del núcleo.
 - Las reglas responden a eventos del sistema. Orexin evita reenviar datos sin cambios, reduce los eventos de energía duplicados y elimina los registros antiguos de tareas que ya no figuran en el historial.
 
-## V1.1.2 — 2026-12-03
+## 1.1.2 — 2026-12-03
 
 - Menor uso de CPU y memoria mientras Orexin permanece en la barra de menús: las ventanas ocultas ya no se actualizan y la sincronización omite el historial y los avisos sin cambios.
 - Las órdenes y la interfaz de control local ya no sondean ni ocupan hilos mientras esperan resultados.
@@ -21,7 +21,7 @@ Los paquetes de instalación y las instrucciones de actualización están en la 
 - Se ha corregido un problema por el que el latido y un cambio de modo podían modificar a la vez la conexión con el servicio auxiliar de tapa cerrada.
 - El código fuente usa ahora el modo de lenguaje Swift 6 y todos los módulos llevan el nombre Orexin.
 
-## V1.1.1 — 2026-11-16
+## 1.1.1 — 2026-11-16
 
 - El núcleo en segundo plano gestiona los modos, sesiones, reglas automáticas, órdenes y planes de ejecución después de cerrar la interfaz.
 - Se ha corregido un problema que podía impedir volver a abrir la interfaz mientras el núcleo estaba activo.
@@ -29,7 +29,7 @@ Los paquetes de instalación y las instrucciones de actualización están en la 
 - Se ha añadido la autorización automática opcional mediante el Llavero, desactivada por defecto. La contraseña solo se guarda tras autenticar y verificar correctamente.
 - Se ha corregido el estado mostrado al solicitar el reposo inmediato. Si el núcleo está ocupado, rechaza la solicitud y mantiene el trabajo en curso.
 
-## V1.1.0 — 2026-11-04
+## 1.1.0 — 2026-11-04
 
 ### Novedades
 
@@ -47,14 +47,14 @@ Los paquetes de instalación y las instrucciones de actualización están en la 
 - Al recuperar la pantalla desde el brillo mínimo, la solicitud de trabajo pasa a brillo normal para que el ajuste anterior no vuelva a oscurecerla.
 - Se corrigen los botones de permisos de Wi-Fi y Bluetooth cuando el acceso ya está concedido o denegado.
 
-## V1.0.5 HotFix 4 — 2026-11-02
+## 1.0.5 · Hotfix 4 — 2026-11-02
 
 ### Correcciones
 
 - Corregida la restauración por teclado cuando macOS omite el indicador de bloqueo de una sesión de consola activa con sesión iniciada.
 - La interfaz detecta Esc y las teclas de brillo y envía la solicitud de restauración al servicio en segundo plano. Corregidas la comprobación de permisos de monitorización de entrada y la sincronización de avisos; el trabajo continúa tras restaurar el brillo.
 
-## V1.0.5 HotFix 3 — 2026-10-31
+## 1.0.5 · Hotfix 3 — 2026-10-31
 
 ### Novedades
 
@@ -64,7 +64,7 @@ Los paquetes de instalación y las instrucciones de actualización están en la 
 
 - Sincronización del estado y los avisos de permiso de monitorización de entrada entre el servicio y la interfaz, conservando la restauración al despertar.
 
-## V1.0.5 HotFix 2 — 2026-10-28
+## 1.0.5 · Hotfix 2 — 2026-10-28
 
 ### Mejoras
 
@@ -76,7 +76,7 @@ Los paquetes de instalación y las instrucciones de actualización están en la 
 - La interfaz reinicia automáticamente el servicio desconectado, se reconecta con espera progresiva y restaura sus solicitudes de trabajo aún válidas usando la aprobación existente. No se repiten comandos ni planes y se respetan las paradas explícitas.
 - Una interrupción temporal del servicio con la tapa cerrada permite recuperar su permiso de energía existente. Los rechazos de políticas y las autorizaciones caducadas siguen siendo errores; el inicio en frío restaura la protección por contraseña.
 
-## V1.0.5 HotFix 1 — 2026-10-28
+## 1.0.5 · Hotfix 1 — 2026-10-28
 
 ### Mejoras
 
@@ -87,7 +87,7 @@ Los paquetes de instalación y las instrucciones de actualización están en la 
 - Corregidos los avisos que indicaban por error que el servicio auxiliar no estaba autorizado. Ahora se comprueba la conexión firmada real y los fallos de conexión se pueden recuperar al reintentar.
 - El bloqueo por inactividad se pausa mientras se impide el reposo de la pantalla. Mantener el escritorio visible y evitar el salvapantallas tienen prioridad, sin cambiar las reglas guardadas.
 
-## V1.0.5 — 2026-10-27
+## 1.0.5 — 2026-10-27
 
 ### Mejoras
 
@@ -97,7 +97,7 @@ Los paquetes de instalación y las instrucciones de actualización están en la 
 
 - Corregido el retorno del brillo a cero tras abrir la tapa, despertar la pantalla o desbloquear durante el trabajo en segundo plano. Se restaura el brillo anterior y las tareas continúan.
 
-## V1.0.4 — 2026-10-26
+## 1.0.4 — 2026-10-26
 
 ### Mejoras
 
@@ -108,7 +108,7 @@ Los paquetes de instalación y las instrucciones de actualización están en la 
 
 - Corregidos los interruptores de sesión anulados por la política de pantalla. La prevención del salvapantallas se puede desactivar por separado; al activarla se elige una política compatible.
 
-## V1.0.3 — 2026-10-25
+## 1.0.3 — 2026-10-25
 
 ### Novedades
 
@@ -120,19 +120,19 @@ Los paquetes de instalación y las instrucciones de actualización están en la 
 - Se buscan actualizaciones después del inicio y cada 6 horas. Solo se avisa una vez por versión; la descarga y la instalación son manuales.
 - Se actualizan las instrucciones de uso y las capturas de pantalla en chino e inglés.
 
-## V1.0.2 — 2026-10-22
+## 1.0.2 — 2026-10-22
 
 ### Correcciones
 
 - Se corrige el problema que impedía cerrar la ventana principal y el panel de acceso rápido, así como usar el menú «Cerrar» y `⌘W`. La barra de menús y las tareas en segundo plano siguen funcionando al cerrar las ventanas.
 
-## V1.0.1 — 2026-10-18
+## 1.0.1 — 2026-10-18
 
 ### Correcciones
 
 - Se corrigen el parpadeo cada segundo del panel de la barra de menús durante el trabajo, los textos superpuestos y los saltos de diseño.
 
-## V1.0.0 — 2026-10-18
+## 1.0.0 · Initial Release — 2026-10-18
 
 Primera versión estable.
 
@@ -150,9 +150,9 @@ Primera versión estable.
 
 - Se corrige el problema que impedía a la CLI incluida en el paquete de instalación iniciar el servicio en segundo plano.
 
-## V0.3.0 Preview.1 — 2026-10-18
+## 0.3.0 Preview 1 — 2026-10-18
 
-La página de publicación se llama V0.3.1 Preview; la etiqueta original es `v0.3.0-preview.1` y la versión de la aplicación es `0.3.0`.
+El nombre del ZIP original contiene `0.3.1`. La aplicación incluida es la versión `0.3.0 Preview.1` (compilación 38).
 
 ### Novedades
 
@@ -165,7 +165,7 @@ La página de publicación se llama V0.3.1 Preview; la etiqueta original es `v0.
 
 - Se corrigen la alineación y el diseño en ventanas estrechas de la página de gestión de tareas, además de los errores de compilación con Xcode 26.3.
 
-## V0.2.0 Preview — 2026-10-14
+## 0.2.0 Preview — 2026-10-14
 
 ### Novedades
 
@@ -178,7 +178,7 @@ La página de publicación se llama V0.3.1 Preview; la etiqueta original es `v0.
 
 - Se ajusta el diseño de la página de tareas y se completan los textos en los siete idiomas.
 
-## V0.1.0 Preview — 2026-10-12
+## 0.1.0 Preview — 2026-10-12
 
 Primera versión preliminar pública.
 
