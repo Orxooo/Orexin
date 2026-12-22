@@ -262,7 +262,7 @@ struct ArtworkAtmosphere: View {
     private func fraction(_ value: Double) -> Double { value - floor(value) }
 }
 
-private struct ArtworkVisibilityProbe: NSViewRepresentable {
+struct ArtworkVisibilityProbe: NSViewRepresentable {
     let changed: (Bool) -> Void
     final class Probe: NSView {
         var changed: (Bool) -> Void = { _ in }
@@ -271,9 +271,12 @@ private struct ArtworkVisibilityProbe: NSViewRepresentable {
         override func viewDidMoveToWindow() { super.viewDidMoveToWindow(); observe() }
         override func viewDidMoveToSuperview() { super.viewDidMoveToSuperview(); observe() }
         override func setFrameSize(_ newSize: NSSize) { super.setFrameSize(newSize); report() }
+        override func setFrameOrigin(_ newOrigin: NSPoint) { super.setFrameOrigin(newOrigin); report() }
         private func observe() {
             observers.forEach(NotificationCenter.default.removeObserver); observers.removeAll()
-            for name in [NSWindow.didChangeOcclusionStateNotification, NSWindow.didMiniaturizeNotification, NSWindow.didDeminiaturizeNotification, NSWindow.willCloseNotification] {
+            for name in [NSWindow.didChangeOcclusionStateNotification, NSWindow.didMiniaturizeNotification,
+                         NSWindow.didDeminiaturizeNotification, NSWindow.willCloseNotification,
+                         NSWindow.didBecomeKeyNotification, NSWindow.didResignKeyNotification] {
                 observers.append(NotificationCenter.default.addObserver(forName: name, object: window, queue: .main) { [weak self] _ in MainActor.assumeIsolated { self?.report() } })
             }
             for name in [NSApplication.didBecomeActiveNotification, NSApplication.didResignActiveNotification] {
@@ -290,7 +293,12 @@ private struct ArtworkVisibilityProbe: NSViewRepresentable {
             report()
         }
         private func report() {
-            let active = NSApp.isActive && window.map { $0.isVisible && !$0.isMiniaturized && $0.occlusionState.contains(.visible) } == true && !visibleRect.isEmpty
+            // The menu panel can accept interaction without activating the application.
+            // AppKit can report a nonempty visibleRect entirely outside an unclipped view.
+            let active = window.map { window in
+                (NSApp.isActive || (window is ConsoleMenuPanel && window.isKeyWindow))
+                    && window.isVisible && !window.isMiniaturized && window.occlusionState.contains(.visible)
+            } == true && bounds.intersects(visibleRect)
             guard active != previous else { return }; previous = active
             DispatchQueue.main.async { [weak self] in self?.changed(active) }
         }

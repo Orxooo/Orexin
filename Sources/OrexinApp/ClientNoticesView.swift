@@ -10,7 +10,7 @@ struct ClientNoticesView: View {
     @Environment(\.locale) private var locale
     var serviceNoticeSupport: Bool?
     var body: some View {
-        VStack(alignment: .leading, spacing: 16) {
+        LazyVStack(alignment: .leading, spacing: 16) {
             VStack(alignment: .leading, spacing: 12) {
                 Text(L("提醒设置")).font(.system(size: 16, weight: .semibold))
                 Text(L(serviceNoticeSupport == true ? "后台事件提醒已启用" : serviceNoticeSupport == false ? "后台提醒尚未完整启用" : "等待连接后台服务"))
