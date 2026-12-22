@@ -93,10 +93,10 @@ extension AppModel {
         await idlePolicy.tick()
         guard !busy, pending == nil, date.timeIntervalSince(lastFeatureSample) >= 5 else { return }
         lastFeatureSample = date
-        await sampleAI(now: date)
+        let inventory = await sampleAI(now: date)
         guard !busy, pending == nil else { return }
         let revision = generation
-        let matching = await triggers.matchingRules(now: date, battery: reading)
+        let matching = await triggers.matchingRules(now: date, battery: reading, inventory: inventory)
         guard generation == revision, !busy, pending == nil else { return }
         suppressedTriggerIDs.formIntersection(triggers.assertedRuleIDs)
         triggers.updateArbitration(triggerArbitrationContext)

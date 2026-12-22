@@ -169,6 +169,7 @@ import OrexinKit
         XCTAssertEqual(controller.observations[percent.id]?.state, .matched)
         XCTAssertEqual(controller.observations[ac.id]?.state, .matched)
         XCTAssertEqual(controller.observations[charging.id]?.state, .unknown)
+        XCTAssertEqual(source.requested, [.batteryCharging])
     }
     func testApplicationChoiceDerivesBundleIdentityAndRejectsMissingIdentity() throws {
         let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
@@ -338,6 +339,25 @@ import OrexinKit
         XCTAssertEqual(snapshot.evaluate(condition).state, .matched)
         snapshot.connectedDisplay = nil
         XCTAssertEqual(snapshot.evaluate(condition).state, .unknown)
+    }
+    func testRulesShareAgentInventoryOnlyForTheCurrentRound() async throws {
+        let source = TriggerTestSource(), controller = TriggerController(preferences: defaults(), source: source)
+        let process = try XCTUnwrap(ProcessDiscovery.process(pid: getpid()))
+        let running = condition(.processRunning, process.executablePath)
+        let rule = TriggerRule(enabled: true, conditions: [running, condition(.externalDisplay)])
+        source.snapshot.externalDisplay = true
+        XCTAssertNil(controller.save(rule))
+        let inventory = ProcessDiscovery.snapshot(for: .agents)
+        XCTAssertEqual(inventory.parents[getpid()], getppid())
+        let matches = await controller.matchingRules(now: Date(), battery: nil, inventory: inventory)
+        XCTAssertEqual(matches.map(\.id), [rule.id])
+        XCTAssertEqual(source.requested, [.externalDisplay])
+
+        let partial = ProcessDiscoverySnapshot(processes: [], unavailableCount: 1, isAvailable: true)
+        _ = await controller.matchingRules(now: Date(), battery: nil, inventory: partial)
+        XCTAssertEqual(controller.observations[running.id]?.state, .unknown)
+        _ = await controller.matchingRules(now: Date(), battery: nil)
+        XCTAssertEqual(source.requested, [.externalDisplay, .processRunning])
     }
     func testNativeProcessDiscoveryIncludesThisNonGUIExecutable() async {
         let snapshot = await NativeTriggerObservations().read(kinds: [.processRunning], now: Date())

@@ -48,6 +48,21 @@ package struct TriggerSnapshot {
     package var idleSeconds: Double?
     package var unavailable: [TriggerKind: String] = [:]
 
+    mutating func observeProcesses(_ discovered: ProcessDiscoverySnapshot) {
+        guard discovered.isAvailable else {
+            processes = nil; processListComplete = nil
+            unavailable[.processRunning] = "系统未提供当前用户的完整进程观测。"
+            return
+        }
+        var seen = Set<String>()
+        processes = discovered.processes.compactMap { process in
+            guard seen.insert(process.executablePath).inserted else { return nil }
+            return TriggerDevice(id: process.executablePath, name: process.name)
+        }
+        processListComplete = discovered.isComplete
+        unavailable[.processRunning] = discovered.isComplete ? nil : "部分进程无法读取；未发现目标时无法确认进程已经退出。"
+    }
+
     package func suggestions(for kind: TriggerKind) -> [TriggerSuggestion] {
         let devices: [TriggerDevice]
         switch kind {
@@ -63,11 +78,13 @@ package struct TriggerSnapshot {
         case .dnsServer: devices = (dnsServers ?? []).sorted().map { .init(id: $0, name: $0) }
         default: return []
         }
+        var counts: [String: Int] = [:]
+        for device in devices { counts[device.name, default: 0] += 1 }
         return devices.map { device in
             // USB registry IDs change on reconnect. Prefer a unique device name;
             // duplicate names remain distinguishable by their current registry IDs.
-            let value = kind == .usbDevice && devices.filter({ $0.name == device.name }).count == 1 ? device.name : device.id
-            let duplicate = devices.filter { $0.name == device.name }.count > 1
+            let duplicate = counts[device.name] != 1
+            let value = kind == .usbDevice && !duplicate ? device.name : device.id
             return .init(id: device.id, title: duplicate ? device.name + " · " + device.id : device.name, value: value)
         }.sorted { $0.title.localizedStandardCompare($1.title) == .orderedAscending }
     }
@@ -296,18 +313,8 @@ extension TriggerObservationSource {
             s.frontmostApp = NSWorkspace.shared.frontmostApplication?.bundleIdentifier
         }
         if kinds.contains(.processRunning) {
-            let discovered = await Task.detached(priority: .utility) { ProcessDiscovery.snapshot() }.value
-            if discovered.isAvailable {
-                var seen = Set<String>()
-                s.processes = discovered.processes.compactMap { process in
-                    // Discovery already standardizes and resolves each executable path off the main actor.
-                    let path = process.executablePath
-                    guard seen.insert(path).inserted else { return nil }
-                    return TriggerDevice(id: path, name: process.name)
-                }
-                s.processListComplete = discovered.isComplete
-                if !discovered.isComplete { s.unavailable[.processRunning] = "部分进程无法读取；未发现目标时无法确认进程已经退出。" }
-            } else { s.unavailable[.processRunning] = "系统未提供当前用户的完整进程观测。" }
+            let discovered = await Task.detached(priority: .utility) { ProcessDiscovery.snapshot(for: .detection) }.value
+            s.observeProcesses(discovered)
         }
         if !kinds.isDisjoint(with: [.batteryCharging, .batteryAbove, .acConnected, .acDisconnected]) { readPower(into: &s) }
         if kinds.contains(.ipAddress) { s.ipAddresses = readIPs() }

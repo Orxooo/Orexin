@@ -18,6 +18,10 @@ final class ProcessDiscoveryTests: XCTestCase {
         let snapshot = ProcessDiscovery.snapshot()
         XCTAssertTrue(snapshot.isAvailable)
         XCTAssertTrue(snapshot.processes.contains { $0.identity == current.identity })
+        XCTAssertTrue(zip(snapshot.processes, snapshot.processes.dropFirst()).allSatisfy { a, b in
+            let comparison = a.name.localizedStandardCompare(b.name)
+            return comparison == .orderedSame ? a.id.pid < b.id.pid : comparison == .orderedAscending
+        })
     }
     func testNativeIdentityReportsOwnedProcessExit() throws {
         let child = Process(); child.executableURL = URL(fileURLWithPath: "/bin/sleep"); child.arguments = ["0.2"]

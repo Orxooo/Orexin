@@ -14,8 +14,10 @@ actor AgentMonitor {
 
     init(home: URL = FileManager.default.homeDirectoryForCurrentUser) { self.home = home }
 
-    func sample(custom: [String], now: Date) -> AgentReading {
-        supplement(detector.sample(custom: custom, now: now), now: now)
+    func sample(custom: [String], now: Date) -> (AgentReading, ProcessDiscoverySnapshot) {
+        let inventory = ProcessDiscovery.snapshot(for: .agents, now: now)
+        let reading = detector.sample(custom: custom, now: now, inventory: inventory)
+        return (supplement(reading, now: now), inventory)
     }
 
     func supplement(_ input: AgentReading, now: Date) -> AgentReading {
@@ -108,12 +110,13 @@ extension AppModel {
         aiDemand = nil
     }
 
-    func sampleAI(now: Date, first: Bool = false) async {
-        guard let monitor = aiMonitor, first || now.timeIntervalSince(lastAISample) >= 5 else { return }
+    @discardableResult func sampleAI(now: Date, first: Bool = false) async -> ProcessDiscoverySnapshot? {
+        guard let monitor = aiMonitor, first || now.timeIntervalSince(lastAISample) >= 5 else { return nil }
         lastAISample = now
-        let reading = await monitor.sample(custom: customAgents, now: now)
-        guard monitor === aiMonitor, !busy, !thermalCleanupPending, !thermalProtectionRequired else { return }
+        let (reading, inventory) = await monitor.sample(custom: customAgents, now: now)
+        guard monitor === aiMonitor, !busy, !thermalCleanupPending, !thermalProtectionRequired else { return nil }
         await applyAI(reading, first: first)
+        return inventory
     }
 
     func applyAI(_ reading: AgentReading, first: Bool = false) async {

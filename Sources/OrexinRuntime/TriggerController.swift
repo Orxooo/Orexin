@@ -319,12 +319,12 @@ package struct TriggerConditionResult: Codable, Equatable {
         if !enabled { status = "自动触发已暂停。"; observations = [:] }
         else if !rules.contains(where: \.enabled) { status = "尚未启用自动触发规则。"; observations = [:] }
     }
-    func matchingRules(now: Date, battery: BatteryReading?) async -> [TriggerRule] {
+    func matchingRules(now: Date, battery: BatteryReading?, inventory: ProcessDiscoverySnapshot? = nil) async -> [TriggerRule] {
         guard self.enabled else { observations = [:]; status = "自动触发已暂停。"; return [] }
         let enabledRules = rules.filter { $0.enabled && $0.validationError == nil }
         guard !enabledRules.isEmpty else { observations = [:]; status = "尚未启用自动触发规则。"; return [] }
         let observedRevision = revision
-        let read = await readObservations(rules: enabledRules, now: now, battery: battery)
+        let read = await readObservations(rules: enabledRules, now: now, battery: battery, inventory: inventory)
         guard revision == observedRevision else { observations = [:]; return [] }
         snapshot = read.snapshot; observations = read.results; lastObservedAt = now
         // Preserve every eligible rule here. The coordinator applies suppression,
@@ -364,9 +364,14 @@ package struct TriggerConditionResult: Codable, Equatable {
         if let draft, rules.first(where: { $0.id == draft.id }) != draft { previewEngine.reset(draft.id) }
         return previewEngine.preview(rules: candidates, observations: read.results, now: now, context: context)
     }
-    private func readObservations(rules: [TriggerRule], now: Date, battery: BatteryReading?) async -> (snapshot: TriggerSnapshot, results: [UUID: TriggerConditionResult]) {
+    private func readObservations(rules: [TriggerRule], now: Date, battery: BatteryReading?, inventory: ProcessDiscoverySnapshot? = nil) async -> (snapshot: TriggerSnapshot, results: [UUID: TriggerConditionResult]) {
         let conditions = rules.flatMap(\.allConditions)
-        var snapshot = await source.read(kinds: Set(conditions.map(\.kind)), now: now)
+        var kinds = Set(conditions.map(\.kind))
+        let shared = kinds.contains(.processRunning) ? inventory : nil
+        if shared != nil { kinds.remove(.processRunning) }
+        if battery != nil { kinds.subtract([.batteryAbove, .acConnected, .acDisconnected]) }
+        var snapshot = await source.read(kinds: kinds, now: now)
+        if let shared { snapshot.observeProcesses(shared) }
         if let battery {
             snapshot.batteryPercent = (0...100).contains(battery.percent) ? battery.percent : nil
             snapshot.acConnected = !battery.onBattery
@@ -376,7 +381,11 @@ package struct TriggerConditionResult: Codable, Equatable {
         return (snapshot, results)
     }
     /// Editor preview is read-only and never saves or evaluates an unsaved rule.
-    package func preview(kinds: Set<TriggerKind>) async -> TriggerSnapshot { await source.read(kinds: kinds, now: Date()) }
+    package func preview(kinds: Set<TriggerKind>) async -> TriggerSnapshot {
+        var snapshot = await source.read(kinds: kinds, now: Date())
+        snapshot.processes?.sort { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
+        return snapshot
+    }
     package static func applicationBundleIdentifier(at url: URL) -> String? {
         guard url.pathExtension.lowercased() == "app", let id = Bundle(url: url)?.bundleIdentifier,
               TriggerCondition(kind: .appRunning, value: id).validationError == nil else { return nil }
