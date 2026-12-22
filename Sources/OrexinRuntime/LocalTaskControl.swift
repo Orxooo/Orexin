@@ -4,13 +4,18 @@ import Foundation
 import OrexinKit
 
 extension AppModel {
+    private func taskStatus(_ item: WorkRequestRecord) -> ControlTaskStatus {
+        let satisfied = item.state == .active && requestSatisfied(item.spec)
+        return ControlTaskStatus(request: item, satisfied: satisfied,
+            detail: item.state != .active ? item.reason ?? item.state.rawValue : satisfied ? "Verified" : requestUnsatisfiedReason(item.spec),
+            commandRunning: runningCommandIDs.contains(item.id))
+    }
     func taskControlReply(id: UUID? = nil, handle: WorkRequestHandle? = nil, known: StatusRevisions? = nil) -> ControlReply {
-        let tasks = workRequests.records.filter { id == nil || $0.id == id }.map { item in
-            let satisfied = item.state == .active && requestSatisfied(item.spec)
-            return ControlTaskStatus(request: item, satisfied: satisfied,
-                detail: item.state != .active ? item.reason ?? item.state.rawValue : satisfied ? "Verified" : requestUnsatisfiedReason(item.spec),
-                commandRunning: runningCommandIDs.contains(item.id))
-        }
+        let records = workRequests.records
+        let unchanged = id == nil && known?.service == serviceInfo?.instanceID &&
+            known?.settledTasks == settledTaskRevision && runningCommandIDs.isEmpty &&
+            records.elementsEqual(settledTaskStatuses, by: { $0 == $1.request })
+        let tasks: [ControlTaskStatus] = unchanged ? [] : records.lazy.filter { id == nil || $0.id == id }.map(taskStatus)
         var reply = ControlReply(handle: handle, tasks: tasks, mode: active, verified: awakeOptionsVerified, sleepAt: automation.jobSleepAt)
         reply.displayDimmingPaused = workScreen.dimmingPaused
         reply.dimExitNeedsInputAccess = workScreen.dimExitNeedsInputAccess
@@ -26,8 +31,10 @@ extension AppModel {
         guard id == nil, let instance = serviceInfo?.instanceID else { return reply }
         // Finished requests without a running command no longer change until retention drops them.
         let isLive = { (status: ControlTaskStatus) in status.request.state == .active || status.commandRunning }
-        let settled = tasks.filter { !isLive($0) }
-        if settled != settledTaskStatuses { settledTaskStatuses = settled; settledTaskRevision &+= 1 }
+        if !unchanged {
+            let settled = tasks.filter { !isLive($0) }
+            if settled != settledTaskStatuses { settledTaskStatuses = settled; settledTaskRevision &+= 1 }
+        }
         let current = StatusRevisions(service: instance, timeline: timelineRevision, notices: notices.revision, settledTasks: settledTaskRevision)
         reply.revisions = current
         guard let known, known.service == instance else { return reply }
@@ -76,7 +83,12 @@ extension AppModel {
                 return taskControlReply(id: handle.id, handle: handle)
             case "heartbeat":
                 guard let handle = request.handle else { throw ModeError("heartbeat requires owner handle") }
-                try workRequests.heartbeat(handle, now: Date()); saveWorkRequests()
+                // Only the live lease expiry changes. Recovery marks all active records lost
+                // regardless of expiry. Registration and terminal transitions remain durable.
+                try workRequests.heartbeat(handle, now: Date())
+                if request.compactHeartbeat == true, let item = workRequests.records.first(where: { $0.id == handle.id }) {
+                    return ControlReply(tasks: [taskStatus(item)], mode: active, verified: awakeOptionsVerified)
+                }
                 return taskControlReply(id: handle.id)
             case "complete":
                 guard let handle = request.handle, let code = request.exitCode else { throw ModeError("complete requires owner handle and actual exit code") }

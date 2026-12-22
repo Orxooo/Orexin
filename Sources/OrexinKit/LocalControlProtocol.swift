@@ -18,6 +18,8 @@ public struct ControlMessage: Codable, Sendable {
     public var directory: String?
     public var owner: LocalProcessIdentity?
     public var enabled: Bool?
+    /// The command wrapper needs only the renewed request's satisfaction state.
+    public var compactHeartbeat: Bool?
     /// Sections a status poll already holds; see `StatusRevisions`.
     public var known: StatusRevisions?
     public init(_ operation: String, handle: WorkRequestHandle? = nil, spec: WorkRequestSpec? = nil, id: UUID? = nil, exitCode: Int32? = nil) {

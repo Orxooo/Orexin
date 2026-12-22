@@ -99,6 +99,60 @@ import OrexinKit
         let malformed = try await result(launchCLI(["register", "--lease", "nan", "--json"], socket: path))
         XCTAssertEqual(malformed.0, 1)
     }
+    func testCompactRenewalUpdatesLiveLeaseWithoutRewritingHistory() async throws {
+        let (model, server, path, directory) = try await fixture()
+        defer { server.stop(); try? FileManager.default.removeItem(at: directory) }
+        let ledger = directory.appendingPathComponent("work-requests.json")
+        model.recoverWorkRequests(from: ledger)
+        let handle = try await model.registerWork(.init(title: "renew", leaseSeconds: 60))
+        let initialExpiry = try XCTUnwrap(model.workRequests.records.first?.leaseExpiresAt)
+        let initialFile = try ledger.resourceValues(forKeys: [.fileResourceIdentifierKey]).fileResourceIdentifier
+        var renewal = ControlMessage("heartbeat", handle: handle)
+        renewal.compactHeartbeat = true
+        let compact = try await call(renewal, path: path)
+        XCTAssertTrue(compact.ok)
+        XCTAssertEqual(compact.tasks.first?.satisfied, true)
+        XCTAssertNil(compact.timeline)
+        XCTAssertNil(compact.notices)
+        XCTAssertNil(compact.coreRuntime)
+        XCTAssertGreaterThan(try XCTUnwrap(model.workRequests.records.first?.leaseExpiresAt), initialExpiry)
+        let full = try await call(.init("heartbeat", handle: handle), path: path)
+        XCTAssertNotNil(full.timeline)
+        XCTAssertLessThan(try ControlCoding.encode(compact).count, try ControlCoding.encode(full).count)
+        let afterRenewal = try ledger.resourceValues(forKeys: [.fileResourceIdentifierKey]).fileResourceIdentifier
+        XCTAssertTrue(try XCTUnwrap(initialFile).isEqual(afterRenewal))
+        let decoder = JSONDecoder()
+        decoder.dateDecodingStrategy = .iso8601
+        func saved() throws -> [WorkRequestRecord] {
+            try decoder.decode([WorkRequestRecord].self, from: Data(contentsOf: ledger))
+        }
+        XCTAssertEqual(try WorkRequestLedger(recovering: saved(), now: Date()).records.first?.state, .lost)
+        try await model.completeWork(handle, exitCode: 7)
+        XCTAssertEqual(try saved().first?.exitCode, 7)
+    }
+
+    func testEmptyPollStillReportsLateExitAndCommandStateChanges() async throws {
+        let (model, server, _, directory) = try await fixture()
+        defer { server.stop(); try? FileManager.default.removeItem(at: directory) }
+        model.serviceInfo = TaskServiceInfo(stateDirectory: directory.path)
+        let handle = try await model.registerWork(.init(title: "late exit"))
+        await model.releaseWork(id: handle.id)
+        let full = model.taskControlReply()
+        let delta = model.taskControlReply(known: full.revisions)
+        XCTAssertEqual(delta.tasksArePartial, true)
+        XCTAssertTrue(delta.tasks.isEmpty)
+        try await model.completeWork(handle, exitCode: 7)
+        let late = model.taskControlReply(known: delta.revisions)
+        XCTAssertNil(late.tasksArePartial)
+        XCTAssertEqual(late.tasks.first?.request.exitCode, 7)
+        model.runningCommandIDs.insert(handle.id)
+        let running = model.taskControlReply(known: late.revisions)
+        XCTAssertEqual(running.tasks.first?.commandRunning, true)
+        model.runningCommandIDs.remove(handle.id)
+        let ended = model.taskControlReply(known: running.revisions)
+        XCTAssertEqual(ended.tasks.first?.commandRunning, false)
+    }
+
     func testWrapperSignalAndProcessLossAreNotSuccessfulCompletion() async throws {
         let (model, server, path, directory) = try await fixture()
         defer { server.stop(); try? FileManager.default.removeItem(at: directory) }
